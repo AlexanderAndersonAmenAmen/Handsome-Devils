@@ -1,4 +1,6 @@
 
+SMODS.Tag:take_ownership('top_up', { min_ante = 3 }, true)
+
 function HNDS.count_drawn_suit(cards, suit)
     if type(cards) ~= 'table' then return 0 end
     local count = 0
@@ -95,6 +97,8 @@ function HNDS.is_tag_banned(key)
     if key == 'tag_hnds_extinction_tag' and not HNDS._extinction_native_skip_choice then return true end
     local game = G and G.GAME
     if not game then return false end
+    local ante = game.round_resets and game.round_resets.ante
+    if key == 'tag_top_up' and ante and ante < 3 then return true end
     if game.banned_keys and game.banned_keys[key] then return true end
     return game.challenge == 'c_hnds_dark_ritual'
         and HNDS.art_gallery_banned_tags

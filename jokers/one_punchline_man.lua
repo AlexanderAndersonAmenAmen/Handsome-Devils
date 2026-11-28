@@ -155,7 +155,7 @@ SMODS.Joker({
     atlas = "Jokers",
     pos = { x = 9, y = 4 },
     rarity = 1,
-    cost = 4,
+    cost = 5,
     unlocked = false,
     discovered = false,
     unlock_condition = { type = "hnds_joker_unlock", key = "one_punchline_man" },

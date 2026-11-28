@@ -97,8 +97,8 @@ SMODS.Joker {
     key = 'krusty',
     unlocked = false,
     unlock_condition = { type = '', extra = '', hidden = true },
-    locked_loc_vars = function(self, info_queue, card)
-        return { key = 'joker_locked_legendary', set = 'Other', vars = {} }
+    locked_loc_vars = function(self)
+        return { not_hidden = true, vars = {} }
     end,
     discovered = false,
     blueprint_compat = false,

@@ -6,6 +6,8 @@ local pending = setmetatable({}, {__mode = 'k'})
 local snapshots = setmetatable({}, {__mode = 'k'})
 local in_flight = setmetatable({}, {__mode = 'k'})
 local evaluating = setmetatable({}, {__mode = 'k'})
+local reserved = setmetatable({}, {__mode = 'k'})
+local deferred = setmetatable({}, {__mode = 'k'})
 HNDS.retrigger_charge_managed = true
 
 function HNDS.retrigger_neighbor(source, direction)
@@ -26,7 +28,8 @@ local function blocked(target, ctx)
         or ctx.extra_enhancement or ctx.post_trigger then return true end
     if SMODS.is_getter_context and SMODS.is_getter_context(ctx) then return true end
     if SMODS.can_context_retrigger and not SMODS.can_context_retrigger(ctx) then return true end
-    if k == 'j_rocket' and not ctx.hnds_cashout_payouts then return true end
+    if k == 'j_rocket' and not (ctx.hnds_cashout_payouts
+        or ctx.end_of_round and not ctx.individual and not ctx.repetition and not ctx.game_over) then return true end
     if k == 'j_invisible' and not ctx.selling_self then return true end
     if k == 'j_jodiac' and not (ctx.selling_self or ctx.selling_card and ctx.card == target) then return true end
     if ctx.hnds_acquisition then return ctx.hnds_acquisition ~= target end
@@ -43,7 +46,7 @@ end
 function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     local ctx, target = context.other_context, context.other_card
     if not ctx or SMODS.no_resolve or in_flight[resource] or not live(resource) or not live(target) or blocked(target, ctx) then return end
-    if ctx.hnds_acquisition and kind == 'joke' then return end -- acquisition is Coffee-only
+    if ctx.hnds_acquisition and kind == 'joke' and key(target) ~= 'j_hnds_ms_fortune' then return end
     local effect = context.other_ret and context.other_ret.jokers
     if effect and effect.no_retrigger then return end
     -- A repetition query must actually return playing-card repetitions.
@@ -52,6 +55,11 @@ function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     if ctx.repetition and not (effect and type(effect.repetitions) == 'number'
         and effect.repetitions > 0) then return end
     count = math.max(0, math.floor(count or 0))
+    if kind ~= 'free' then
+        local extra = resource.ability and resource.ability.extra or {}
+        local available = kind == 'joke' and extra.jokes or extra.sips
+        count = math.min(count, math.max(0, (tonumber(available) or 0) - (reserved[resource] or 0)))
+    end
     if count == 0 then return end
     local batch = pending[ctx]
     if not batch then batch = {}; pending[ctx] = batch end
@@ -60,12 +68,45 @@ function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     return {repetitions = count, card = source, message = localize('k_again_ex')}
 end
 
-local function commit(request)
-    if not request or request.remaining <= 0 then return end
-    request.remaining = request.remaining - 1
+local function charge(request)
     if request.kind == 'free' then return end
     local center = request.resource.config.center
     if center.hnds_spend_limited_retrigger then center:hnds_spend_limited_retrigger(request.resource) end
+end
+
+local function commit(request)
+    if not request or request.remaining <= 0 then return end
+    request.remaining = request.remaining - 1
+    charge(request)
+end
+
+local function finish_deferred(frame)
+    if not frame.ready or frame.pending > 0 or frame.finished then return end
+    frame.finished = true
+    local request = frame.request
+    if frame.reserved and request.kind ~= 'free' then
+        reserved[request.resource] = math.max(0, (reserved[request.resource] or 0) - 1)
+        if reserved[request.resource] == 0 then reserved[request.resource] = nil end
+    end
+    if frame.reserved and frame.success and not frame.cancelled and G.GAME == frame.game then charge(request) end
+    frame.context, frame.request, frame.game = nil, nil, nil
+end
+
+function HNDS.defer_joker_retrigger(card, context)
+    local source = context.blueprint_card or card
+    local frame = deferred[source]
+    if not frame or frame.context ~= context then return end
+    frame.pending = frame.pending + 1
+    return {frame = frame}
+end
+
+function HNDS.finish_joker_retrigger(ticket, success)
+    local frame = ticket and ticket.frame
+    if not frame then return end
+    ticket.frame = nil
+    frame.pending = frame.pending - 1
+    frame.success = frame.success or success == true
+    finish_deferred(frame)
 end
 
 local function state_signature(c)
@@ -180,13 +221,13 @@ local function calculate(card, ctx, ...)
         if not repeat_call then
             local pool = {}
             for _, c in ipairs(G.jokers.cards) do
-                if c ~= card and not c.removed and not c.REMOVED and not c.getting_sliced
+                if c ~= card and HNDS.can_copy_joker(c) and not c.removed and not c.REMOVED and not c.getting_sliced
                     and not (c.edition and c.edition.type == 'mp_phantom') then pool[#pool+1]=c end
             end
             if #pool == 0 or free_joker_slots(card) <= 0 then return end
             s.chosen = pseudorandom_element(pool, pseudoseed('invisible'))
         end
-        if not s.chosen or s.chosen.removed or s.chosen.REMOVED or free_joker_slots(card) <= 0 then return end
+        if not s.chosen or not HNDS.can_copy_joker(s.chosen) or s.chosen.removed or s.chosen.REMOVED or free_joker_slots(card) <= 0 then return end
         local copied = copy_card(s.chosen, nil, nil, nil, s.chosen.edition and s.chosen.edition.negative)
         if not copied then return end
         if copied.ability.invis_rounds then copied.ability.invis_rounds=0 end
@@ -251,12 +292,7 @@ local function calculate(card, ctx, ...)
     end
     if k == 'j_hnds_spaghettified_joker' and ctx.end_of_round and ctx.main_eval and not ctx.blueprint then
         if repeat_call then
-            local data=s.hand and G.GAME.hands[s.hand]
-            if not s.stole or not data or data.level<=0 then return end
-            local chips,mult=data.l_chips or 0,data.l_mult or 0
-            if chips==0 and mult==0 then return end
-            level_up_hand(card,s.hand,nil,-1)
-            extra.chips=(extra.chips or 0)+chips;extra.mult=(extra.mult or 0)+mult
+            if not s.stole or not HNDS.steal_spaghettified_level(card,s.hand) then return end
             return message('k_hnds_spaghettified')
         end
         s.hand=extra.last_hand
@@ -277,7 +313,7 @@ function Card:calculate_joker(ctx,...)
         local resource=request.resource
         if request.remaining<=0 or not live(resource) or not live(self) then return end
         local available=request.kind=='joke' and resource.ability.extra.jokes or resource.ability.extra.sips
-        if request.kind~='free' and (available or 0)<=0 then return end
+        if request.kind~='free' and (available or 0) - (reserved[resource] or 0) <= 0 then return end
         -- A held-card scoring retrigger can cause nested Joker evaluation.
         if in_flight[resource] then return end
         in_flight[resource]=true
@@ -289,16 +325,30 @@ function Card:calculate_joker(ctx,...)
     active = active or setmetatable({}, {__mode = 'k'})
     evaluating[self] = active
     active[ctx] = true
+    local previous_deferred = deferred[self]
+    local frame = request and {request = request, context = ctx, game = G.GAME, pending = 0, success = false}
+    if frame then deferred[self] = frame end
     local result=HNDS.pack(pcall(calculate,self,ctx,...))
+    deferred[self] = previous_deferred
     active[ctx] = nil
     if request then in_flight[request.resource]=nil end
-    if not result[1] then error(result[2]) end
+    if not result[1] then
+        if frame then frame.cancelled, frame.ready = true, true; finish_deferred(frame) end
+        error(result[2])
+    end
     if request then
-        local success=useful(result[2]) or before~=affected_signature()
-            or economy~=economy_signature()
-            or #G.jokers.cards>jokers or #G.consumeables.cards>consumables or #(G.playing_cards or {})>playing
-        -- An animation/triggered flag alone is not proof of a useful change.
-        if success then commit(request) else request.remaining=0;return end
+        local success = useful(result[2]) or not ctx.hnds_acquisition and (before ~= affected_signature()
+            or economy ~= economy_signature() or #G.jokers.cards > jokers
+            or #G.consumeables.cards > consumables or #(G.playing_cards or {}) > playing)
+        if frame.pending > 0 then
+            request.remaining = request.remaining - 1
+            frame.reserved, frame.ready = true, true
+            frame.success = frame.success or success
+            if request.kind ~= 'free' then reserved[request.resource] = (reserved[request.resource] or 0) + 1 end
+            if type(result[2]) ~= 'table' then result[2] = {hnds_retrigger_success = true} end
+        else
+            if success then commit(request) else request.remaining = 0; return end
+        end
     end
     return unpack_values(result,2,result.n)
 end

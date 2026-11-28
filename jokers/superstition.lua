@@ -206,7 +206,7 @@ end
 
 local function superstition_adjacent_eights(context)
     local target = context and context.other_card
-    local played = superstition_played_cards(context)
+    local played = context and context.cardarea == G.hand and G.hand.cards or superstition_played_cards(context)
     if not target or type(played) ~= 'table' then return 0 end
 
     for index, playing_card in ipairs(played) do
@@ -225,12 +225,19 @@ local function superstition_adjacent_eights(context)
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'superstition' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('superstition')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('superstition', args)
+    end,
     key = 'superstition',
     atlas = 'Jokers',
     pos = { x = 5, y = 8 },
     rarity = 3,
-    cost = 8,
-    unlocked = true,
+    cost = 9,
+    unlocked = false,
     discovered = false,
     blueprint_compat = false,
     eternal_compat = true,
@@ -254,7 +261,7 @@ SMODS.Joker {
     end,
 
     calculate = function(self, card, context)
-        if not (context and context.repetition and context.cardarea == G.play
+        if not (context and context.repetition and (context.cardarea == G.play or context.cardarea == G.hand)
             and context.other_card)
         then
             return

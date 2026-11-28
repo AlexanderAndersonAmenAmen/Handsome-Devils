@@ -36,7 +36,7 @@ SMODS.Joker({
 	end,
 	atlas = "Jokers",
 	pos = { x = 2, y = 9 },
-	cost = 8,
+	cost = 7,
 	unlocked = false,
 	discovered = false,
 	unlock_condition = { type = "hnds_joker_unlock", key = "head_of_medusa" },

@@ -1,11 +1,54 @@
+local soul_rewards = setmetatable({}, {__mode = 'k'})
+
+local function pennywise_souls(card, context, records, repeated)
+    if #records == 0 then return end
+    local game, area = G.GAME, G.jokers
+    local source = context.blueprint_card or card
+    local ticket = HNDS.defer_joker_retrigger(card, context)
+    local remaining, created = #records, 0
+    for _, record in ipairs(records) do
+        G.E_MANAGER:add_event(Event({func = function()
+            if G.GAME == game and G.jokers == area and source.area == area
+                and not (source.removed or source.REMOVED or source.getting_sliced)
+                and not (card.removed or card.REMOVED or card.getting_sliced) then
+                local soul
+                if repeated then
+                    local original = record.card
+                    if original and original.area == area and HNDS.can_copy_joker(original)
+                        and not (original.removed or original.REMOVED or original.getting_sliced or original.destroyed) then
+                        soul = copy_card(original)
+                        if soul then
+                            soul:add_to_deck()
+                            area:emplace(soul)
+                            if soul.start_materialize then soul:start_materialize() end
+                        end
+                    end
+                else
+                    soul = SMODS.add_card(record.args)
+                    record.card = soul
+                end
+                if soul then
+                    soul.ability = soul.ability or {}
+                    if soul.add_sticker then soul:add_sticker('hnds_soul', true)
+                    else soul.ability.hnds_soul = true; soul.sell_cost = 0 end
+                    soul.ability.hnds_soul_owner = card.sort_id
+                    created = created + 1
+                end
+            end
+            remaining = remaining - 1
+            if remaining == 0 then HNDS.finish_joker_retrigger(ticket, created > 0) end
+            return true
+        end}))
+    end
+    return {}
+end
+
 SMODS.Joker {
     key = "pennywise",
     unlocked = false,
     unlock_condition = { type = "", extra = "", hidden = true },
-    locked_loc_vars = function(self, info_queue, card)
-
-
-        return { key = "joker_locked_legendary", set = "Other", vars = {} }
+    locked_loc_vars = function(self)
+        return { not_hidden = true, vars = {} }
     end,
     discovered = false,
     blueprint_compat = true,
@@ -52,41 +95,36 @@ SMODS.Joker {
         }))
     end,
     calculate = function(self, card, context)
+        if SMODS.no_resolve then return end
+        local source = context.blueprint_card or card
+        if context.retrigger_joker then
+            local batch = soul_rewards[context]
+            local records = batch and batch[source]
+            if records then return pennywise_souls(card, context, records, true) end
+            return
+        end
         local pvp_reward = context.hnds_pvp_soul_reward
         if pvp_reward and (G.GAME.hnds_mp_result ~= 'win' or pvp_reward.hands > 1) then return end
-        if pvp_reward or (context.end_of_round and context.beat_boss and context.main_eval and G.GAME.current_round.hands_played == 1) or (context.forcetrigger and G.GAME.blind) then
+        if pvp_reward or (context.end_of_round and context.beat_boss and context.main_eval
+            and not context.game_over and G.GAME.current_round.hands_played == 1)
+            or (context.forcetrigger and G.GAME.blind) then
             if not pvp_reward and HNDS.mp_is_pvp and HNDS.mp_is_pvp() then return end
-            local souls = pvp_reward and { HNDS.pvp_soul_reward(pvp_reward,
-                'hnds_pennywise_pvp_' .. tostring(card.sort_id or 0)) }
-                or HNDS.get_blind_souls(G.GAME.blind, "hnds_pennywise") or {}
-            local game = G.GAME
+            local souls = pvp_reward and {HNDS.pvp_soul_reward(pvp_reward,
+                'hnds_pennywise_pvp_' .. tostring(card.sort_id or 0))}
+                or HNDS.get_blind_souls(G.GAME.blind, 'hnds_pennywise') or {}
+            local records = {}
             for i, soul_args in ipairs(souls) do
                 local args = {}
-                for k, v in pairs(soul_args) do args[k] = v end
-                args.edition = "e_negative"
-                args.key_append = "hnds_pennywise_card_" .. tostring(i)
-                args.set = "Joker"
-                G.E_MANAGER:add_event(Event({
-                    func = function()
-                        if G.GAME ~= game or card.removed or card.REMOVED then return true end
-                        local c = SMODS.add_card(args)
-                        if c then
-                            c.ability = c.ability or {}
-
-
-                            if c.add_sticker then
-                                c:add_sticker('hnds_soul', true)
-                            else
-                                c.ability.hnds_soul = true
-                                c.sell_cost = 0
-                            end
-                            c.ability.hnds_soul_owner = card.sort_id
-                        end
-                        return true
-                    end
-                }))
+                for key, value in pairs(soul_args) do args[key] = value end
+                args.edition = 'e_negative'
+                args.key_append = 'hnds_pennywise_card_' .. tostring(i)
+                args.set = 'Joker'
+                records[#records + 1] = {args = args}
             end
-            return nil, true
+            local batch = soul_rewards[context] or {}
+            soul_rewards[context] = batch
+            batch[source] = records
+            return pennywise_souls(card, context, records, false)
         end
     end,
     attributes = { "joker", "generation", }

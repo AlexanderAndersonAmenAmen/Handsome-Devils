@@ -272,7 +272,6 @@ local function hnds_bizarre_create_child(card, additional)
 end
 
 HNDS.bizarre_extra_child = function(card)
-    if #G.jokers.cards + (G.GAME.joker_buffer or 0) >= G.jokers.config.card_limit then return end
     return hnds_bizarre_create_child(card, true)
 end
 
@@ -324,7 +323,7 @@ SMODS.Joker({
         end
     end,
     rarity = 1,
-    cost = 5,
+    cost = 6,
     atlas = "Jokers",
     pos = { x = 7, y = 1 },
     demicoloncompat = true,
@@ -337,12 +336,13 @@ SMODS.Joker({
 
 
         if G and G.E_MANAGER and Event then
+            local game = G.GAME
             G.E_MANAGER:add_event(Event({
                 trigger = "after",
                 delay = 0,
                 func = function()
-                    if card and card.added_to_deck
-                        and card.ability and card.ability.extra
+                    if G.GAME == game and card and card.area == G.jokers and card.added_to_deck
+                        and not (card.removed or card.REMOVED) and card.ability and card.ability.extra
                         and not card.ability.extra.dismissed
                     then
                         local child = hnds_bizarre_create_child(card)

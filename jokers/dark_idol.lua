@@ -22,8 +22,8 @@ local function hnds_dark_idol_extra(card)
         extra.mult = 0
         extra.total = nil
     end
-    extra.gain = 2
-    extra.mult = tonumber(extra.mult) or 0
+    extra.gain = 1
+    extra.mult = extra.mult or 0
     return extra
 end
 
@@ -31,8 +31,8 @@ SMODS.Joker {
     key = 'dark_idol',
     atlas = 'Jokers',
     pos = { x = 1, y = 2 },
-    rarity = 2,
-    cost = 7,
+    rarity = 1,
+    cost = 5,
     unlocked = false,
     discovered = false,
     unlock_condition = { type = 'hnds_joker_unlock', key = 'dark_idol' },
@@ -45,7 +45,7 @@ SMODS.Joker {
     blueprint_compat = true,
     eternal_compat = true,
     perishable_compat = false,
-    config = { extra = { gain = 2, mult = 0 } },
+    config = { extra = { gain = 1, mult = 0 } },
     loc_vars = function(self, info_queue, card)
         local state = hnds_dark_idol_state()
         local extra = hnds_dark_idol_extra(card)

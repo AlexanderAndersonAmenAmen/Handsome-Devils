@@ -11,7 +11,7 @@ position = "after"
 match_indent = true
 payload = '''
 if HNDS and HNDS.excommunicado_blind_score then
-    self.chips = HNDS.excommunicado_blind_score(G.GAME.blind_on_deck, self.config.blind.key, self.chips)
+    self.chips = HNDS.excommunicado_blind_score(G.GAME.blind_on_deck, self.config.blind.key, self.chips, G.GAME.round_resets.ante)
 end
 '''
 
@@ -23,6 +23,6 @@ position = "after"
 match_indent = true
 payload = '''
 if HNDS and HNDS.excommunicado_blind_score then
-    blind_amt = HNDS.excommunicado_blind_score(type, blind_choice.config.key, blind_amt)
+    blind_amt = HNDS.excommunicado_blind_score(type, blind_choice.config.key, blind_amt, G.GAME.round_resets.blind_ante)
 end
 '''

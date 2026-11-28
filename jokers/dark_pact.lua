@@ -180,13 +180,20 @@ end
 HNDS.install_dark_pact_hooks()
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'dark_pact' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('dark_pact')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('dark_pact', args)
+    end,
     key = 'dark_pact',
     prefix_config = { key = { mod = false } },
     atlas = 'Jokers',
     pos = { x = 2, y = 8 },
     rarity = 2,
     cost = 7,
-    unlocked = true,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,

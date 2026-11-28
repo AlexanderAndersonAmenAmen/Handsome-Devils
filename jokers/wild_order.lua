@@ -51,6 +51,7 @@ function SMODS.has_enhancement(card, key, ...)
 end
 
 local function apply_sprite(card, suit)
+    if not HNDS.joker_art_visible(card) then return false end
     local sprite = card and card.children and card.children.center
     if not (sprite and sprite.set_sprite_pos) then return false end
     local key = "hnds_Jokers"
@@ -70,6 +71,11 @@ end
 
 local function update_wild_order_sprite(card, initial)
     if not card then return end
+    if not HNDS.joker_art_visible(card) then
+        card.hnds_wild_order_flip = nil
+        card.hnds_wild_order_suit = nil
+        return
+    end
     local state = card.hnds_wild_order_flip
     if in_collection(card) then
         if state and state.turned and card.facing == "back" then card:flip() end
@@ -140,12 +146,19 @@ local function update_wild_order_sprite(card, initial)
 end
 
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'wild_order' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('wild_order')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('wild_order', args)
+    end,
     key = "wild_order",
     atlas = "Jokers",
     pos = { x = 7, y = 6 },
     rarity = 3,
-    cost = 8,
-    unlocked = true,
+    cost = 7,
+    unlocked = false,
     discovered = false,
     blueprint_compat = false,
     eternal_compat = true,

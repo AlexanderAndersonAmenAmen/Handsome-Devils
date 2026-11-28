@@ -35,7 +35,7 @@ SMODS.Joker({
 
 		if
 			(context.end_of_round and context.main_eval or context.forcetrigger)
-				and not context.blueprint
+				and not context.blueprint and HNDS.can_copy_joker(card)
 		then
 			G.GAME.joker_buffer = G.GAME.joker_buffer or 0
 			local has_room = #G.jokers.cards + G.GAME.joker_buffer < G.jokers.config.card_limit
@@ -62,6 +62,7 @@ SMODS.Joker({
 							return true
 						end
 
+						if not HNDS.can_copy_joker(source_card) then return true end
 						local _card = copy_card(source_card, nil, nil, nil, source_card.edition and source_card.edition.negative)
 						_card.ability = _card.ability or {}
 						if inherited_extra_value ~= nil then

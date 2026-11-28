@@ -1,8 +1,8 @@
-local function held_twos()
+local function held_enhanced()
     local count = 0
     for _, held in ipairs((G and G.hand and G.hand.cards) or {}) do
-        if HNDS.card_counts_as_rank(held, 2)
-            and not (SMODS.has_no_rank and SMODS.has_no_rank(held))
+        if not (held.removed or held.REMOVED or held.getting_sliced or held.destroyed or held.shattered)
+            and next(SMODS.get_enhancements(held))
         then
             count = count + 1
         end
@@ -27,28 +27,41 @@ local function update_hand_size(card, desired)
 end
 
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'laugh_preserver' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('laugh_preserver')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('laugh_preserver', args)
+    end,
     key = 'laugh_preserver',
     atlas = 'Jokers',
     pos = { x = 0, y = 2 },
     rarity = 2,
-    cost = 6,
-    unlocked = true,
+    cost = 7,
+    unlocked = false,
     discovered = false,
     blueprint_compat = false,
     eternal_compat = true,
     perishable_compat = true,
     config = { extra = { hand_size_bonus = 0 } },
 
+    add_to_deck = function(self, card, from_debuff)
+        card.ability.extra.hand_size_bonus = 0
+        update_hand_size(card, card.debuff and 0 or held_enhanced())
+    end,
+
     update = function(self, card, dt)
         if not (G and G.hand and G.hand.change_size) then return end
+        if card.area ~= G.jokers and not card.added_to_deck then return end
         local active = G.jokers and card.area == G.jokers
             and not card.debuff and not card.REMOVED and not card.removed
-        update_hand_size(card, active and held_twos() or 0)
+        update_hand_size(card, active and held_enhanced() or 0)
     end,
 
     remove_from_deck = function(self, card, from_debuff)
         update_hand_size(card, 0)
     end,
 
-    attributes = { 'hand_size', 'passive', '2' },
+    attributes = { 'hand_size', 'passive', 'enhancement' },
 })

@@ -1,0 +1,25 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 10000
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''
+(G.GAME.used_vouchers["v_retcon"] or G.GAME.used_vouchers["v_directors_cut"]) and
+UIBox_button({label = {localize('b_reroll_boss'), localize('$')..'10'}, button = "reroll_boss", func = 'reroll_boss_button'}) or nil
+'''
+position = "at"
+payload = "HNDS.create_boss_reroll_control()"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "tag.lua"
+pattern = "local key = 'p_spectral_normal_1'"
+position = "at"
+payload = "local key = HNDS.vanilla_tweak_enabled('tag_ethereal') and 'p_spectral_jumbo_1' or 'p_spectral_normal_1'"
+match_indent = true
+times = 1

@@ -1,94 +1,75 @@
-local balance_colour = { 1, 1, 1, 1 }
-local balance_purple = { 204 / 255, 115 / 255, 217 / 255, 1 }
-
--- Keep one shared table: open description text holds this reference, so it
--- animates without rebuilding the tooltip or changing other UI colours.
-function HNDS.update_humor_clash_colour()
-    if not (G and G.C and G.C.CHIPS and G.C.MULT) then return balance_colour end
-    local time = G.TIMERS and G.TIMERS.REAL or 0
-    local phase = (time / 1.2) % 4
-    local segment = math.floor(phase)
-    local t = phase - segment
-    t = t * t * (3 - 2 * t)
-    local from = segment == 0 and G.C.CHIPS or segment == 2 and G.C.MULT or balance_purple
-    local to = segment == 1 and G.C.MULT or segment == 3 and G.C.CHIPS or balance_purple
-    for i = 1, 4 do balance_colour[i] = from[i] + (to[i] - from[i]) * t end
-    return balance_colour
-end
-
-local function plasma_run()
-    local back = G and G.GAME and G.GAME.selected_back
-    local center = back and back.effect and back.effect.center
-    return center and center.key == 'b_plasma' or false
-end
-
-local function clash_extra(card)
-    local extra = card.ability.extra
-    if type(extra) ~= 'table' then extra = {}; card.ability.extra = extra end
-    -- Also initializes existing copies saved with the former X2 Mult effect.
-    extra.parity = extra.parity == 'even' and 'even' or 'odd'
-    extra.scored = math.max(0, tonumber(extra.scored) or 0)
-    extra.xmult = nil
+local function jester_extra(card)
+    local extra = card and card.ability and card.ability.extra
+    if type(extra) ~= 'table' then
+        extra = {}
+        if card and card.ability then card.ability.extra = extra end
+    end
+    extra.cards_per_retrigger = 4
+    extra.diamonds_drawn = math.max(0, math.floor(tonumber(extra.diamonds_drawn) or 0))
+    extra.parity, extra.scored, extra.xmult, extra.hand_finished = nil, nil, nil, nil
+    local token = HNDS.round_effect_token()
+    if extra.round_token and extra.round_token ~= token then extra.diamonds_drawn = 0 end
+    extra.round_token = token
     return extra
 end
 
-local function target(extra)
-    return extra.parity == 'odd' and 5 or 4
-end
-
-local function matches_rank(card, parity)
-    if not card or card.debuff or type(card.get_id) ~= 'function' then return false end
-    if HNDS.safe_has_no_rank(card) then return false end
-    local rank = card:get_id()
-    -- Same rank groups as Odd Todd/Even Steven: Ace is odd, faces are neither.
-    if parity == 'odd' then
-        return rank == 14 or rank == 3 or rank == 5 or rank == 7 or rank == 9
+local function first_played_scoring_card(context)
+    for _, played in ipairs(context.full_hand or G.play.cards or {}) do
+        for _, scored in ipairs(context.scoring_hand or {}) do
+            if played == scored then return played end
+        end
     end
-    return rank == 2 or rank == 4 or rank == 6 or rank == 8 or rank == 10
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'humor_clash' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('humor_clash')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('humor_clash', args)
+    end,
     key = 'humor_clash',
     atlas = 'Jokers',
     pos = { x = 8, y = 9 },
-    rarity = 3,
-    cost = 8,
-    unlocked = true,
+    rarity = 2,
+    cost = 6,
+    unlocked = false,
     discovered = false,
-    blueprint_compat = false,
+    blueprint_compat = true,
     eternal_compat = true,
     perishable_compat = true,
-    config = { extra = { parity = 'odd', scored = 0 } },
-    in_pool = function(self, args)
-        return not plasma_run()
-    end,
+    config = { extra = { cards_per_retrigger = 4, diamonds_drawn = 0 } },
     loc_vars = function(self, info_queue, card)
-        local extra = clash_extra(card)
-        local next_parity = extra.parity == 'odd' and 'even' or 'odd'
-        return { vars = { target(extra), math.max(0, target(extra) - extra.scored),
-            extra.parity, next_parity, colours = { HNDS.update_humor_clash_colour() } } }
+        local extra = jester_extra(card)
+        return { vars = { extra.cards_per_retrigger,
+            extra.cards_per_retrigger - extra.diamonds_drawn % extra.cards_per_retrigger,
+            math.floor(extra.diamonds_drawn / extra.cards_per_retrigger) } }
     end,
     calculate = function(self, card, context)
-        if context.blueprint or context.retrigger_joker or card.debuff then return end
-        local extra = clash_extra(card)
-        if context.before then
-            extra.hand_finished = false
-        elseif context.individual and context.cardarea == G.play and not extra.hand_finished then
-            if matches_rank(context.other_card, extra.parity) then
-                -- Playing-card retriggers count, but Joker reevaluations do not.
-                -- Keep the same parity throughout this hand, even after overflow.
-                extra.scored = extra.scored + 1
+        if SMODS.no_resolve or card.debuff or context.check or context.retrigger_joker_check then return end
+        local extra = jester_extra(card)
+        if context.repetition and context.cardarea == G.play then
+            local repetitions = math.floor(extra.diamonds_drawn / extra.cards_per_retrigger)
+            if repetitions > 0 and context.other_card
+                and context.other_card == first_played_scoring_card(context)
+            then
+                return { repetitions = repetitions, message = localize('k_again_ex'), card = card }
             end
-        elseif context.final_scoring_step and not extra.hand_finished then
-            extra.hand_finished = true
-            if extra.scored >= target(extra) then
-                extra.scored = 0
-                extra.parity = extra.parity == 'odd' and 'even' or 'odd'
-                -- Steamodded balances final Chips and Mult before the deck's
-                -- final scoring effect; no direct score mutation is needed.
-                return { balance = true, no_retrigger = true }
+        elseif not context.blueprint and not context.retrigger_joker then
+            if context.setting_blind then
+                extra.diamonds_drawn = 0
+            else
+                local drawn_cards = HNDS.progress_drawn_cards(context)
+                if drawn_cards then
+                    local before = math.floor(extra.diamonds_drawn / extra.cards_per_retrigger)
+                    extra.diamonds_drawn = extra.diamonds_drawn + HNDS.count_drawn_suit(drawn_cards, 'Diamonds')
+                    if math.floor(extra.diamonds_drawn / extra.cards_per_retrigger) > before then
+                        return { message = localize('k_upgrade_ex'), colour = G.C.FILTER, no_retrigger = true }
+                    end
+                end
             end
         end
     end,
-    attributes = { 'ranks' },
+    attributes = { 'suit', 'retrigger' },
 }

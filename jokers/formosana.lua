@@ -13,12 +13,19 @@ function HNDS.formosana_is_protected(card)
 end
 
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'formosana' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('formosana')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('formosana', args)
+    end,
     key = "formosana",
     atlas = "Jokers",
     pos = { x = 0, y = 9 },
-    rarity = 3,
-    cost = 8,
-    unlocked = true,
+    rarity = 2,
+    cost = 6,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,

@@ -2,8 +2,8 @@ SMODS.Joker({
 	key = "meme",
 	atlas = "Jokers",
 	pos = { x = 0, y = 1 },
-	rarity = 2,
-	cost = 7,
+	rarity = 1,
+	cost = 5,
 	unlocked = false,
 	discovered = false,
 	unlock_condition = { type = "hnds_joker_unlock", key = "meme" },
@@ -20,7 +20,7 @@ SMODS.Joker({
 	config = {
 		extra = {
 			chips = 0,
-			scaling = 5,
+			scaling = 4,
 		},
 	},
 	loc_vars = function(self, info_queue, card)

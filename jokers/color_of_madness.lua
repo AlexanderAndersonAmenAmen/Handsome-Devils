@@ -19,7 +19,7 @@ SMODS.Joker({
 	atlas = "Jokers",
 	pos = { x = 4, y = 2 },
 	rarity = 2,
-	cost = 4,
+	cost = 5,
 	unlocked = false,
 	discovered = false,
 	unlock_condition = { type = "hnds_joker_unlock", key = "color_of_madness" },

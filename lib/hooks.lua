@@ -1124,7 +1124,6 @@ if Game and Game.update and not Game._hnds_wrapped_update_runtime then
     local hnds_next_atlas_cleanup = 0
     function Game:update(dt, ...)
         local ret = game_update_runtime_ref(self, dt, ...)
-        if HNDS.update_humor_clash_colour then HNDS.update_humor_clash_colour() end
         hnds_update_ante_10_runtime()
         local now = G and G.TIMERS and G.TIMERS.REAL
         if G and G.GAME and G.STATES and G.STATE == G.STATES.SHOP
@@ -1141,8 +1140,8 @@ if Game and Game.update and not Game._hnds_wrapped_update_runtime then
 
         if hnds_runtime_game_ref ~= (G and G.GAME) then
             hnds_runtime_game_ref = G and G.GAME or nil
-            if HNDS and HNDS.cleanup_removed_reroll_tag_rework then
-                HNDS.cleanup_removed_reroll_tag_rework()
+            if HNDS and HNDS.migrate_boss_reroll_state then
+                HNDS.migrate_boss_reroll_state()
             end
             if HNDS and HNDS.install_investment_blind_hooks then
                 HNDS.install_investment_blind_hooks()
@@ -1464,20 +1463,20 @@ if SMODS and SMODS.destroy_cards and not SMODS._hnds_wrapped_destroy_cards_stat_
 end
 
 
--- Freeze the selected card once per scoring hand. Later rank changes or
--- destruction must not make a second held card become Energized's target.
-local hnds_energized_scored_card
+local hnds_energized_scored_cards = setmetatable({}, {__mode = 'k'})
 local calculate_main_scoring_ref = SMODS.calculate_main_scoring
 function SMODS.calculate_main_scoring(context, scoring_hand, ...)
     if context and context.cardarea == G.play then
-        hnds_energized_scored_card = HNDS.energized_highest_card()
+        for card in pairs(hnds_energized_scored_cards) do hnds_energized_scored_cards[card] = nil end
         local hand = context.scoring_hand
-        if hnds_energized_scored_card and type(hand) == 'table' then
-            local present = false
-            for _, scored in ipairs(hand) do
-                if scored == hnds_energized_scored_card then present = true; break end
+        local present = {}
+        for _, scored in ipairs(type(hand) == 'table' and hand or {}) do present[scored] = true end
+        for _, held in ipairs(HNDS.energized_highest_cards()) do
+            hnds_energized_scored_cards[held] = true
+            if type(hand) == 'table' and not present[held] then
+                hand[#hand + 1] = held
+                present[held] = true
             end
-            if not present then hand[#hand + 1] = hnds_energized_scored_card end
         end
     end
     return calculate_main_scoring_ref(context, scoring_hand, ...)
@@ -1489,7 +1488,7 @@ HNDS.should_hand_destroy = function(card)
 	local hand_cards = G.hand and G.hand.cards or {}
 	return (vouchers.v_hnds_soaked and card == hand_cards[1])
 		or (vouchers.v_hnds_beyond and card == hand_cards[#hand_cards])
-        or card == hnds_energized_scored_card
+        or hnds_energized_scored_cards[card] == true
 end
 
 local destroy_cards_ref = SMODS.calculate_destroying_cards
@@ -1543,7 +1542,7 @@ function SMODS.score_card(card, context, ...)
 		local ok, err = pcall(score_card_ref, card, scoring_context, ...)
 		G.scorehand = previous_scorehand
 		if not ok then error(err) end
-        if card == hnds_energized_scored_card and not card.debuff
+        if hnds_energized_scored_cards[card] and not card.debuff
             and HNDS.emit_energized_retriggers and not HNDS.energized_retrigger_scoring then
             HNDS.emit_energized_retriggers(card, scoring_context)
         end
@@ -1625,6 +1624,10 @@ if not _G._hnds_wrapped_create_card then
 	_G._hnds_wrapped_create_card = true
 	local create_card_ref = create_card
 	function create_card(_type, area, legendary, _rarity, skip_materialize, soulable, forced_key, key_append, ...)
+        if forced_key == 'j_hnds_ms_fortune' and not HNDS.ms_fortune_creation_allowed(area) then
+            forced_key, legendary, soulable = nil, nil, false
+            _type, _rarity = 'Joker', 3
+        end
 
 
 		local previous_source = HNDS and HNDS._creating_card_source
@@ -1664,7 +1667,7 @@ if not Card._hnds_wrapped_add_to_deck then
 		if not from_debuff then
 
 
-			if self.ability and self.ability.hnds_copies_to_create
+			if self.ability and self.ability.hnds_copies_to_create and HNDS.can_copy_joker(self)
 				and G and G.GAME and G.jokers and G.jokers.cards and G.jokers.config
 			then
 				G.GAME.joker_buffer = G.GAME.joker_buffer or 0
@@ -1679,7 +1682,7 @@ if not Card._hnds_wrapped_add_to_deck then
 								G.GAME.joker_buffer = math.max(0, (G.GAME.joker_buffer or 1) - 1)
 								if G.jokers and G.jokers.cards and G.jokers.config
 									and #G.jokers.cards < G.jokers.config.card_limit
-									and c and not c.removed
+									and c and not c.removed and HNDS.can_copy_joker(c)
 								then
 									local copy = copy_card(c)
 									if copy then
@@ -1779,15 +1782,46 @@ if G and G.UIDEF and G.UIDEF.challenge_description_tab and not G.UIDEF._hnds_wra
 	G.UIDEF._hnds_wrapped_challenge_description_tab = true
 	local challenge_description_tab_ref = G.UIDEF.challenge_description_tab
 	function G.UIDEF.challenge_description_tab(args, ...)
+        local challenge = args and G.CHALLENGES and G.CHALLENGES[args._id]
+        local baba_yaga = args and args._tab == 'Restrictions' and challenge
+            and (challenge.id == 'c_hnds_dark_ritual' or challenge.key == 'c_hnds_dark_ritual'
+                or challenge.key == 'dark_ritual')
+        local tag_ui_ref = Tag and Tag.generate_UI
+        if baba_yaga and tag_ui_ref then
+            Tag.generate_UI = function(self, size, ...)
+                return tag_ui_ref(self, 0.62, ...)
+            end
+        end
         local previous = HNDS.challenge_restrictions_ui
         HNDS.challenge_restrictions_ui = args and args._tab == 'Restrictions' or false
         local result = HNDS.pack(pcall(challenge_description_tab_ref, args, ...))
         HNDS.challenge_restrictions_ui = previous
+        if baba_yaga and tag_ui_ref then Tag.generate_UI = tag_ui_ref end
         if not result[1] then error(result[2], 0) end
         local ret = result[2]
 		if not (args and args._tab == 'Restrictions') then
 			return ret
 		end
+        if baba_yaga then
+            local function tag_grid(node)
+                if type(node) ~= 'table' or type(node.nodes) ~= 'table' then return end
+                local header, body = node.nodes[1], node.nodes[2]
+                local title = header and header.nodes and header.nodes[1]
+                if title and title.config and title.config.text == localize('k_banned_tags')
+                    and body and type(body.nodes) == 'table' and #body.nodes == 10 then
+                    local columns = {}
+                    for column = 1, 2 do
+                        local rows = {}
+                        for row = 1, 5 do rows[row] = body.nodes[(column - 1) * 5 + row] end
+                        columns[column] = {n = G.UIT.C, config = {align = 'cm', padding = 0.04}, nodes = rows}
+                    end
+                    body.nodes = columns
+                    return
+                end
+                for _, child in ipairs(node.nodes) do tag_grid(child) end
+            end
+            tag_grid(ret)
+        end
 		if not (G and G.P_CENTERS and G.P_CENTERS.j_joker) then
 			return ret
 		end

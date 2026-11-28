@@ -773,17 +773,18 @@ local files = {
 	jokers = {
 		list = {
 
-			"balloons",
+
 			"coffee_break",
+			"jevil",
 			"most_wanted",
-			"ecg",
 			"pot_of_greed",
+			"headless_joker",
 
 			"dynamic_duos",
 			"wait_what",
-			"jevil",
+			"ecg",
 			"jokestone",
-			"clown_devil",
+			"dark_idol",
 
 			"jack_in_the_box",
 			"survey",
@@ -791,9 +792,9 @@ local files = {
 			"sunny_side",
 			"one_punchline_man",
 			
-			"bizzare_joker",
-			"joker_recycler",
 			"angry_mob",
+			"joker_recycler",
+			"handicap_placard",
 			"public_nuisance",
 			"error",
 			
@@ -802,19 +803,18 @@ local files = {
 			"fun_police",
             "chains",
             "hoxton",
-
+			
+			"humor_clash",
+			"meme",
 			"jokes_aside",
+            "energized",
+			"clown_devil",
+
 			"laugh_preserver",
 			"pluck_of_the_draw",
 			"loaded_die",
-			"handicap_placard",
-			
-
 		    "cursed_doll",
-			"headless_joker",
-			"meme",
-			"fun_pilled",
-			"imposter",
+			"balloons",
 
 			"fregoli",
 			"stone_mask",
@@ -832,37 +832,37 @@ local files = {
 			"be_not_afraid",
 			"trump_suit",
 			"color_of_madness",
-			"dark_idol",
-		    
 			"digital_circus",
-            "energized",
+		    
+			"fun_pilled",
+			"imposter",
 			"dark_pact",
 			"time_fcked_joker",
 			"miner_joker",
 
-			"handsome",
+			"demented",
 			"head_of_medusa",
 	        "deep_pockets",
 			"spaghettified_joker",
 			"formosana",
-			
-			"artistic_joker",
-			"jester_in_yellow",
-            "humor_clash",
-			"ancestor",
-			"ms_fortune",
-			
-			"dark_humor",
-			"contagion",
+
 			"wild_order",
-			"last_laugh",
 			"walking_joke",
-			
-			"demented",
+			"handsome",
+			"artistic_joker",
+            "contagion",
+
+			"ms_fortune",
+			"ancestor",
+			"bizzare_joker",
+			"last_laugh",
+			"big_d",
+
+			"dark_humor",
 			"excommunicado",
 			"creepy",
-			"big_d",
-			"superstition",
+		    "superstition",
+			"jester_in_yellow",
 
 			"pennywise",
 			"art",
@@ -1130,6 +1130,8 @@ end
 
 assert(SMODS.load_file("lib/devil_bosses.lua"))()
 assert(SMODS.load_file("lib/unlocks.lua"))()
+assert(SMODS.load_file("lib/remaining_joker_unlocks.lua"))()
+assert(SMODS.load_file("lib/collection_visuals.lua"))()
 
 
 local hnds_content_load_order = {
@@ -1204,3 +1206,6 @@ assert(SMODS.load_file('lib/tooltip_alignment.lua'))()
 assert(SMODS.load_file('lib/retrigger_extensions.lua'))()
 assert(SMODS.load_file('lib/generated_tag_dispatch.lua'))()
 assert(SMODS.load_file('lib/pvp_souls.lua'))()
+assert(SMODS.load_file('lib/dark_humor.lua'))()
+assert(SMODS.load_file('lib/boss_rerolls.lua'))()
+assert(SMODS.load_file('lib/tag_tweaks.lua'))()

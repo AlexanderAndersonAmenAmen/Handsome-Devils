@@ -6,9 +6,19 @@ priority = 40
 [[patches]]
 [patches.pattern]
 target = "functions/common_events.lua"
+pattern = "local drawn = nil"
+position = "after"
+payload = "local hnds_detached_card = card and not card.area and card or nil"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = "functions/common_events.lua"
 pattern = "if from then card = from:remove_card(card) end"
-position = "before"
+position = "at"
 payload = '''
+if card.removed or card.REMOVED then return true end
 if from then
     local hnds_in_source = false
     for _, hnds_source_card in ipairs(from.cards or {}) do
@@ -17,7 +27,12 @@ if from then
             break
         end
     end
-    if not hnds_in_source then return true end
+    if hnds_in_source then
+        card = from:remove_card(card)
+        if not card then return true end
+    elseif card ~= hnds_detached_card or card.area then
+        return true
+    end
 end
 '''
 match_indent = true

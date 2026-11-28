@@ -407,12 +407,19 @@ function HNDS.install_big_d_hooks()
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'big_d' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('big_d')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('big_d', args)
+    end,
     key = 'big_d',
     atlas = 'Jokers',
     pos = { x = 4, y = 8 },
     rarity = 3,
-    cost = 9,
-    unlocked = true,
+    cost = 8,
+    unlocked = false,
     discovered = false,
     blueprint_compat = false,
     eternal_compat = true,

@@ -56,14 +56,17 @@ local function has_scaling_attribute(center)
     return false
 end
 
-local function transferable_rare(key, center)
-    if not key or not center or key == 'UNAVAILABLE' then return false end
-    if NON_TRANSFERABLE_RARES[key] then return false end
+local function supported_rare(key, center)
+    if not key or not center or key == 'UNAVAILABLE' or NON_TRANSFERABLE_RARES[key] then return false end
     if center.set ~= 'Joker' or center.rarity ~= 3 then return false end
-    if center.unlocked == false then return false end
+    if has_scaling_attribute(center) and not SCALING_WHITELIST[key] then return false end
+    return true
+end
+
+local function transferable_rare(key, center)
+    if not supported_rare(key, center) or center.unlocked == false then return false end
     if G and G.GAME and G.GAME.banned_keys and G.GAME.banned_keys[key] then return false end
     if type(center.in_pool) == 'function' and not center:in_pool({source = 'hnds_jack_in_the_box'}) then return false end
-    if has_scaling_attribute(center) and not SCALING_WHITELIST[key] then return false end
     return true
 end
 
@@ -183,16 +186,16 @@ local function run_jester_in_yellow(card, context)
         return nil
     end
     local target = G.jokers.cards[1]
-    if not target or target == card
+    if not target
         or (target.ability and target.ability.hnds_jester_negative_rounds)
         or (target.edition and target.edition.negative)
     then
         return nil
     end
-    local rounds = 6
+    local rounds = 3
     local center = G.P_CENTERS and G.P_CENTERS.j_hnds_jester_in_yellow
     if center and center.config and center.config.extra then
-        rounds = tonumber(center.config.extra.rounds) or rounds
+        rounds = math.min(3, tonumber(center.config.extra.rounds) or rounds)
     end
     target:set_edition('e_negative')
     target:juice_up(0.3, 0.5)
@@ -484,7 +487,7 @@ local function run_rare_ability(card, extra, context)
     end
 
     local center = key and G and G.P_CENTERS and G.P_CENTERS[key]
-    if not center or key == 'j_hnds_handsome' then return nil end
+    if not supported_rare(key, center) then return nil end
 
 
     return run_borrowed_card_dispatch(card, extra, center, context)
@@ -495,6 +498,10 @@ local function schedule_transition(center, card, activate)
     card.hnds_jack_box_transitioning = true
 
     local extra = jack_extra(card, center)
+    local game = G.GAME
+    local function live_transition()
+        return G.GAME == game and card.area == G.jokers and not (card.removed or card.REMOVED)
+    end
     local next_key
     local next_hover
     if activate then
@@ -513,7 +520,7 @@ local function schedule_transition(center, card, activate)
         trigger = 'after',
         delay = 0.05,
         func = function()
-            if card and card.area then
+            if live_transition() then
                 card:flip()
                 play_sound('card1', 1.0, 0.6)
             end
@@ -525,7 +532,7 @@ local function schedule_transition(center, card, activate)
         trigger = 'after',
         delay = 0.18,
         func = function()
-            if card and card.ability and card.ability.extra then
+            if live_transition() and card.ability and card.ability.extra then
                 local state = card.ability.extra
                 local old_key = state.active and state.rare_key or nil
                 local new_key = activate and next_key or nil
@@ -547,7 +554,7 @@ local function schedule_transition(center, card, activate)
         trigger = 'after',
         delay = 0.18,
         func = function()
-            if card and card.area then
+            if live_transition() then
                 card:flip()
                 card:juice_up(0.5, 0.5)
                 play_sound('tarot2', 1.0, 0.6)
@@ -637,7 +644,8 @@ SMODS.Joker {
 
     load = function(self, card, card_table, other_card)
         local saved = card_table and card_table.ability and card_table.ability.extra
-        if type(saved) == 'table' and NON_TRANSFERABLE_RARES[saved.rare_key] then
+        if type(saved) == 'table' and saved.active
+            and not supported_rare(saved.rare_key, G.P_CENTERS[saved.rare_key]) then
             saved.active = false
             saved.rare_key, saved.rare_state, saved.hover_x = nil, nil, nil
             return
@@ -689,6 +697,12 @@ SMODS.Joker {
 
     calculate = function(self, card, context)
         local extra = jack_extra(card, self)
+        if extra.active and not supported_rare(extra.rare_key, G.P_CENTERS[extra.rare_key]) then
+            on_borrowed_ability_changed(card, extra.rare_key, nil)
+            clear_proxy(card)
+            extra.active = false
+            extra.rare_key, extra.rare_state, extra.hover_x = nil, nil, nil
+        end
         local ret, post
 
 

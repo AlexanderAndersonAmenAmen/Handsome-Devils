@@ -39,7 +39,7 @@ SMODS.Joker {
     end,
     atlas = "Jokers",
     pos = { x = 4, y = 0 },
-    cost = 7,
+    cost = 6,
     unlocked = false,
     discovered = false,
     unlock_condition = { type = "hnds_joker_unlock", key = "fregoli" },

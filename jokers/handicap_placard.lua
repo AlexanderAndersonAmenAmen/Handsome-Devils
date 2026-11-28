@@ -15,6 +15,12 @@ local function hnds_handicap_count_right(card)
     return index and math.max(0, #cards - index) or 0
 end
 
+local function hnds_handicap_gain(card)
+    local extra = card and card.ability and card.ability.extra
+    if extra and extra.chips_per_joker == 75 then extra.chips_per_joker = 60 end
+    return tonumber(extra and extra.chips_per_joker) or 60
+end
+
 local function hnds_handicap_debuffs(target)
     local target_index = hnds_joker_index(target)
     if not target_index then return false end
@@ -78,20 +84,26 @@ SMODS.current_mod.set_debuff = function(card)
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'handicap_placard' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('handicap_placard')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('handicap_placard', args)
+    end,
     key = 'handicap_placard',
     atlas = 'Jokers',
     pos = { x = 1, y = 8 },
-    rarity = 2,
+    rarity = 1,
     cost = 5,
-    unlocked = true,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,
     perishable_compat = true,
-    config = { extra = { chips_per_joker = 75 } },
+    config = { extra = { chips_per_joker = 60 } },
     loc_vars = function(self, info_queue, card)
-        local extra = card and card.ability and card.ability.extra or self.config.extra
-        local gain = tonumber(extra.chips_per_joker) or 75
+        local gain = hnds_handicap_gain(card)
         return { vars = { gain, gain * hnds_handicap_count_right(card) } }
     end,
     add_to_deck = function(self, card, from_debuff)
@@ -135,8 +147,7 @@ SMODS.Joker {
     end,
     calculate = function(self, card, context)
         if context.joker_main then
-            local chips = (tonumber(card.ability.extra.chips_per_joker) or 75)
-                * hnds_handicap_count_right(card)
+            local chips = hnds_handicap_gain(card) * hnds_handicap_count_right(card)
             if chips > 0 then return { chips = chips } end
         end
     end,
@@ -149,8 +160,7 @@ SMODS.Joker {
             text_config = { colour = G.C.CHIPS },
             calc_function = function(card)
                 card.joker_display_values.chips =
-                    (tonumber(card.ability.extra.chips_per_joker) or 75)
-                    * hnds_handicap_count_right(card)
+                    hnds_handicap_gain(card) * hnds_handicap_count_right(card)
             end,
         }
     end,

@@ -33,12 +33,13 @@ SMODS.Joker({
 		local blind = game and game.blind
 		if not (context.beat_boss or (context.beat_boss == nil and type(blind) == 'table' and blind.boss)) then return end
 
-		local tag = HNDS.poll_tag('hnds_excommunicado')
+		local exclusions = {}
+        for key in pairs(G.P_TAGS or {}) do
+            if not HNDS.tag_opens_booster(key) then exclusions[key] = true end
+        end
+        local tag = HNDS.poll_allowed_tag('hnds_excommunicado', exclusions)
 		if not (tag and tag.key and G.P_TAGS and G.P_TAGS[tag.key]) then return end
-		if tag.key == 'tag_orbital' then
-			local hand = tag.ability and tag.ability.orbital_hand
-			if not (game and game.hands and game.hands[hand]) then return end
-		end
+
 		add_tag(tag)
 		card:juice_up()
 		return { message = localize('k_hnds_plus_tag'), colour = G.C.GREEN }

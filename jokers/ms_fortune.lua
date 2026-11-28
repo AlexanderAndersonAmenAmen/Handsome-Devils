@@ -4,6 +4,33 @@ local MS_FORTUNE_KEY = 'j_hnds_ms_fortune'
 local MS_FORTUNE_SELL_GAIN = 15
 local MS_FORTUNE_SHOP_ODDS = 6
 
+function HNDS.can_copy_joker(card)
+    local center = card and card.config and card.config.center
+    if center and center.key == MS_FORTUNE_KEY then return false end
+    local puzzle = card and card.ability and card.ability.hnds_sarmenti_puzzle
+    if type(puzzle) == 'table' then
+        if puzzle.primary_center_key == MS_FORTUNE_KEY then return false end
+        for _, component in ipairs(puzzle.components or {}) do
+            if component.center_key == MS_FORTUNE_KEY then return false end
+        end
+    end
+    return true
+end
+
+function HNDS.copyable_jokers(cards)
+    local pool = {}
+    for _, card in ipairs(cards or {}) do
+        if HNDS.can_copy_joker(card) then pool[#pool + 1] = card end
+    end
+    return pool
+end
+
+function HNDS.ms_fortune_creation_allowed(area)
+    if not (G and G.STAGES and G.STAGE == G.STAGES.RUN) then return true end
+    return G.shop_jokers and area == G.shop_jokers
+        or area and area.config and area.config.collection == true or false
+end
+
 local function hnds_ms_fortune_is_card(card)
     return card and card.config and card.config.center
         and card.config.center.key == MS_FORTUNE_KEY
@@ -138,6 +165,11 @@ SMODS.Joker({
         return { vars = { card.ability.extra.sell_gain } }
     end,
     rarity = 3,
+    in_pool = function(self, args)
+        local source = HNDS._creating_card_source
+        if source then return G and G.shop_jokers and source.area == G.shop_jokers or false end
+        return args and (args.source == 'sho' or args.source == 'hnds_ms_fortune_shop_replace') or false
+    end,
     cost = 10,
     atlas = "Jokers",
     pos = { x = 1, y = 1 },

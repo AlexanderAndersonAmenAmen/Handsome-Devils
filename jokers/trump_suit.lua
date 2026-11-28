@@ -23,6 +23,7 @@ local function in_collection(card)
 end
 
 local function apply_sprite(card, suit)
+    if not HNDS.joker_art_visible(card) then return false end
     local sprite = card and card.children and card.children.center
     if not (sprite and sprite.set_sprite_pos) then return false end
     local key = "hnds_Jokers"
@@ -41,6 +42,11 @@ end
 
 local function update_trump_suit_sprite(card, initial)
     if not card then return end
+    if not HNDS.joker_art_visible(card) then
+        card.hnds_trump_suit_flip = nil
+        card.hnds_trump_suit_suit = nil
+        return
+    end
     local state = card.hnds_trump_suit_flip
     if in_collection(card) then
         if state and state.turned and card.facing == "back" then card:flip() end
@@ -111,9 +117,16 @@ local function update_trump_suit_sprite(card, initial)
 end
 
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'trump_suit' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('trump_suit')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('trump_suit', args)
+    end,
     key = "trump_suit",
     atlas = "Jokers", pos = { x = 6, y = 9 },
-    rarity = 2, cost = 6, unlocked = true, discovered = false,
+    rarity = 2, cost = 6, unlocked = false, discovered = false,
     blueprint_compat = true, eternal_compat = true, perishable_compat = true,
     set_sprites = function(self, card) update_trump_suit_sprite(card, true) end,
     update = function(self, card) update_trump_suit_sprite(card) end,

@@ -60,7 +60,7 @@ SMODS.Joker({
     atlas = "Jokers",
     pos = { x = 8, y = 1 },
     rarity = 1,
-    cost = 3,
+    cost = 5,
     unlocked = false,
     discovered = false,
     unlock_condition = { type = "hnds_joker_unlock", key = "public_nuisance" },

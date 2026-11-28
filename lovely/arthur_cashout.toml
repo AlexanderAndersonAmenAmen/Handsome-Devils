@@ -117,33 +117,3 @@ payload = '''
         return
     end
 '''
-
-# Rocket grows at the end of a Boss Blind, before it pays out.
-[[patches]]
-[patches.pattern]
-target = "card.lua"
-pattern = '''
-if self.ability.name == 'Rocket' and G.GAME.blind.boss then
-    SMODS.scale_card(self, {
-        ref_table = self.ability.extra,
-        ref_value = "dollars",
-        scalar_value = "increase",
-        message_colour = G.C.MONEY
-    })
-    return nil, true
-end
-'''
-position = "at"
-match_indent = true
-payload = '''
-if self.ability.name == 'Rocket' and G.GAME.blind.boss and not (HNDS and context.retrigger_joker) then
-    SMODS.scale_card(self, {
-        ref_table = self.ability.extra,
-        ref_value = "dollars",
-        scalar_value = "increase",
-        message_colour = G.C.MONEY
-    })
-    if HNDS then return { no_retrigger = true } end
-    return nil, true
-end
-'''

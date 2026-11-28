@@ -8,7 +8,7 @@ SMODS.Joker {
     atlas = 'Jokers',
     pos = { x = 6, y = 6 },
     rarity = 2,
-    cost = 5,
+    cost = 6,
     unlocked = false,
     discovered = false,
     unlock_condition = { type = "hnds_joker_unlock", key = "be_not_afraid" },

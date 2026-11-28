@@ -180,37 +180,19 @@ G.CURSE_OFFERS = {
     },
     [8] = {
         id = 'offer_joker_copy',
-        in_pool = function(self, card) return not curse_blueprint_compatible(card) end,
+        in_pool = function(self, card) return HNDS.can_copy_joker(card) and not curse_blueprint_compatible(card) end,
         func = function(card, context)
-            if context.buying_card then
+            if context.buying_card and HNDS.can_copy_joker(card) then
                 if not (G and G.E_MANAGER and Event and G.jokers and G.GAME and G.jokers.config) then return end
 
-                if #G.jokers.cards + (G.GAME.joker_buffer or 0) >= G.jokers.config.card_limit then
-                    card_eval_status_text(card, 'extra', nil, nil, nil, {message = localize('k_no_room_ex'), colour = G.C.RED})
-                    return
-                end
-
-                G.GAME.joker_buffer = (G.GAME.joker_buffer or 0) + 1
+                local game, area = G.GAME, G.jokers
                 local c = card
                 G.E_MANAGER:add_event(Event({
                     trigger = 'after',
                     delay = 0.2,
                     func = function()
-                        -- A queued copy must not exceed the current Joker
-                        -- limit, even if other effects filled the last slot
-                        -- after this Cursed Offer was first triggered.
-                        local area = G and G.jokers
-                        if not (area and area.cards and area.config
-                            and #area.cards < (tonumber(area.config.card_limit) or 0)) then
-                            if G and G.GAME then
-                                G.GAME.joker_buffer = math.max(0, (tonumber(G.GAME.joker_buffer) or 1) - 1)
-                            end
-                            if card_eval_status_text and c and G and G.C then
-                                card_eval_status_text(c, 'extra', nil, nil, nil,
-                                    {message = localize('k_no_room_ex'), colour = G.C.RED})
-                            end
-                            return true
-                        end
+                        if not (G and G.GAME == game and G.jokers == area and area.cards) then return true end
+                        if not HNDS.can_copy_joker(c) then return true end
                         local copy = copy_card(c)
                         if copy then
                             copy.ability = copy.ability or {}
@@ -239,11 +221,10 @@ G.CURSE_OFFERS = {
                             end
 
                             copy:add_to_deck()
-                            G.jokers:emplace(copy)
+                            area:emplace(copy)
                             card_eval_status_text(copy, 'extra', nil, nil, nil, {message = localize('k_copied_ex'), colour = G.C.CHIPS})
                         end
 
-                        G.GAME.joker_buffer = math.max(0, (G.GAME.joker_buffer or 1) - 1)
                         return true
                     end
                 }))
@@ -328,11 +309,13 @@ G.CURSE_PRICES = {
         id = 'price_bankrupt',
         func = function(card, context)
             if context.buying_card then
+                local game = G.GAME
                 local attempts = 0
                 G.E_MANAGER:add_event(Event({
                     trigger = 'after',
                     delay = 0.1,
                     func = function()
+                        if not (G and G.GAME == game) then return true end
                         attempts = attempts + 1
                         if attempts < 30 and card and card.area and (card.area == G.shop_jokers or card.area == G.shop_booster) then
                             return false
@@ -341,8 +324,9 @@ G.CURSE_PRICES = {
                             trigger = 'after',
                             delay = 0.1,
                             func = function()
-                                local current_dollars = tonumber(G.GAME and G.GAME.dollars) or 0
-                                if current_dollars > 0 then
+                                if not (G and G.GAME == game) then return true end
+                                local current_dollars = game.dollars or 0
+                                if current_dollars > 0 or current_dollars < 0 then
                                     ease_dollars(-current_dollars, true)
                                 end
                                 return true

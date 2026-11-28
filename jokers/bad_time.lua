@@ -115,6 +115,10 @@ end
 local function bad_time_apply_sprite(card)
     local sprite = card and card.children and card.children.center
     if not sprite then return false end
+    if not HNDS.joker_art_visible(card) then
+        bad_time_set_rotation(sprite, 0)
+        return false
+    end
     local active = bad_time_visual_active(card)
     local atlas = bad_time_atlas(active and BOSS_ATLAS or BASE_ATLAS)
     if not atlas then return false end
@@ -182,12 +186,19 @@ local function bad_time_advance_flip(card, dt)
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'bad_time' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('bad_time')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('bad_time', args)
+    end,
     key = 'bad_time',
     atlas = BASE_ATLAS,
     pos = BASE_POS,
     rarity = 2,
-    cost = 4,
-    unlocked = true,
+    cost = 6,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,
@@ -215,6 +226,13 @@ SMODS.Joker {
     end,
 
     update = function(self, card, dt)
+        if not HNDS.joker_art_visible(card) then
+            if card then
+                card.hnds_bad_time_flip = nil
+                bad_time_set_rotation(card.children and card.children.center, 0)
+            end
+            return
+        end
         if card and card.area and card.area.config and card.area.config.collection then return end
         bad_time_advance_flip(card, dt)
         if card.hnds_bad_time_flip or not (G and card.area == G.jokers) then return end

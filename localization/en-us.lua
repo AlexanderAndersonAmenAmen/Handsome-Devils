@@ -72,12 +72,19 @@ local localization = {
 			},
 			},
             j_hnds_humor_clash = {
-                name = "Humor Clash",
+                unlock = {
+                    "Draw {C:attention}20{} cards with",
+                    "{C:diamonds}Diamond{} suit during",
+                    "a single {C:attention}Blind{}",
+                    "{C:inactive}(#1#/#2#){}",
+                },
+                name = "Jester in Yellow",
                 text = {
-                    "{V:1}Balances{} played hand",
-                    "every {C:attention}#1#{} {C:inactive}[#2#]{} cards with",
-                    "{C:attention}#3#{} rank scored, then",
-                    "swap to {C:attention}#4#{} rank",
+                    "Retrigger {C:attention}first{} played card",
+                    "used in scoring for every",
+                    "{C:attention}#1#{} {C:inactive}[#2#]{} cards with {C:diamonds}Diamond{}",
+                    "suit drawn this round",
+                    "{C:inactive}({C:attention}#3#{} {C:inactive}extra retriggers)",
                 },
             },
 			j_hnds_head_of_medusa = {
@@ -109,6 +116,11 @@ local localization = {
 				},
 			},
             j_hnds_pluck_of_the_draw = {
+                unlock = {
+                    "Discard {C:attention}15 Enhanced{}",
+                    "cards in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Pluck of the Draw",
                 text = {
                     "Each discarded {C:attention}Enhanced{}",
@@ -116,6 +128,12 @@ local localization = {
                 },
             },
             j_hnds_coffee_break = {
+                unlock = {
+                    "Skip both the {C:attention}Small{}",
+                    "and {C:attention}Big Blind{}",
+                    "in {C:attention}Ante 8{}",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Cup of Joe",
                 text = {
                     "Retrigger {C:attention}Joker{} to",
@@ -125,6 +143,10 @@ local localization = {
                 },
             },
             j_hnds_sunny_side = {
+                unlock = {
+                    "Play {C:attention}5 face cards{}",
+                    "in a single hand",
+                },
                 name = "Sunny Side",
                 text = {
                     "{C:mult}+#1#{} Mult",
@@ -134,6 +156,11 @@ local localization = {
                 },
             },
             j_hnds_blueberries = {
+                unlock = {
+                    "Play {C:attention}5 High Card{} hands",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Blueberries",
                 text = {
                     "If this is {C:attention}leftmost{}",
@@ -144,6 +171,11 @@ local localization = {
                 },
             },
             j_hnds_loaded_die = {
+                unlock = {
+                    "Score {C:attention}7 sevens{}",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Loaded Die",
                 text = {
                     "Each scoring {C:attention}7{}",
@@ -153,6 +185,11 @@ local localization = {
                 },
             },
             j_hnds_miner_joker = {
+                unlock = {
+                    "Score {C:attention}3 Stone cards{}",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Miner",
                 text = {
                     "Each played {C:attention}Stone card{}",
@@ -162,6 +199,11 @@ local localization = {
                 },
             },
             j_hnds_formosana = {
+                unlock = {
+                    "Defeat a {C:attention}Boss Blind{}",
+                    "in {C:attention}Ante 4{} or higher",
+                    "with only {C:attention}1 Joker{}",
+                },
                 name = "Formosana",
                 text = {
                     "This Joker gains {X:mult,C:white}X#1#{} Mult",
@@ -171,6 +213,11 @@ local localization = {
                 },
             },
             j_hnds_wild_order = {
+                unlock = {
+                    "Have {C:attention}7 Wild cards{}",
+                    "in your full deck",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Wild Order",
                 text = {
                     "Cards with {V:1}#1#{}",
@@ -179,6 +226,12 @@ local localization = {
                 },
             },
             j_hnds_trump_suit = {
+                unlock = {
+                    "Play {C:attention}Flushes{} of",
+                    "{C:attention}4 different suits{}",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Supersuit",
                 text = {
                     "Retrigger all cards",
@@ -187,14 +240,24 @@ local localization = {
                 },
             },
             j_hnds_artistic_joker = {
+                unlock = {
+                    "Play a hand containing",
+                    "{C:attention}4 different suits{}",
+                },
                 name = "Artistic Joker",
                 text = {
-                    "If {C:attention}first hand{} of round",
-                    "scores {C:attention}4{} different suits,",
+                    "{C:green}#1# in #2#{} chance to",
                     "create a random {C:attention}Tag{}",
+                    "if poker hand contains",
+                    "{C:attention}4{} different suits",
                 },
             },
             j_hnds_cursed_doll = {
+                unlock = {
+                    "Destroy {C:attention}13 playing cards{}",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Cursed Doll",
                 text = {
                     "Destroy a random card",
@@ -203,6 +266,12 @@ local localization = {
                 },
             },
             j_hnds_joker_recycler = {
+                unlock = {
+                    "Sell {C:attention}5 Jokers{}",
+                    "during active {C:attention}Blinds{}",
+                    "in a single run",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Joke Recycler",
                 text = {
                     "When you sell a {C:attention}Joker{}",
@@ -211,11 +280,16 @@ local localization = {
                 },
             },
             j_hnds_laugh_preserver = {
+                unlock = {
+                    "Hold {C:attention}5 Enhanced{} cards",
+                    "in hand at the same time",
+                    "{C:inactive}(#1#/#2#){}",
+                },
                 name = "Laugh Preserver",
                 text = {
-                    "Each {C:attention}2{} held",
-                    "in hand gives",
-                    "{C:attention}+1{} hand size",
+                    "Each {C:attention}Enhanced{}",
+                    "card held in hand",
+                    "gives {C:attention}+1{} hand size",
                 },
             },
 
@@ -371,6 +445,11 @@ local localization = {
 				},
 			},
 			j_hnds_survey = {
+			    unlock = {
+			        "Draw {C:attention}20 face cards{}",
+			        "in a single run",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Survey",
 				text = {
 					"When you draw a",
@@ -459,7 +538,7 @@ local localization = {
 				name = "Meme",
 				text = {
 					"This Joker gains",
-					"{C:chips}+5{} Chips per unique",
+					"{C:chips}+4{} Chips per unique",
 					"{C:attention}suit{} in scored hand",
 					"{C:inactive}(Currently {C:chips}+#1#{C:inactive} Chips)",
 				},
@@ -514,10 +593,9 @@ local localization = {
 			j_hnds_dark_humor = {
 				name = "Dark Humor",
 				text = {
-					"When hand is played, destroy",
-					"a random held in hand card",
-					"to gain its {C:chips}Chips{} and {C:mult}Mult",
-					"{C:inactive}(Currently {C:chips}+#1# {C:inactive}Chips, {C:mult}+#2# {C:inactive}Mult)",
+					"When card obtains",
+					"edition, it becomes",
+					"{C:dark_edition}Negative{} instead",
 				},
 				unlock = {
 					"Have a deck",
@@ -526,6 +604,7 @@ local localization = {
 				},
 			},
 			j_hnds_krusty = {
+			    unlock = { "?????" },
 				name = "Clown Krusty",
 				text = {
 					"{C:hnds_chaos_abilities}+9{} base card suits",
@@ -539,8 +618,8 @@ local localization = {
 				name = "Energized",
 				text = {
 				    "{C:attention}Highest{} ranked",
-				    "card held in hand",
-				    "counts in scoring",
+				    "cards held in hand",
+				    "count in scoring",
 				},
 				unlock = {
 					"Destroy a total",
@@ -549,6 +628,11 @@ local localization = {
 				},
 			},
 			j_hnds_error = {
+			    unlock = {
+			        "Use {C:spectral}Ankh{} {C:attention}2 times{}",
+			        "in a single run",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Joker.mld",
 				text = {
 					"When you",
@@ -558,6 +642,12 @@ local localization = {
 				},
 			},
 			j_hnds_fun_pilled = {
+			    unlock = {
+			        "Have {C:attention}3 Jokers{} with",
+			        "{C:attention}different{} {C:dark_edition}Editions{}",
+			        "at the same time",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Fun Pilled",
 				text = {
 					"After {C:attention}#2#{} rounds,",
@@ -568,6 +658,12 @@ local localization = {
 				},
 			},
 			j_dark_pact = {
+			    unlock = {
+			        "Play {C:attention}three 6s{} together",
+			        "in {C:attention}3 different hands{}",
+			        "during a single run",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Dark Pact",
 				text = {
 					"Create a {C:spectral}Spectral{} card",
@@ -577,6 +673,12 @@ local localization = {
 				},
 			},
 			j_hnds_handicap_placard = {
+			    unlock = {
+			        "Win {C:attention}3 rounds{} with",
+			        "a {C:attention}debuffed Joker{}",
+			        "in a single run",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Handicap Placard",
 				text = {
 					"Debuffs Jokers to",
@@ -599,6 +701,7 @@ local localization = {
 				},
 			},
 			j_hnds_pennywise = {
+			    unlock = { "?????" },
 				name = "Pennywise",
 				text = {
 					"If {C:attention}Boss Blind{} is defeated",
@@ -816,10 +919,10 @@ local localization = {
 			j_hnds_excommunicado = {
 				name = "Excommunicado",
 				text = {
-					"{C:attention}Small{} and {C:attention}Big Blinds{} are",
-					"replaced with {C:attention}Boss Blinds{}",
-					"Create a random {C:attention}Tag{} when",
-					"{C:attention}Boss Blind{} is defeated",
+					"All {C:attention}Blinds{} are {C:attention}Boss Blinds{}",
+					"When {C:attention}Boss Blind{} is defeated",
+					"Create a {C:attention}Booster Pack Tag{}",
+
 				},
 				unlock = {
 					"Beat a total of",
@@ -841,6 +944,7 @@ local localization = {
 				},
 			},
 			j_hnds_art = {
+			    unlock = { "?????" },
 				name = "Art the Clown",
 				text = {
 					"Sell or skip this card",
@@ -863,6 +967,11 @@ local localization = {
 				},
 			},
 			j_hnds_bad_time = {
+			    unlock = {
+			        "Defeat a {C:attention}Boss Blind{}",
+			        "in {C:attention}one hand{} with",
+			        "a scoring {C:attention}9{}",
+			    },
 				name = "Bad Time",
 				text = {
 					"Retrigger all {C:attention}9s{}",
@@ -872,6 +981,10 @@ local localization = {
 				},
 			},
 			j_hnds_big_d = {
+			    unlock = {
+			        "Sell a {C:dark_edition}Negative{}",
+			        "{C:attention}Joker{}",
+			    },
 				name = "Big D",
 				text = {
 					"When {C:attention}Blind{} is selected,",
@@ -1066,7 +1179,8 @@ local localization = {
 				name = "Walking Joke",
 				text = {
 					"Retrigger adjacent",
-					"{C:blue}Common{} Jokers",
+					"{C:blue}Common{} Jokers and",
+					"{C:attention}Bizarre Joker{}",
 				},
 				unlock = {
 					"Own only {C:blue}Common{}",
@@ -1076,10 +1190,10 @@ local localization = {
 			j_hnds_demented = {
 				name = "Demented Joker",
 				text = {
-					"When you play your",
-					"{C:attention}first hand{} each round,",
-					"randomize {C:attention}Ranks{} and {C:attention}Suits{}",
-					"of cards held in hand",
+					"After you play your {C:attention}first{}",
+					"hand of round, randomize",
+					"{C:attention}properties{} of scored cards",
+					"{C:inactive}(ex: Ranks, Suits, Seals, etc.)",
 				},
 				unlock = {
 					"Change {C:attention}Ranks{} or",
@@ -1088,6 +1202,12 @@ local localization = {
 				},
 			},
 			j_hnds_superstition = {
+			    unlock = {
+			        "Play every rank",
+			        "from {C:attention}2{} through {C:attention}Ace{}",
+			        "during a single {C:attention}Blind{}",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Superstition",
 				text = {
 					"{C:attention}6s{} count as {C:attention}Wild{}",
@@ -1097,6 +1217,11 @@ local localization = {
 				},
 			},
 			j_hnds_fun_police = {
+			    unlock = {
+			        "Have {C:attention}8 Jokers{}",
+			        "at the same time",
+			        "{C:inactive}(#1#/#2#){}",
+			    },
 				name = "Fun Police",
 				text = {
 				    "{C:attention}+#1#{} Debuffed Joker slots",
@@ -1106,6 +1231,7 @@ local localization = {
 				},
 			},
 			j_billy = {
+			    unlock = { "?????" },
 				name = "Billy",
 				text = {
 					"Jokers may appear",
@@ -1115,6 +1241,7 @@ local localization = {
 				}
 			},
 			j_hnds_arthur = {
+			    unlock = { "?????" },
 				name = "Arthur",
 				text = {
 					"Every {C:attention}#2#{} {C:inactive}[#3#]{} {V:1}#1#{} cards",
@@ -1262,7 +1389,7 @@ local localization = {
 					"Triples all {C:attention}listed",
 					"{C:green}probabilities{} during",
 					"{C:attention}shop{} and {C:attention}Boss Blinds",
-					"{C:inactive}(e.x. {C:green}1 in 3{C:inactive} -> {C:green}3 in 3{C:inactive}){}"
+					"{C:inactive}(ex: {C:green}1 in 3{C:inactive} -> {C:green}3 in 3{C:inactive}){}"
 				},
 				unlock = {
 					"Successfully trigger",
@@ -1393,7 +1520,7 @@ local localization = {
 					"Triples all {C:attention}listed",
 					"{C:green}probabilities{} during",
 					"{C:attention}shop{} and {C:attention}Boss Blinds",
-					"{C:inactive}(e.x. {C:green}1 in 3{C:inactive} -> {C:green}3 in 3{C:inactive}){}"
+					"{C:inactive}(ex: {C:green}1 in 3{C:inactive} -> {C:green}3 in 3{C:inactive}){}"
 				}
 			},
 			sleeve_hnds_ol_sleeve_alt = {
@@ -1403,7 +1530,7 @@ local localization = {
 					"and Cuadruples all {C:attention}listed{} {C:green}probabilities{}",
 					"during boss blinds and the shop",
 					"{C:inactive}(replaces deck effect){}",
-					"{C:inactive}(e.x. {C:green}1 in 3{C:inactive} -> {C:green}4 in 3{C:inactive}){}"
+					"{C:inactive}(ex: {C:green}1 in 3{C:inactive} -> {C:green}4 in 3{C:inactive}){}"
 				}
 			},
 		},
@@ -2491,6 +2618,14 @@ local localization = {
 			},
 		},
 		Tag = {
+            tag_boss = {
+                name = "Boss Tag",
+                text = {"Gain {C:attention}1{} free", "{C:attention}Boss{} {C:green}Reroll{}"},
+            },
+            tag_ethereal = {
+                name = "Ethereal Tag",
+                text = {"Gives a free", "{C:spectral}Jumbo Spectral Pack"},
+            },
 
 			tag_juggle = {
 				name = "Juggle Tag",
@@ -2645,6 +2780,8 @@ local localization = {
 	},
 	misc = {
         v_dictionary = {
+            hnds_boss_reroll_left = "(#1# Reroll left)",
+            hnds_boss_rerolls_left = "(#1# Rerolls left)",
             a_hnds_jokes = "+#1# Joke(s)",
         },
 		dictionary = {
@@ -2764,7 +2901,7 @@ local localization = {
 		challenge_names = {
 			c_hnds_devils_round = "Devil's Round",
 			c_hnds_draw_2_cards = "DRAW 2 CARDS",
-			c_hnds_dark_ritual = "Art Gallery",
+			c_hnds_dark_ritual = "Baba Yaga",
 			c_hnds_the_circus = "The Circus",
 		},
 		v_text = {
@@ -2852,6 +2989,7 @@ if HNDS and HNDS.vanilla_tweaks_loaded == false then
 	localization.descriptions.Enhanced.m_wild = nil
 	localization.descriptions.Tag.tag_juggle = nil
 	localization.descriptions.Tag.tag_boss = nil
+	localization.descriptions.Tag.tag_ethereal = nil
 end
 
 

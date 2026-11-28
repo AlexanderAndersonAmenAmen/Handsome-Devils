@@ -1,5 +1,12 @@
-local function hnds_spag_hand_data(hand)
-    return G and G.GAME and G.GAME.hands and hand and G.GAME.hands[hand] or nil
+function HNDS.steal_spaghettified_level(card, hand)
+    local data = G and G.GAME and G.GAME.hands and hand and G.GAME.hands[hand]
+    if not (data and (data.level or 0) > 0) then return false end
+    local extra = card.ability.extra
+    local chips, mult = data.l_chips or 0, data.l_mult or 0
+    level_up_hand(card, hand, nil, -1)
+    extra.chips = (extra.chips or 0) + chips
+    extra.mult = (extra.mult or 0) + mult
+    return true
 end
 
 SMODS.Joker {
@@ -25,7 +32,7 @@ SMODS.Joker {
 
     loc_vars = function(self, info_queue, card)
         local extra = card and card.ability and card.ability.extra or self.config.extra
-        return { vars = { tonumber(extra.chips) or 0, tonumber(extra.mult) or 0 } }
+        return { vars = { extra.chips or 0, extra.mult or 0 } }
     end,
 
     calculate = function(self, card, context)
@@ -38,8 +45,9 @@ SMODS.Joker {
 
         if context.joker_main then
             local ret = {}
-            if (tonumber(extra.chips) or 0) ~= 0 then ret.chips = extra.chips end
-            if (tonumber(extra.mult) or 0) ~= 0 then ret.mult = extra.mult end
+            local chips, mult = extra.chips or 0, extra.mult or 0
+            if chips > 0 or chips < 0 then ret.chips = chips end
+            if mult > 0 or mult < 0 then ret.mult = mult end
             if next(ret) then return ret end
         end
 
@@ -48,17 +56,7 @@ SMODS.Joker {
         then
             local hand = extra.last_hand
             extra.last_hand = nil
-            local data = hnds_spag_hand_data(hand)
-            if not (data and (tonumber(data.level) or 1) > 0) then return end
-
-
-            local chip_gain = tonumber(data.l_chips) or 0
-            local mult_gain = tonumber(data.l_mult) or 0
-
-
-            level_up_hand(card, hand, nil, -1)
-            extra.chips = (tonumber(extra.chips) or 0) + chip_gain
-            extra.mult = (tonumber(extra.mult) or 0) + mult_gain
+            if not HNDS.steal_spaghettified_level(card, hand) then return end
 
             return {
                 message = localize('k_hnds_spaghettified'),

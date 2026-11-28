@@ -24,7 +24,7 @@ local function hnds_joker_mld_is_joker(target)
 end
 
 local function hnds_joker_mld_valid_target(owner, target)
-    return owner and owner ~= target and hnds_joker_mld_is_joker(target)
+    return owner and owner ~= target and hnds_joker_mld_is_joker(target) and HNDS.can_copy_joker(target)
         and G and G.jokers and target.area == G.jokers
 end
 
@@ -58,7 +58,7 @@ HNDS = HNDS or {}
 
 function HNDS.joker_mld_obtained(target)
     if not (G and G.jokers and G.jokers.cards)
-        or not hnds_joker_mld_is_joker(target)
+        or not hnds_joker_mld_is_joker(target) or not HNDS.can_copy_joker(target)
         or target.hnds_joker_mld_internal_readd
         or target.hnds_joker_mld_obtain_pending
     then
@@ -115,6 +115,13 @@ function HNDS.joker_mld_obtained(target)
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'error' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('error')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('error', args)
+    end,
     key = 'error',
     atlas = 'ERROR_BG',
     pos = { x = 0, y = 0 },
@@ -132,7 +139,7 @@ SMODS.Joker {
     },
     rarity = 1,
     cost = 6,
-    unlocked = true,
+    unlocked = false,
     discovered = false,
     blueprint_compat = false,
     eternal_compat = true,

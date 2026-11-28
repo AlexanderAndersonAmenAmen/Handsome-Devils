@@ -8,9 +8,10 @@ local pack_tags = {
     tag_buffoon = true,
     tag_ethereal = true,
     tag_hnds_cursed_tag = true,
+    tag_hnds_magic_tag = true,
 }
 
-local function opens_booster_tag(key)
+function HNDS.tag_opens_booster(key)
     if pack_tags[key] then return true end
     local center = G and G.P_TAGS and G.P_TAGS[key]
     local config = center and center.config
@@ -30,7 +31,7 @@ function HNDS.conjuring_active()
 end
 
 function HNDS.conjuring_tag_key(key)
-    if HNDS.conjuring_active() and opens_booster_tag(key) then return magic_tag end
+    if HNDS.conjuring_active() and HNDS.tag_opens_booster(key) then return magic_tag end
     return key
 end
 

@@ -1,10 +1,17 @@
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'blueberries' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('blueberries')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('blueberries', args)
+    end,
     key = "blueberries",
     atlas = "Jokers",
     pos = { x = 8, y = 3 },
     rarity = 1,
-    cost = 4,
-    unlocked = true,
+    cost = 2,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = false,

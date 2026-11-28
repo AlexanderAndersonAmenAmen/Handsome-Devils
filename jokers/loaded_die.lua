@@ -59,12 +59,19 @@ function HNDS.joker_has_probability(card)
 end
 
 SMODS.Joker({
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'loaded_die' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('loaded_die')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('loaded_die', args)
+    end,
     key = "loaded_die",
     atlas = "Jokers",
     pos = { x = 8, y = 0 },
     rarity = 2,
     cost = 7,
-    unlocked = true,
+    unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,

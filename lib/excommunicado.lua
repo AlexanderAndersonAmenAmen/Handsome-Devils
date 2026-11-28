@@ -3,6 +3,12 @@ local default_blinds = { Small = 'bl_small', Big = 'bl_big' }
 local unpack_values = table.unpack or unpack
 local joker_key = 'j_hnds_excommunicado'
 
+local function ante_number(ante)
+    if ante == nil then return end
+    if type(to_number) == 'function' then ante = to_number(ante) end
+    return tonumber(ante)
+end
+
 function HNDS.excommunicado_effect_active(exclude)
     if not (G and G.GAME and SMODS and SMODS.find_card) then return false end
     for _, card in ipairs(SMODS.find_card(joker_key) or {}) do
@@ -80,7 +86,7 @@ function HNDS.update_excom(changed_card, adding, phase)
     local legacy = loading and active and not records
     local states = resets.blind_states or {}
     local upgrades = game.hnds_upgraded_blinds or {}
-    local ante = math.max(1, tonumber(resets.ante) or 1)
+    local ante = math.max(1, ante_number(resets.ante) or 1)
     records = records or {}
     game.hnds_excommunicado_blinds = records
 
@@ -135,10 +141,31 @@ local function excommunicado_slot(slot, blind_key)
     return blind_key and record and record.boss == blind_key and not is_pvp_slot(slot, blind_key)
 end
 
-function HNDS.excommunicado_blind_score(slot, blind_key, score)
-    if not excommunicado_slot(slot, blind_key) then return score end
-    local reduced = score * (slot == 'Small' and 0.5 or 0.75)
-    return type(reduced) == 'number' and math.floor(reduced) or reduced
+function HNDS.excommunicado_blind_multiplier(slot, blind_key, ante)
+    local game = G and G.GAME
+    local records = game and game.hnds_excommunicado_blinds
+    local record = records and records[slot]
+    if type(record) ~= 'table' or (slot ~= 'Small' and slot ~= 'Big') or is_pvp_slot(slot, blind_key) then return end
+    ante = ante_number(ante) or ante_number(game.round_resets and game.round_resets.ante)
+    if not ante or ante_number(record.ante) ~= ante then return end
+    for _, upgrade in pairs(game.hnds_platinum_blind_replacements or {}) do
+        if type(upgrade) == 'table' and upgrade.blind_choice == slot
+            and ante_number(upgrade.ante) == ante and upgrade.original == record.boss
+            and upgrade.boss == blind_key then
+            return 4
+        end
+    end
+    if record.boss == blind_key then return 2 end
+end
+
+function HNDS.excommunicado_blind_score(slot, blind_key, score, ante)
+    local multiplier = HNDS.excommunicado_blind_multiplier(slot, blind_key, ante)
+    if not multiplier then return score end
+    local game = G.GAME
+    ante = ante or (game.round_resets and game.round_resets.ante)
+    local scaling = game.starting_params and game.starting_params.ante_scaling or 1
+    local amount = get_blind_amount(ante) * scaling * multiplier
+    return type(amount) == 'number' and math.floor(amount) or amount
 end
 
 local get_type_ref = Blind.get_type

@@ -196,8 +196,15 @@ local function fp_destroy_reserve(card)
 end
 
 SMODS.Joker {
+    unlock_condition = { type = 'hnds_joker_unlock', key = 'fun_police' },
+    locked_loc_vars = function(self)
+        return HNDS.joker_locked_loc_vars('fun_police')
+    end,
+    check_for_unlock = function(self, args)
+        return HNDS.joker_unlock_condition_met('fun_police', args)
+    end,
     key = 'fun_police', atlas = 'fun_police', pos = { x = 0, y = 0 },
-    rarity = 3, cost = 10, unlocked = true, discovered = false,
+    rarity = 3, cost = 10, unlocked = false, discovered = false,
     blueprint_compat = false, eternal_compat = true, perishable_compat = false,
     config = { extra = {} },
     loc_vars = function(self, info_queue, card) return { vars = { FP_SLOTS } } end,

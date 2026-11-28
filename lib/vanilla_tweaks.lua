@@ -403,7 +403,7 @@ take_vanilla_ownership(SMODS.Tag, 'juggle', {
 })
 
 
-function HNDS.cleanup_removed_reroll_tag_rework()
+function HNDS.migrate_boss_reroll_state()
     if not (G and G.GAME) then return end
 
     if G.GAME.hnds_virtual_directors_cut
@@ -414,12 +414,13 @@ function HNDS.cleanup_removed_reroll_tag_rework()
 
     if G.GAME.round_resets
         and G.GAME.hnds_boss_reroll_saved_paid_state ~= nil
+        and tonumber(G.GAME.hnds_boss_reroll_saved_ante) == tonumber(G.GAME.round_resets.ante)
     then
         G.GAME.round_resets.boss_rerolled =
             G.GAME.hnds_boss_reroll_saved_paid_state == true
     end
 
-    G.GAME.hnds_free_boss_rerolls = nil
+    -- Stored rerolls now have their own control; never erase them on load.
     G.GAME.hnds_virtual_directors_cut = nil
     G.GAME.hnds_boss_reroll_saved_ante = nil
     G.GAME.hnds_boss_reroll_saved_paid_state = nil
@@ -427,7 +428,7 @@ function HNDS.cleanup_removed_reroll_tag_rework()
     G.GAME.hnds_boss_reroll_ui_refresh_delay = nil
 end
 
-HNDS.cleanup_removed_reroll_tag_rework()
+HNDS.migrate_boss_reroll_state()
 
 function HNDS.decay_juggle_tags(context)
     if not (((context.end_of_round and context.main_eval) or context.mp_end_of_pvp) and not context.individual
@@ -918,7 +919,7 @@ take_vanilla_ownership(SMODS.Joker, 'baron', { rarity = 2 })
 take_vanilla_ownership(SMODS.Joker, 'mime', { rarity = 3 })
 
 take_vanilla_ownership(SMODS.Joker, 'mail', {
-    rarity = 2,
+    rarity = 1,
     blueprint_compat = true,
     config = { extra = 3 },
     loc_vars = function(self, info_queue, card)

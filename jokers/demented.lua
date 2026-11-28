@@ -1,4 +1,33 @@
-local function animate_demented_cards(cards, hand, game, joker)
+local function has_demented_edition(card)
+    local edition = card.edition
+    if type(edition) == 'string' then return edition ~= 'e_base' end
+    if type(edition) ~= 'table' then return false end
+    if edition.key then return edition.key ~= 'e_base' end
+    if edition.type then return edition.type ~= 'base' end
+    for key, value in pairs(edition) do
+        if value and key ~= 'base' then return true end
+    end
+    return false
+end
+
+local function live_demented_state(state, game)
+    local card = state.card
+    return card.hnds_demented_flip == state and G.GAME == game
+        and not (card.removed or card.REMOVED or card.destroyed or card.getting_sliced)
+        and card.area == state.area
+end
+
+local function apply_demented_changes(card, changes)
+    for _, change in ipairs(changes) do
+        if change.enhancement then card:set_ability(change.enhancement, nil, true) end
+        if change.front then SMODS.change_base(card, change.front.suit, change.front.value, true) end
+        if change.seal then card:set_seal(change.seal, true, true) end
+        if change.edition then card:set_edition(change.edition, true, true) end
+    end
+    card:set_sprites(card.config.center, card.config.card)
+end
+
+local function animate_demented_cards(cards, game, joker)
     G.E_MANAGER:add_event(Event({
         trigger = 'after', delay = 0.4,
         func = function()
@@ -15,9 +44,7 @@ local function animate_demented_cards(cards, hand, game, joker)
             trigger = 'after', delay = 0.15,
             func = function()
                 local card = state.card
-                if card.hnds_demented_flip == state and G.GAME == game
-                    and not (card.removed or card.REMOVED) and card.area == hand and card.facing == 'front'
-                then
+                if live_demented_state(state, game) and card.facing == 'front' then
                     card:flip()
                     card:juice_up(0.3, 0.3)
                     play_sound('card1', pitch)
@@ -31,9 +58,15 @@ local function animate_demented_cards(cards, hand, game, joker)
     G.E_MANAGER:add_event(Event({
         func = function()
             for _, state in ipairs(cards) do
+                if live_demented_state(state, game) and state.card.facing == 'back'
+                    and state.card.sprite_facing ~= 'back' then return false end
+            end
+            for _, state in ipairs(cards) do
                 local card = state.card
-                if card.hnds_demented_flip == state and G.GAME == game and not (card.removed or card.REMOVED) then
-                    card:set_sprites(nil, card.config.card)
+                if live_demented_state(state, game) and card.facing == 'back' then
+                    apply_demented_changes(card, state.changes)
+                elseif card.hnds_demented_flip == state then
+                    card.hnds_demented_flip = nil
                 end
             end
             return true
@@ -46,9 +79,7 @@ local function animate_demented_cards(cards, hand, game, joker)
             func = function()
                 local card = state.card
                 if card.hnds_demented_flip == state then
-                    if G.GAME == game and not (card.removed or card.REMOVED)
-                        and state.turned and card.facing == 'back'
-                    then
+                    if live_demented_state(state, game) and state.turned and card.facing == 'back' then
                         card:flip()
                         card:juice_up(0.3, 0.3)
                         play_sound('tarot2', pitch, 0.6)
@@ -64,8 +95,8 @@ end
 
 SMODS.Joker {
     key = 'demented',
-    rarity = 3,
-    cost = 5,
+    rarity = 2,
+    cost = 6,
     blueprint_compat = false,
     atlas = 'Jokers',
     pos = { x = 6, y = 3 },
@@ -79,9 +110,9 @@ SMODS.Joker {
         return HNDS.joker_unlock_condition_met('demented', args)
     end,
     calculate = function(self, card, context)
-        local hand = G.hand
-        if not ((context.before or context.debuffed_hand) and context.cardarea == G.jokers
-            and G.STATE == G.STATES.HAND_PLAYED and hand and #hand.cards > 0
+        local scoring_hand = context.scoring_hand
+        if not (context.after and context.cardarea == G.jokers
+            and G.STATE == G.STATES.HAND_PLAYED and type(scoring_hand) == 'table' and #scoring_hand > 0
             and G.play and #G.play.cards > 0 and context.full_hand == G.play.cards
             and G.GAME.current_round.hands_played == 0 and not SMODS.no_resolve
             and not context.blueprint and not context.retrigger_joker)
@@ -99,30 +130,62 @@ SMODS.Joker {
                 end
             end
         end
-        if #fronts == 0 then return end
-
-        local held = {}
-        for i, playing_card in ipairs(hand.cards) do held[i] = playing_card end
+        local targets, seen = {}, {}
+        for _, playing_card in ipairs(scoring_hand) do
+            if playing_card and not seen[playing_card] and playing_card.base
+                and not (playing_card.removed or playing_card.REMOVED or playing_card.destroyed or playing_card.getting_sliced)
+                and playing_card.area then
+                targets[#targets + 1] = playing_card
+                seen[playing_card] = true
+            end
+        end
         local changed, animated = false, {}
-        for _, playing_card in ipairs(held) do
-            if playing_card.base and playing_card.area == hand then
-                local front = pseudorandom_element(fronts, pseudoseed('hnds_demented'))
-                local state = playing_card.hnds_demented_flip
-                local animate = G.E_MANAGER and (state ~= nil or playing_card.facing == 'front')
-                if SMODS.change_base(playing_card, front.suit, front.value, animate) then
-                    changed = true
-                    if animate and not state then
-                        state = {card = playing_card}
-                        playing_card.hnds_demented_flip = state
-                        animated[#animated + 1] = state
+        for _, playing_card in ipairs(targets) do
+            local has_rank = not HNDS.safe_has_no_rank(playing_card)
+            local has_suit = not HNDS.safe_has_no_suit(playing_card)
+            local has_enhancement = playing_card.config.center and playing_card.config.center.set == 'Enhanced'
+            local has_seal = playing_card.seal ~= nil and playing_card.seal ~= false
+            local has_edition = has_demented_edition(playing_card)
+            local candidates = fronts
+            if not has_rank or not has_suit then
+                candidates = {}
+                for _, front in ipairs(fronts) do
+                    if (has_rank or front.value == playing_card.base.value)
+                        and (has_suit or front.suit == playing_card.base.suit)
+                    then
+                        candidates[#candidates + 1] = front
                     end
                 end
             end
+            local front = (has_rank or has_suit) and #candidates > 0
+                and pseudorandom_element(candidates, pseudoseed('hnds_demented'))
+            local change = {front = front or nil}
+            if has_enhancement then
+                local enhancement = SMODS.poll_enhancement({key = 'hnds_demented_enhancement', guaranteed = true})
+                local center = type(enhancement) == 'string' and G.P_CENTERS[enhancement] or enhancement
+                if center and center.set == 'Enhanced' then change.enhancement = center end
+            end
+            if has_seal then change.seal = SMODS.poll_seal({key = 'hnds_demented_seal', guaranteed = true}) end
+            if has_edition then change.edition = SMODS.poll_edition({key = 'hnds_demented_edition', guaranteed = true}) end
+            if next(change) then
+                changed = true
+                if G.E_MANAGER then
+                    local state = playing_card.hnds_demented_flip
+                    if not state then
+                        state = {card = playing_card, area = playing_card.area, changes = {}}
+                        playing_card.hnds_demented_flip = state
+                        animated[#animated + 1] = state
+                    end
+                    state.changes[#state.changes + 1] = change
+                else
+                    apply_demented_changes(playing_card, {change})
+                end
+            end
         end
-        if #animated > 0 then animate_demented_cards(animated, hand, G.GAME, card) end
+        if #animated > 0 then animate_demented_cards(animated, G.GAME, card) end
         if changed then
             return { message = localize('k_hnds_converted'), colour = G.C.FILTER }
         end
     end,
-    attributes = { 'rank', 'suit', 'modify_card' },
+    attributes = { 'rank', 'suit', 'enhancements', 'seals', 'editions', 'modify_card' },
 }

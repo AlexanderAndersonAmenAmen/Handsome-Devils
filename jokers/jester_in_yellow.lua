@@ -19,7 +19,9 @@ SMODS.Joker({
 	perishable_compat = true,
 	config = { extra = { rounds = 3 } },
 	loc_vars = function(self, info_queue, card)
-		if info_queue then info_queue[#info_queue + 1] = G.P_CENTERS.e_negative end
+		if info_queue and not (card and card.edition and (card.edition.negative or card.edition.key == 'e_negative')) then
+			info_queue[#info_queue + 1] = G.P_CENTERS.e_negative
+		end
 		return { vars = { math.min(3, tonumber(card.ability.extra.rounds) or 3) } }
 	end,
 	calculate = function(self, card, context)
@@ -27,7 +29,7 @@ SMODS.Joker({
 		if context.setting_blind and G.jokers and G.jokers.cards and #G.jokers.cards > 0 then
 			local target = G.jokers.cards[1]
 
-			if target and target ~= card and not target.ability.hnds_jester_negative_rounds and not (target.edition and target.edition.negative) then
+			if target and not target.ability.hnds_jester_negative_rounds and not (target.edition and target.edition.negative) then
 				target:set_edition("e_negative")
 				target:juice_up(0.3, 0.5)
 				target.ability.hnds_jester_negative_rounds = math.min(3, tonumber(card.ability.extra.rounds) or 3)

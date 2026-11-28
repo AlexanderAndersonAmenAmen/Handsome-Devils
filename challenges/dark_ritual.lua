@@ -1,16 +1,17 @@
 local banned_tags = {
 	{ id = 'tag_d_six' },
-	{ id = 'tag_boss' }, -- Boss Reroll Tag stays banned, but is hidden from the Restrictions tab.
+	{ id = 'tag_boss' },
 	{ id = 'tag_investment' },
 	{ id = 'tag_economy' },
 	{ id = 'tag_skip' },
 	{ id = 'tag_hnds_dna_tag' },
+	{ id = 'tag_voucher' },
 	{ id = 'tag_foil' },
 	{ id = 'tag_holo' },
 	{ id = 'tag_polychrome' },
 	{ id = 'tag_negative' },
 	{ id = 'tag_hnds_vintage_tag' },
-	{ id = 'tag_coupon' }, -- Actually banned; still displayed as the Vintage replacement.
+	{ id = 'tag_coupon' },
 	{ id = 'tag_handy' },
 	{ id = 'tag_garbage' },
 	{ id = 'tag_speed' },
@@ -33,6 +34,8 @@ for _, entry in ipairs(banned_tags) do
 end
 
 local visible_tags = {
+    tag_d_six = true,
+    tag_voucher = true,
     tag_hnds_dna_tag = true,
     tag_foil = true,
     tag_holo = true,
@@ -43,10 +46,7 @@ local visible_tags = {
     tag_uncommon = true,
 }
 
--- The Art Gallery Restrictions tab uses display-only substitutes for two
--- banned tags. The gameplay ban list above is intentionally unchanged.
 local display_tag_replacements = {
-    tag_hnds_dna_tag = 'tag_d_six',
     tag_hnds_vintage_tag = 'tag_coupon',
 }
 
@@ -62,7 +62,7 @@ end
 SMODS.Challenge {
 	key = 'dark_ritual',
 	loc_txt = {
-		name = 'Art Gallery',
+		name = 'Baba Yaga',
 	},
 	rules = {
 		custom = {
@@ -72,8 +72,7 @@ SMODS.Challenge {
 		},
 	},
 	jokers = {
-		{ id = 'j_hnds_artistic_joker', eternal = true, edition = 'negative' },
-		{ id = 'j_hnds_artistic_joker', eternal = true, edition = 'negative' },
+		{ id = 'j_hnds_excommunicado', eternal = true, edition = 'negative' },
 	},
 	consumeables = {
 	},

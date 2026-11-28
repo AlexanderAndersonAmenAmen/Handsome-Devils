@@ -31,6 +31,8 @@ return {
     ["tag_skip"] = { key = "tag_skip", atlas = "tags", pos = { x = 0, y = 3 } },
     ["tag_top_up"] = { key = "tag_top_up", atlas = "tags", pos = { x = 4, y = 1 } },
     ["tag_juggle"] = { key = "tag_juggle", atlas = "tags", pos = { x = 5, y = 1 } },
+    ["tag_boss"] = { key = "tag_boss", atlas = "tags", pos = { x = 0, y = 2 } },
+    ["tag_ethereal"] = { key = "tag_ethereal", atlas = "tags", pos = { x = 3, y = 3 } },
     ["v_magic_trick"] = { key = "v_magic_trick", atlas = "Voucher", pos = { x = 4, y = 2 } },
     ["v_illusion"] = { key = "v_illusion", atlas = "Voucher", pos = { x = 4, y = 3 } },
     ["v_planet_merchant"] = { key = "v_planet_merchant", atlas = "Voucher", pos = { x = 2, y = 0 } },

@@ -5,7 +5,7 @@ SMODS.Tag {
     pos = { x = 5, y = 0 },
     discovered = false,
     apply = function(self, tag, context)
-        if context.type == 'store_joker_modify' and context.card.ability.set == "Joker" then
+        if context.type == 'store_joker_modify' and context.card.ability.set == "Joker" and HNDS.can_copy_joker(context.card) then
             local lock = tag.ID
             G.CONTROLLER.locks[lock] = true
             tag:yep('+', G.C.GOLD, function()

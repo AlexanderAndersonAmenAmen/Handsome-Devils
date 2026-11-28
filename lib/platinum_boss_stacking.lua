@@ -421,9 +421,11 @@ local function score_from_replacement_record(blind_choice, record)
     if type(record) ~= "table" then return nil end
     local base = upgraded_score_base(record.ante or current_ante())
     if not base then return nil end
+    local multiplier = HNDS.excommunicado_blind_multiplier
+        and HNDS.excommunicado_blind_multiplier(blind_choice, record.boss, record.ante) or 2
     record.base_score = base
-    record.score_multiplier = 2
-    record.score_chips = base * 2
+    record.score_multiplier = multiplier
+    record.score_chips = base * multiplier
     return record.score_chips
 end
 

@@ -3,7 +3,7 @@ SMODS.Joker({
     config = {
         extra = { balloons = 3, balloons_ammount = 3 },
     },
-    rarity = 1,
+    rarity = 2,
     loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.balloons, card.ability.extra.balloons_ammount } }
     end,
