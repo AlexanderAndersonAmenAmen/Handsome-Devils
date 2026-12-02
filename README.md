@@ -1,6 +1,6 @@
 <img width="960" height="540" alt="2026-11-29 17-01-26" src="https://github.com/user-attachments/assets/8f6c62e5-069e-4ee5-9f3f-96f843b6753b" /><img width="1749" height="1166" alt="Jokers-export" src="https://github.com/user-attachments/assets/531f031e-cc08-45a3-9fa1-b24a174bf5b5" />
 
-## Risk - Reward! Upgrade Blinds and face consequences...
+## Risk - Reward! Upgrade Blinds and face consequences...🗡️
 <img width="960" height="540" alt="2026-11-29 16-34-37" src="https://github.com/user-attachments/assets/860fc687-faa8-4b14-bef6-9a810d099ffb" />
 
 ## Raise the Stakes!⬆️
@@ -18,7 +18,7 @@
 ## Enjoy Vanilla+ experience!🍦 (Vanilla Tweaks: fully customizable and optional feature)
 <img width="960" height="540" alt="2026-11-29 16-38-19" src="https://github.com/user-attachments/assets/0a57e708-9774-4f85-991c-5dfaee7aba4a" />
 
-## Uncover new Secrets ~🗿~
+## Uncover new Secrets ~o🗿o~
 <img width="960" height="540" alt="2026-11-29 16-59-30" src="https://github.com/user-attachments/assets/c7eba003-66a6-440c-8638-be6b53993444" />
 <img width="960" height="540" alt="2026-11-29 16-59-52" src="https://github.com/user-attachments/assets/adbdebd0-f84c-4d38-ab0d-129967d47f9b" />
 
