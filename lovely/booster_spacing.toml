@@ -1,0 +1,16 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 20
+
+# Preserve normal spacing through five choices. At six, allow a light
+# 5% card overlap to keep the row away from the side UI and deck.
+# Seven or more choices compact further within the same width.
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/game_object.lua"]'
+pattern = 'math.max(1,math.min(_size,5))*G.CARD_W*1.1,'
+position = "at"
+payload = 'math.min(math.max(1, _size)*1.1, 5.75)*G.CARD_W,'
+match_indent = true
+times = 1

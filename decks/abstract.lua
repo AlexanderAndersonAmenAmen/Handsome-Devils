@@ -857,8 +857,11 @@ local function chaos_tarot_definition(card_or_center)
     return key and CHAOS_TAROTS[key] or nil, key
 end
 
-local function chaos_tarot_valid_target(def, target)
+local function chaos_tarot_valid_target(def, target, card)
     if not (def and target) then return false end
+    if HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card) then
+        return ABSTRACT_SUIT_SET[target] == true
+    end
     for _, suit in ipairs(def.suits) do
         if suit == target then return true end
     end
@@ -898,16 +901,36 @@ local function chaos_tarot_detach_consumeable(card, center, target)
     local config = {}
     for k, v in pairs(center.config) do config[k] = v end
     config.suit_conv = target
+    if HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card) then
+        local function clear_targeting(container)
+            if type(container) ~= 'table' then return end
+            container.min_highlighted = nil
+            container.max_highlighted = nil
+            container.mod_num = nil
+            container.suit_conv = nil
+            container.mod_conv = nil
+            container.hnds_contagion_bonus = nil
+            container.hnds_contagion_forced_targeting = nil
+        end
+        clear_targeting(config)
+        clear_targeting(card.ability)
+        clear_targeting(card.ability.consumable)
+    end
     card.ability.consumeable = config
 end
 
 local function chaos_tarot_refresh_ability(card, reroll)
     local def = chaos_tarot_definition(card)
     if not def or not card.ability then return end
-    local active = chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card)
+    if HNDS.creating_chaos_pack_tarot then
+        card.ability.hnds_chaos_pack_tarot = true
+        card.ability.hnds_chaos_tarot_suit = HNDS.creating_chaos_pack_tarot
+    end
+    local pack_tarot = HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card)
+    local active = pack_tarot or (chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card))
     if active then
         local target = chaos_tarot_target(def, card)
-        if reroll or not chaos_tarot_valid_target(def, target) then
+        if (reroll and not pack_tarot) or not chaos_tarot_valid_target(def, target, card) then
             target = chaos_tarot_roll_target(def)
         end
         card.hnds_chaos_tarot_suit = target
@@ -918,6 +941,13 @@ local function chaos_tarot_refresh_ability(card, reroll)
         card.ability.hnds_chaos_tarot_suit = nil
         chaos_tarot_detach_consumeable(card, card.config and card.config.center, def.vanilla)
     end
+end
+
+HNDS.refresh_chaos_tarot = chaos_tarot_refresh_ability
+
+local function chaos_tarot_active(card)
+    return (HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card))
+        or (chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card))
 end
 
 local function chaos_tarot_sprite_pos_available(atlas, pos)
@@ -945,8 +975,17 @@ local function chaos_tarot_apply_vanilla_sprite(card)
     if center.pos and sprite.set_sprite_pos then sprite:set_sprite_pos(center.pos) end
 end
 
+local function chaos_tarot_clear_playing_front(card)
+    if not (HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card)) then return false end
+    local front = card.children and card.children.front
+    if not front then return false end
+    card.children.front = nil
+    if type(front.remove) == 'function' then front:remove() end
+    return true
+end
+
 local function chaos_tarot_visual_mode(def, card)
-    if not (def and chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card)) then
+    if not (def and chaos_tarot_active(card)) then
         return 'vanilla'
     end
     if chaos_tarot_target(def, card) == def.vanilla then return 'vanilla' end
@@ -958,6 +997,7 @@ end
 local function chaos_tarot_apply_sprite(card)
     local def = chaos_tarot_definition(card)
     if not (def and card and card.children and card.children.center) then return 'vanilla' end
+    chaos_tarot_clear_playing_front(card)
     local visual, atlas = chaos_tarot_visual_mode(def, card)
     if visual ~= 'chaos' then
         chaos_tarot_apply_vanilla_sprite(card)
@@ -974,9 +1014,9 @@ local function chaos_tarot_loc_vars(center, info_queue, card)
     local def = chaos_tarot_definition(center)
     if not def then return {} end
     local target = def.vanilla
-    if card and chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card) then
+    if card and chaos_tarot_active(card) then
         local rolled = chaos_tarot_target(def, card)
-        if chaos_tarot_valid_target(def, rolled) then target = rolled end
+        if chaos_tarot_valid_target(def, rolled, card) then target = rolled end
     end
     if info_queue and ABSTRACT_SUIT_SET[target] then
         local suit = SMODS.Suits[target]
@@ -986,6 +1026,9 @@ local function chaos_tarot_loc_vars(center, info_queue, card)
     local suit_name = localize(target, 'suits_plural')
     local colour = G and G.C and G.C.SUITS and G.C.SUITS[target] or nil
     colour = colour or (G and G.C and (G.C.FILTER or G.C.ATTENTION or G.C.WHITE)) or { 1, 1, 1, 1 }
+    if HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(card) then
+        return { key = 'c_hnds_chaos_pack_' .. center.key:sub(3), vars = { suit_name, colours = { colour } } }
+    end
     return { vars = { max_highlighted, suit_name, colours = { colour } } }
 end
 
@@ -1012,7 +1055,7 @@ then
     for _, short_key in ipairs(ownership_keys) do
         SMODS.Consumable:take_ownership(short_key, {
             set_ability = function(self, card, initial, delay_sprites)
-                local reroll = chaos_tarots_enabled() and not chaos_tarot_valid_target(chaos_tarot_definition(self), card.hnds_chaos_tarot_suit)
+                local reroll = chaos_tarots_enabled() and not chaos_tarot_valid_target(chaos_tarot_definition(self), card.hnds_chaos_tarot_suit, card)
                 chaos_tarot_refresh_ability(card, reroll)
             end,
             loc_vars = function(self, info_queue, card)
@@ -1020,25 +1063,23 @@ then
             end,
             set_sprites = function(self, card, front)
                 card.hnds_chaos_tarot_visual = chaos_tarot_apply_sprite(card)
-                card.hnds_chaos_tarot_active = chaos_tarots_enabled()
-                    and not chaos_tarot_is_collection_card(card)
+                card.hnds_chaos_tarot_active = chaos_tarot_active(card)
             end,
             load = function(self, card, card_table, other_card)
                 chaos_tarot_refresh_ability(card, false)
                 card.hnds_chaos_tarot_visual = chaos_tarot_apply_sprite(card)
-                card.hnds_chaos_tarot_active = chaos_tarots_enabled()
-                    and not chaos_tarot_is_collection_card(card)
+                card.hnds_chaos_tarot_active = chaos_tarot_active(card)
             end,
             update = function(self, card, dt)
                 local def = chaos_tarot_definition(self)
                 if not (def and card.ability) then return end
-                local active = chaos_tarots_enabled() and not chaos_tarot_is_collection_card(card)
-                local changed = false
+                local active = chaos_tarot_active(card)
+                local changed = chaos_tarot_clear_playing_front(card)
                 if card.hnds_chaos_tarot_active ~= active then
                     chaos_tarot_refresh_ability(card, active)
                     card.hnds_chaos_tarot_active = active
                     changed = true
-                elseif active and not chaos_tarot_valid_target(def, chaos_tarot_target(def, card)) then
+                elseif active and not chaos_tarot_valid_target(def, chaos_tarot_target(def, card), card) then
                     chaos_tarot_refresh_ability(card, true)
                     changed = true
                 elseif not active and (card.ability.hnds_chaos_tarot_suit ~= nil

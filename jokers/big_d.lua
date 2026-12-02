@@ -290,11 +290,11 @@ local function big_d_remove_manual_slots(card)
     if card then card.hnds_big_d_applied_negative_slots = 0 end
 end
 
-local function big_d_right_joker(card)
+local function big_d_left_joker(card)
     local jokers = G and G.jokers and G.jokers.cards
     if type(jokers) ~= 'table' then return nil end
     for index, joker in ipairs(jokers) do
-        if joker == card then return jokers[index + 1] end
+        if joker == card then return jokers[index - 1] end
     end
 end
 
@@ -456,7 +456,7 @@ SMODS.Joker {
     calculate = function(self, card, context)
         if context.setting_blind and not context.blueprint then
             big_d_ensure_name(card)
-            local target = big_d_right_joker(card)
+            local target = big_d_left_joker(card)
             local stolen, _, edition_key = big_d_steal(card, target)
             if stolen then
                 return {

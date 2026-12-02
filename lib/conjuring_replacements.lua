@@ -52,7 +52,7 @@ local function magic_center()
     local candidates = {}
     for i = 1, 6 do
         local center = centers['p_hnds_magic_' .. i]
-        if center then candidates[#candidates + 1] = center end
+        if center and center.kind == 'hnds_magic' then candidates[#candidates + 1] = center end
     end
     if #candidates == 0 then return nil end
     if pseudorandom_element and pseudoseed then

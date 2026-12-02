@@ -17,7 +17,7 @@ SMODS.Tag {
                 local magic_keys = {}
                 for i = 1, 6 do
                     local candidate = 'p_hnds_magic_' .. i
-                    if G.P_CENTERS[candidate] then
+                    if G.P_CENTERS[candidate] and G.P_CENTERS[candidate].kind == 'hnds_magic' then
                         magic_keys[#magic_keys + 1] = candidate
                     end
                 end

@@ -790,10 +790,11 @@ SMODS.Booster{
     group_key = 'k_hnds_cursed_pack',
     config = {extra = 4, choose = 1},
     cost = 6,
-    weight = 0.8,
+    weight = HNDS.vanilla_spectral_pack_weight,
     get_weight = function(self)
         local modifiers = G.GAME and G.GAME.modifiers
-        return modifiers and modifiers.hnds_blood_stake and 1.6 or self.weight
+        local doubled = modifiers and (modifiers.hnds_blood_stake or modifiers.hnds_nightmare_stake)
+        return self.weight * (doubled and 2 or 1)
     end,
     ease_background_colour = function(self)
         local cursed_col = mix_colours(G.C.RED, G.C.BLACK, 0.75)
@@ -831,7 +832,7 @@ SMODS.Booster{
         local ante = game and game.round_resets and tonumber(game.round_resets.ante) or 0
 
 
-        return hnds_config.enableCursedPackSpawning and ante >= 3
+        return hnds_config.enableCursedPackSpawning and ante >= 2
     end
 }
 

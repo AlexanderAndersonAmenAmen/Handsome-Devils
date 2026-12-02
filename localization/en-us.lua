@@ -741,9 +741,8 @@ local localization = {
 				name = "Grim Jester",
 				text = {
 					"When {C:attention}Blind{} is selected,",
-					"leftmost Joker becomes",
-					"{C:dark_edition}Negative{}, but will fade",
-					"away in {C:attention}#1#{} rounds"
+					"your {C:attention}leftmost Joker{}",
+					"becomes {C:attention}Stressed{}"
 				},
 				unlock = {
 					"Make a total",
@@ -911,6 +910,9 @@ local localization = {
 				name = "Wait, what?",
 				text = {
 					"{X:mult,C:white}X#1#{} Mult?",
+					"At end of round, {C:green}#2# in #3#{}",
+					"chance to replace all your {C:attention}Jokers{}",
+					"with new ones of the {C:attention}same rarity{}",
 				},
 				unlock = {
 					"?????",
@@ -990,7 +992,7 @@ local localization = {
 					"When {C:attention}Blind{} is selected,",
 					"steals {C:money}sell value{} and",
 					"{C:dark_edition}Edition{} from {C:attention}Joker",
-					"to the right",
+					"to the left",
 				},
 			},
 			j_hnds_bizzare_joker = {
@@ -1544,6 +1546,38 @@ local localization = {
 					"{C:attention}rightmost card{}",
 				},
 			},
+			c_hnds_chaos_pack_sun = {
+				name = "The Sun",
+				text = {
+					"Converts {C:attention}all{}",
+					"cards in hand",
+					"to {V:1}#1#{}",
+				}
+			},
+			c_hnds_chaos_pack_moon = {
+				name = "The Moon",
+				text = {
+					"Converts {C:attention}all{}",
+					"cards in hand",
+					"to {V:1}#1#{}",
+				}
+			},
+			c_hnds_chaos_pack_star = {
+				name = "The Star",
+				text = {
+					"Converts {C:attention}all{}",
+					"cards in hand",
+					"to {V:1}#1#{}",
+				}
+			},
+			c_hnds_chaos_pack_world = {
+				name = "The World",
+				text = {
+					"Converts {C:attention}all{}",
+					"cards in hand",
+					"to {V:1}#1#{}",
+				}
+			},
 		},
 		Spectral = {
 
@@ -1665,7 +1699,8 @@ local localization = {
 				text = {
 					"Creates",
 					"{C:attention}10{} random",
-					"{E:1,C:legendary}Joker Tags{}",
+					"{E:1,C:legendary}Joker Tags{} or",
+					"{C:purple}Chaos Tags{}",
 				},
 			},
 			c_hnds_collision = {
@@ -2061,8 +2096,10 @@ local localization = {
 			hnds_jester_temp_negative = {
 				name = "Stressed",
 				text = {
-					"This Joker fades in",
-					"{C:attention}#1#{} rounds",
+					"{C:dark_edition}Negative{}",
+					"Pinned to the {C:attention}right{}",
+					"Removed in {C:attention}#1#{}",
+					"rounds",
 				}
 			},
 				hnds_black_seal = {
@@ -2100,6 +2137,14 @@ local localization = {
 					"Destroy this when",
 				    "you lose {C:legendary,E:1}Pennywise",
 			 }
+			},
+			p_hnds_chaos_pack = {
+				name = "Chaos Pack",
+				text = {
+					"Choose {C:attention}#2#{} of up to",
+					"{C:attention}#1# {C:hnds_chaos_abilities}Chaos{} {C:tarot}Tarot{} cards to",
+					"be used immediately",
+				}
 			},
 			p_hnds_magic = {
 				name = "Magic Pack",
@@ -2681,11 +2726,10 @@ local localization = {
 				},
 			},
 			tag_hnds_extinction_tag = {
-				name = "Extinction Tag",
+				name = "Chaos Tag",
 				text = {
-					"Replace your {C:attention}Jokers{}",
-					"with new ones of",
-					"the {C:attention}same rarity{}",
+					"Gives a free",
+					"{C:hnds_chaos_abilities}Chaos Pack{}",
                 },
 			},
 		},
@@ -2837,6 +2881,8 @@ local localization = {
 			hnds_plus_q = "+1 ???",
 			k_hnds_plus_tag = "+Tag",
 			k_hnds_magic_pack = "Magic Pack",
+			k_hnds_chaos_pack = "Chaos Pack",
+			k_hnds_jokers_replaced = "Replaced!",
 			k_hnds_cursed_pack = "Cursed Pack",
 			hnds_cursed_pack = "Cursed Pack",
 			k_hnds_billy_active = "active",
@@ -2873,6 +2919,7 @@ local localization = {
 			hnds_config_vintage = "Enable Vintage edition",
 			hnds_config_UltraSpec = "Enable Ultra Spectral packs spawning",
 			hnds_config_MagicPack = "Enable Magic packs spawning",
+			hnds_config_ChaosPack = "Enable Chaos packs spawning",
 			hnds_config_CursedPack = "Enable Cursed packs spawning",
 			hnds_config_CustomSounds = "Enable custom joker sounds",
 			hnds_config_VanillaTweaks = "Enable vanilla tweaks",

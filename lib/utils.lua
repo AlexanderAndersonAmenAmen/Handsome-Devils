@@ -74,29 +74,20 @@ function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 end
 
 
--- The normal get_next_tag_key call builds blind-skip rewards. All other
--- calls to poll_tag/get_current_pool exclude Extinction, leaving Wait, What?'s
--- direct Tag constructor as the sole non-skip generation path.
-if type(get_next_tag_key) == 'function' and not HNDS._extinction_skip_wrapped then
-    HNDS._extinction_skip_wrapped = true
-    local prior_next_tag = get_next_tag_key
-    function get_next_tag_key(...)
-        local previous = HNDS._extinction_native_skip_choice
-        HNDS._extinction_native_skip_choice = true
-        local result = { pcall(prior_next_tag, ...) }
-        HNDS._extinction_native_skip_choice = previous
-        if not result[1] then error(result[2], 0) end
-        return unpack(result, 2)
-    end
-end
-
 -- Challenge bans must apply to tags created by effects as well as the
 -- ordinary skip rewards. Some generation paths bypass the game's pool checks.
 function HNDS.is_tag_banned(key)
     if not key or key == 'UNAVAILABLE' then return true end
-    if key == 'tag_hnds_extinction_tag' and not HNDS._extinction_native_skip_choice then return true end
     local game = G and G.GAME
     if not game then return false end
+    -- Older Baba Yaga saves still contain Extinction's former challenge ban.
+    -- Remove it once; leave other challenges and subsequent external bans alone.
+    if key == 'tag_hnds_extinction_tag' and game.challenge == 'c_hnds_dark_ritual'
+        and game.banned_keys and not game.hnds_chaos_tag_ban_migrated
+    then
+        game.banned_keys[key] = nil
+        game.hnds_chaos_tag_ban_migrated = true
+    end
     local ante = game.round_resets and game.round_resets.ante
     if key == 'tag_top_up' and ante and ante < 3 then return true end
     if game.banned_keys and game.banned_keys[key] then return true end
@@ -292,7 +283,8 @@ function HNDS.get_shop_joker_tags()
 		"tag_rare",
 		"tag_uncommon",
 		"tag_buffoon",
-		"tag_hnds_cursed_tag"
+		"tag_hnds_cursed_tag",
+		"tag_hnds_extinction_tag", -- Chaos Tag is also an eligible Dream reward.
 	}
 
 

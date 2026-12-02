@@ -1,0 +1,46 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 10001
+
+[[patches]]
+[patches.pattern]
+target = "card.lua"
+position = "at"
+match_indent = true
+times = 1
+pattern = '''
+local eval, post = eval_card(self, {selling_self = true})
+local effects = {eval}
+for _,v in ipairs(post) do effects[#effects+1] = v end
+if eval.retriggers then
+    for rt = 1, #eval.retriggers do
+        local rt_eval, rt_post = eval_card(self, { selling_self = true, retrigger_joker = true})
+        if next(rt_eval) then
+            table.insert(effects, {eval.retriggers[rt]})
+            table.insert(effects, rt_eval)
+            for _, v in ipairs(rt_post) do effects[#effects+1] = v end
+        end
+    end
+end
+SMODS.trigger_effects(effects, self)
+'''
+payload = '''
+local hnds_sale_context = {selling_self = true}
+local eval, post = eval_card(self, hnds_sale_context)
+local effects = {eval}
+for _,v in ipairs(post) do effects[#effects+1] = v end
+if eval.retriggers then
+    for rt = 1, #eval.retriggers do
+        hnds_sale_context.retrigger_joker = eval.retriggers[rt].retrigger_card or true
+        local rt_eval, rt_post = eval_card(self, hnds_sale_context)
+        if next(rt_eval) then
+            table.insert(effects, {eval.retriggers[rt]})
+            table.insert(effects, rt_eval)
+            for _, v in ipairs(rt_post) do effects[#effects+1] = v end
+        end
+    end
+end
+hnds_sale_context.retrigger_joker = nil
+SMODS.trigger_effects(effects, self)
+'''

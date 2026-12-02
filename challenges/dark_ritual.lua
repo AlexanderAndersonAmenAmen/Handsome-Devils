@@ -15,7 +15,6 @@ local banned_tags = {
 	{ id = 'tag_handy' },
 	{ id = 'tag_garbage' },
 	{ id = 'tag_speed' },
-	{ id = 'tag_hnds_extinction_tag' },
 	{ id = 'tag_rare' },
 	{ id = 'tag_uncommon' },
 }

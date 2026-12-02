@@ -1,5 +1,8 @@
 HNDS = {}
 
+-- Two normal Spectral packs (0.3 each), one Jumbo (0.3), and one Mega (0.07).
+HNDS.vanilla_spectral_pack_weight = 0.97
+
 
 function HNDS.draw_flat_sticker(sticker, card, layer)
     local key = sticker and sticker.key
@@ -525,6 +528,7 @@ SMODS.current_mod.config_tab = function()
 			config_toggle_row(localize("hnds_config_vintage"), "enableVintageEdition", localize("hnds_require_restart")),
 			config_toggle_row(localize("hnds_config_UltraSpec"), "enablePackSpawning"),
 			config_toggle_row(localize("hnds_config_MagicPack"), "enableMagicPackSpawning"),
+			config_toggle_row(localize("hnds_config_ChaosPack"), "enableChaosPackSpawning"),
 			config_toggle_row(localize("hnds_config_CursedPack"), "enableCursedPackSpawning"),
 			config_toggle_row(localize("hnds_config_CustomSounds"), "enableCustomSounds"),
 			config_toggle_row(localize("hnds_config_PeakMainMenuOST"), "enablePeakMainMenuOST"),
@@ -573,6 +577,7 @@ end
 
 SMODS.current_mod.calculate = function(self, context)
 	if type(context) ~= 'table' then return end
+	if HNDS.process_stressed_round then HNDS.process_stressed_round(context) end
     if context.before then G.GAME.hnds_scoring_sevens = HNDS.count_scoring_sevens(context.scoring_hand) end
     if context.hand_drawn or context.setting_blind or context.end_of_round then G.GAME.hnds_scoring_sevens = nil end
     if context.setting_blind and HNDS.advance_aura_blind_round then
@@ -1031,8 +1036,7 @@ SMODS.Sound({
 SMODS.Sound({ key = "madnesscolor", path = "madnesscolor.ogg", })
 SMODS.Sound({ key = "vintage", path = "vintage.ogg", })
 SMODS.Sound({ key = "jokestone", path = "Jokestone_sfx.ogg", })
-SMODS.Sound({ key = "jiy_common_sfx", path = "JIY_common_sfx.ogg", })
-SMODS.Sound({ key = "jiy_superrare_sfx", path = "JIY_superrare_sfx.ogg", })
+SMODS.Sound({ key = "stressed", path = "Stressed.ogg", })
 SMODS.Sound({ key = "krusty_laugh", path = "krusty-the-clown-laughing-faded-in-0-5-out-1_a7FQtVJx.ogg", })
 SMODS.Sound({ key = "billy_common_tune1", path = "Billy_common_tune1.ogg", })
 SMODS.Sound({ key = "billy_common_tune2", path = "Billy_common_tune2.ogg", })
@@ -1134,6 +1138,8 @@ assert(SMODS.load_file("lib/remaining_joker_unlocks.lua"))()
 assert(SMODS.load_file("lib/collection_visuals.lua"))()
 
 
+assert(SMODS.load_file('lib/chaos_pack.lua'))()
+
 local hnds_content_load_order = {
     'enhancements', 'seals', 'editions', 'jokers', 'spectrals', 'planets',
     'vouchers', 'tags', 'decks', 'stakes', 'challenges', 'blinds', 'poker_hands',
@@ -1209,3 +1215,4 @@ assert(SMODS.load_file('lib/pvp_souls.lua'))()
 assert(SMODS.load_file('lib/dark_humor.lua'))()
 assert(SMODS.load_file('lib/boss_rerolls.lua'))()
 assert(SMODS.load_file('lib/tag_tweaks.lua'))()
+assert(SMODS.load_file('lib/formosana_immunity.lua'))()

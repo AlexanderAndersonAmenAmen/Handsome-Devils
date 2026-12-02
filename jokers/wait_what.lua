@@ -4,6 +4,12 @@ local function hnds_wait_what_disguise_area(card)
 	return card.area.config and card.area.config.type == 'shop' or false
 end
 
+local function hnds_wait_what_replace_odds(card)
+	local extra = card.ability.extra
+	-- tag_chance is retained as a fallback for Jokers loaded from old saves.
+	return extra.replace_chance or extra.tag_chance or 10
+end
+
 SMODS.Joker({
 	key = "wait_what",
 	atlas = "Jokers",
@@ -23,9 +29,10 @@ SMODS.Joker({
 	demicoloncompat = true,
 	eternal_compat = true,
 	perishable_compat = true,
-	config = { extra = { xmult = 4, tag_chance = 10 } },
+	config = { extra = { xmult = 4, replace_chance = 10 } },
 	loc_vars = function(self, info_queue, card)
-		return { vars = { card.ability.extra.xmult, card.ability.extra.tag_chance } }
+		local numerator, denominator = SMODS.get_probability_vars(card, 1, hnds_wait_what_replace_odds(card), 'hnds_wait_what')
+		return { vars = { card.ability.extra.xmult, numerator, denominator } }
 	end,
 	generate_ui = function(self, info_queue, card, desc_nodes, specific_vars, full_UI_table)
 		local disguise_area = hnds_wait_what_disguise_area(card)
@@ -72,18 +79,20 @@ SMODS.Joker({
 			return { xmult = card.ability.extra.xmult }
 		end
 
-		if context.end_of_round and not context.individual and not context.repetition then
+		if context.end_of_round and not context.individual and not context.repetition and not context.game_over then
 
-			if pseudorandom('wait_what_tag') < G.GAME.probabilities.normal / card.ability.extra.tag_chance then
+			if SMODS.pseudorandom_probability(card, 'wait_what_tag', 1, hnds_wait_what_replace_odds(card), 'hnds_wait_what') then
+				local game = G.GAME
 				G.E_MANAGER:add_event(Event({
 					func = function()
-						add_tag(Tag('tag_hnds_extinction_tag'))
+						if G.GAME ~= game or not G.jokers then return true end
+						replace_jokers_keep_rarity(G.jokers.cards)
 						play_sound('generic1')
 						return true
 					end
 				}))
 				return {
-					message = "Rare Tag!",
+					message = localize('k_hnds_jokers_replaced'),
 					colour = G.C.FILTER,
 					card = card
                 }

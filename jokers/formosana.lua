@@ -9,7 +9,7 @@ end
 
 function HNDS.formosana_is_protected(card)
     local center = card and card.config and card.config.center
-    return center and center.key == "j_hnds_formosana" and not card.hnds_bizarre_destroying
+    return center and center.key == "j_hnds_formosana"
 end
 
 SMODS.Joker({
@@ -38,8 +38,9 @@ SMODS.Joker({
     calculate = function(self, card, context)
         if context.joker_type_destroyed then
             local target = target_nonplaying_card(context)
+            if target and target.hnds_stressed_fading then return end
             local from_sell = context.trigger and context.trigger.from_sell
-            if target == card and not from_sell and not context.blueprint and not card.hnds_bizarre_destroying then
+            if target == card and not from_sell and not context.blueprint then
                 return { no_destroy = true }
             end
             if not context.blueprint and not from_sell and target ~= card and is_joker_card(target) then

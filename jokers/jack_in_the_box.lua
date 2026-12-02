@@ -186,27 +186,12 @@ local function run_jester_in_yellow(card, context)
         return nil
     end
     local target = G.jokers.cards[1]
-    if not target
-        or (target.ability and target.ability.hnds_jester_negative_rounds)
-        or (target.edition and target.edition.negative)
-    then
-        return nil
-    end
     local rounds = 3
     local center = G.P_CENTERS and G.P_CENTERS.j_hnds_jester_in_yellow
     if center and center.config and center.config.extra then
         rounds = math.min(3, tonumber(center.config.extra.rounds) or rounds)
     end
-    target:set_edition('e_negative')
-    target:juice_up(0.3, 0.5)
-    target.ability.hnds_jester_negative_rounds = rounds
-    if target.add_sticker then target:add_sticker('hnds_jester_temp_negative', true) end
-    if hnds_config and hnds_config.enableCustomSounds then
-        local sound_key = pseudorandom('hnds_jiy_sfx') < (1 / 3)
-            and 'hnds_jiy_superrare_sfx' or 'hnds_jiy_common_sfx'
-        play_sound(sound_key, 1, 0.75)
-    end
-    return nil, true
+    if HNDS.apply_stressed(target, rounds) then return nil, true end
 end
 
 local function change_stuntman_hand_size(delta)

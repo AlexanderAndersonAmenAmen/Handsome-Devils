@@ -3,6 +3,7 @@ local configDefinition = {
 	["enablePackSpawning"] = false,
 	["enableVintageEdition"] = true,
 	["enableMagicPackSpawning"] = false,
+	["enableChaosPackSpawning"] = false,
 	["enableCursedPackSpawning"] = false,
 	["enableCustomSounds"] = true,
 	["enablePeakMainMenuOST"] = true,

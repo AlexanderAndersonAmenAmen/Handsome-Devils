@@ -12,7 +12,7 @@ function add_tag(tag, ...)
         return (table.unpack or unpack)(result, 1, result.n)
     end
     local immediate = tag and ((tag.config and tag.config.type == 'immediate')
-        or tag.key == 'tag_hnds_mystery_tag' or tag.key == 'tag_hnds_extinction_tag')
+        or tag.key == 'tag_hnds_mystery_tag')
     if not loading and game and immediate and not tag.triggered and G.E_MANAGER then
         G.E_MANAGER:add_event(Event({
             blocking = false,

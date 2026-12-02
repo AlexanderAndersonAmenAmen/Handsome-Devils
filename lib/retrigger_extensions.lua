@@ -46,6 +46,7 @@ end
 function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     local ctx, target = context.other_context, context.other_card
     if not ctx or SMODS.no_resolve or in_flight[resource] or not live(resource) or not live(target) or blocked(target, ctx) then return end
+    if kind == 'joke' and key(target) == 'j_hnds_art' then return end
     if ctx.hnds_acquisition and kind == 'joke' and key(target) ~= 'j_hnds_ms_fortune' then return end
     local effect = context.other_ret and context.other_ret.jokers
     if effect and effect.no_retrigger then return end

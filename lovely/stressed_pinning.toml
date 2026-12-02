@@ -1,0 +1,22 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 10001
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+position = "at"
+match_indent = true
+times = 1
+pattern = '''table.sort(self.cards, function (a, b) return a.T.x + a.T.w/2 - 100*((a.pinned and not a.ignore_pinned) and a.sort_id or 0) < b.T.x + b.T.w/2 - 100*((b.pinned and not b.ignore_pinned) and b.sort_id or 0) end)'''
+payload = '''
+if HNDS and HNDS.prepare_stressed_pins then HNDS.prepare_stressed_pins(self) end
+table.sort(self.cards, function(a, b)
+    if HNDS and HNDS.compare_stressed_pins then
+        local order = HNDS.compare_stressed_pins(self, a, b)
+        if order ~= nil then return order end
+    end
+    return a.T.x + a.T.w/2 - 100*((a.pinned and not a.ignore_pinned) and a.sort_id or 0) < b.T.x + b.T.w/2 - 100*((b.pinned and not b.ignore_pinned) and b.sort_id or 0)
+end)
+'''

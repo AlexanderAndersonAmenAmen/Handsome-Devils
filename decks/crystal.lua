@@ -32,9 +32,7 @@ local function random_guaranteed_spectral(seed)
     local banned = G.GAME.banned_keys or {}
     for _, center in ipairs(pool) do
         local key = center.key
-        if center.hidden and key and not banned[key]
-            and key ~= 'c_hnds_dream' and key ~= 'c_hnds_spectrum'
-        then
+        if center.hidden and key and not banned[key] then
             options[#options + 1] = key
         end
     end
@@ -85,7 +83,7 @@ SMODS.Booster {
         return { set = "Spectral", area = G.pack_cards, skip_materialize = true, soulable = true, key_append = "spe" }
     end,
     in_pool = function(self, args)
-        return hnds_config.enablePackSpawning and G.GAME.round_resets.ante >= 3
+        return hnds_config.enablePackSpawning and G.GAME.round_resets.ante >= 2
     end,
     cry_digital_hallucinations = {
         colour = G.C.SECONDARY_SET.Spectral,
