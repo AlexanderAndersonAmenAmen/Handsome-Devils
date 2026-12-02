@@ -18,7 +18,7 @@
 ## Enjoy Vanilla+ experience!🍦 (Vanilla Tweaks: fully customizable and optional feature)
 <img width="960" height="540" alt="2026-11-29 16-38-19" src="https://github.com/user-attachments/assets/0a57e708-9774-4f85-991c-5dfaee7aba4a" />
 
-## Uncover new Secrets ~o🗿o~
+## Uncover new Secrets \🗿/
 <img width="960" height="540" alt="2026-11-29 16-59-30" src="https://github.com/user-attachments/assets/c7eba003-66a6-440c-8638-be6b53993444" />
 <img width="960" height="540" alt="2026-11-29 16-59-52" src="https://github.com/user-attachments/assets/adbdebd0-f84c-4d38-ab0d-129967d47f9b" />
 
