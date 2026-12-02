@@ -13,6 +13,8 @@
 - **Vintage edition**, **Aberrant enhancement**, **Black and Green seals**
 - Optional configurable vanilla reworks, custom sounds, and multiplayer support.
 
+...and more!
+
 ## Risk - Reward! Upgrade Blinds and face consequences...🗡️
 <img width="960" height="540" alt="2026-11-29 16-34-37" src="https://github.com/user-attachments/assets/860fc687-faa8-4b14-bef6-9a810d099ffb" />
 
