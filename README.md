@@ -1,4 +1,4 @@
-<img width="960" height="540" alt="2026-11-29 17-01-26" src="https://github.com/user-attachments/assets/8f6c62e5-069e-4ee5-9f3f-96f843b6753b" /><img width="1749" height="1166" alt="Jokers-export" src="https://github.com/user-attachments/assets/531f031e-cc08-45a3-9fa1-b24a174bf5b5" />
+<img width="1749" height="1166" alt="Jokers-export" src="https://github.com/user-attachments/assets/531f031e-cc08-45a3-9fa1-b24a174bf5b5" />
 
 ## Features
 
