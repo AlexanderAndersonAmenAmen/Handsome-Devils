@@ -1,13 +1,9 @@
-
-
-
 HNDS = HNDS or {}
-
 
 local get_new_boss_ref = get_new_boss
 
 HNDS.ANTE_10_BOSS_POOL = HNDS.ANTE_10_BOSS_POOL or {
-    "bl_hnds_blind_devil",
+    "bl_hnds_the_devil",
     "bl_hnds_forbidden_fruit",
     "bl_hnds_perilous_pact",
     "bl_hnds_sinful_soul",
@@ -31,7 +27,7 @@ local function get_ante_10_boss()
         HNDS.set_wasted_wish_active(chosen == "bl_hnds_wasted_wish")
     end
 
-    if chosen == "bl_hnds_blind_devil" and HNDS.prepare_devil_encounter then
+    if chosen == "bl_hnds_the_devil" and HNDS.prepare_devil_encounter then
         HNDS.prepare_devil_encounter()
     end
 
@@ -46,7 +42,6 @@ local function hnds_crystal_replaces_ante_8_showdown()
         and G.GAME.selected_back.effect.center
     local crystal_deck = modifiers.hnds_crystal_ante_8_replacement == true
         or (selected_back and selected_back.key == "b_hnds_crystal")
-
 
     return crystal_deck
         and G.GAME.round_resets.ante == 8
@@ -76,7 +71,6 @@ HNDS.get_new_boss_unforced = function()
     if not ok then error(boss) end
     return boss
 end
-
 
 function HNDS.cap_perilous_pact_score(score)
     if not (G and G.GAME and G.GAME.blind and not G.GAME.blind.disabled) then
@@ -319,7 +313,6 @@ local function hnds_wasted_wish_apply_adjustments(adjustments, direction)
     end
 end
 
-
 local function hnds_wasted_wish_disable_slot_bonuses(adjustments)
     if not (G and G.GAME) then return end
     adjustments = adjustments or {}
@@ -343,7 +336,6 @@ local function hnds_wasted_wish_disable_slot_bonuses(adjustments)
             area.config.card_limit = math.max(1, limit - consumable_bonus)
             state.consumable_processed = true
         else
-
 
             state.consumable_processed = false
         end
@@ -459,7 +451,6 @@ function HNDS.set_wasted_wish_active(active)
     end
 end
 
-
 if Card and Card.redeem and not Card._hnds_wasted_wish_redeem then
     Card._hnds_wasted_wish_redeem = true
     local hnds_wasted_wish_redeem_ref = Card.redeem
@@ -526,13 +517,11 @@ local function hnds_update_ante_10_runtime()
                 hnds_install_wasted_wish_voucher_proxy()
             end
 
-
             hnds_wasted_wish_disable_slot_bonuses(
                 G.GAME.hnds_wasted_wish_adjustments)
         end
     end
 end
-
 
 local function hnds_nightmare_stake_active()
     return hnds_config and hnds_config.enableBlindUpgradeButton
@@ -610,12 +599,10 @@ local function hnds_next_small_or_big_blind()
     return nil
 end
 
-
 HNDS.handle_nightmare_cursed_shop_exit = function()
     if not (G and G.GAME and G.shop) then return false end
     if G.STATES and G.STATES.SHOP and G.STATE ~= G.STATES.SHOP then return false end
     if not hnds_nightmare_stake_active() then return false end
-
 
     if G.GAME.hnds_nightmare_shop_upgrade_pending then return false end
     if G.shop.hnds_nightmare_cursed_upgrade_queued then return false end
@@ -642,7 +629,6 @@ HNDS.handle_nightmare_cursed_shop_exit = function()
     return true
 end
 
-
 if G and G.FUNCS and type(G.FUNCS.toggle_shop) == "function"
     and not _G._hnds_nightmare_toggle_shop_wrapped
 then
@@ -656,7 +642,6 @@ then
         return hnds_toggle_shop_ref(e)
     end
 end
-
 
 local function hnds_tag_key(tag)
     if not tag then return nil end
@@ -682,7 +667,6 @@ if Tag and type(Tag.apply_to_run) == "function" and not HNDS._tag_pop_hooked the
 
         if hnds_is_investment_tag(self) then
 
-
             result = false
         else
             result = tag_apply_to_run_ref(self, context, ...)
@@ -700,7 +684,6 @@ if Tag and type(Tag.apply_to_run) == "function" and not HNDS._tag_pop_hooked the
         return result
     end
 end
-
 
 local hnds_loc_colours_injected = false
 local function HNDS_ensure_loc_colours()
@@ -730,7 +713,6 @@ if type(localize) == 'function' and not _G._hnds_wrapped_localize_colours then
 				local display_mode = data.display_mode
 				local other = G.localization.descriptions.Other
 				local loc_entry = other and other.hnds_cursed
-
 
 				if (offer or price) and type(loc_entry) == 'table' and type(loc_parse_string) == 'function' then
 					HNDS._curse_loc_cache = HNDS._curse_loc_cache
@@ -806,7 +788,6 @@ if type(localize) == 'function' and not _G._hnds_wrapped_localize_colours then
 	end
 end
 
-
 local function hnds_card_has_cursed(card)
 	if not card then return false end
 	return (card.ability and card.ability.hnds_cursed)
@@ -879,7 +860,6 @@ local function hnds_strip_other_stickers(card)
 		if card.ability.stickers then card.ability.stickers[k] = nil end
 	end
 
-
 	card.ability.perishable = nil
 	card.ability.eternal = nil
 	card.ability.rental = nil
@@ -887,7 +867,6 @@ local function hnds_strip_other_stickers(card)
 		pcall(card.set_sticker_display, card)
 	end
 end
-
 
 if Card and Card.add_sticker and not _G._hnds_wrapped_add_sticker_cursed then
 	_G._hnds_wrapped_add_sticker_cursed = true
@@ -917,7 +896,7 @@ if Card and Card.remove_from_deck then
         if not from_debuff and self.debuff and not self.added_to_deck then
             local center = self.config and self.config.center
             if center and center.remove_from_deck
-                and (center.key == 'j_hnds_bizzare_joker' or center.key == 'j_hnds_headless_joker')
+                and (center.key == 'j_hnds_bizarre_joker' or center.key == 'j_hnds_headless_joker')
             then
                 center:remove_from_deck(self, from_debuff)
             end
@@ -925,7 +904,6 @@ if Card and Card.remove_from_deck then
         return remove_from_deck_ref(self, from_debuff, ...)
     end
 end
-
 
 local function hnds_contagion_bonus()
     local bonus = 0
@@ -947,11 +925,8 @@ local function hnds_contagion_bonus()
     return bonus
 end
 
-
 HNDS.get_contagion_bonus = hnds_contagion_bonus
 
--- Custom consumables can query the current limit before Card:update runs.
--- Subtract the applied bonus first, so repeated queries never accumulate it.
 function HNDS.contagion_target_limit(card, fallback)
     local ability = card and card.ability or {}
     local container = ability
@@ -965,7 +940,6 @@ end
 
 local function hnds_sync_contagion_container(container, bonus, forced_base)
     if type(container) ~= 'table' then return false end
-
 
     if forced_base then
         if bonus > 0 then
@@ -986,7 +960,6 @@ local function hnds_sync_contagion_container(container, bonus, forced_base)
 
     local previous_bonus = tonumber(container.hnds_contagion_bonus) or 0
 
-
     if type(container.max_highlighted) ~= 'number' then
         if previous_bonus ~= 0 and type(container.mod_num) == 'number' then
             container.mod_num = math.max(0, container.mod_num - previous_bonus)
@@ -995,7 +968,6 @@ local function hnds_sync_contagion_container(container, bonus, forced_base)
         return false
     end
 
-
     local base_max = math.max(0, container.max_highlighted - previous_bonus)
     container.max_highlighted = base_max + bonus
 
@@ -1003,7 +975,7 @@ local function hnds_sync_contagion_container(container, bonus, forced_base)
         local base_mod = math.max(0, container.mod_num - previous_bonus)
         container.mod_num = base_mod + bonus
     else
-        -- Vanilla fills this in Card:update, but can_use may run first.
+
         container.mod_num = container.max_highlighted
     end
 
@@ -1018,10 +990,8 @@ local function hnds_sync_contagion_selection(card)
     local is_death = center_key == 'c_death' or card.ability.name == 'Death'
     local bonus = hnds_contagion_bonus()
 
-
     if is_death then bonus = bonus > 0 and 1 or 0 end
     local is_aura = center_key == 'c_aura' or card.ability.name == 'Aura'
-
 
     if is_aura then
         card.ability.consumeable = card.ability.consumeable or {}
@@ -1029,7 +999,6 @@ local function hnds_sync_contagion_selection(card)
     else
         hnds_sync_contagion_container(card.ability.consumeable, bonus)
     end
-
 
     if card.ability.consumable ~= card.ability.consumeable then
         if is_aura then
@@ -1039,7 +1008,6 @@ local function hnds_sync_contagion_selection(card)
             hnds_sync_contagion_container(card.ability.consumable, bonus)
         end
     end
-
 
     hnds_sync_contagion_container(card.ability, bonus)
 end
@@ -1100,7 +1068,6 @@ if Card and Card.update and not Card._hnds_wrapped_update_runtime then
             end
         end
 
-
         if self.ability and self.ability.hnds_bizarre_owner
             and HNDS and HNDS.strip_bizarre_child_stickers
             and hnds_runtime_maintenance_due(self, '_hnds_next_bizarre_sticker_scan', 0.25)
@@ -1108,14 +1075,12 @@ if Card and Card.update and not Card._hnds_wrapped_update_runtime then
             HNDS.strip_bizarre_child_stickers(self)
         end
 
-
         if hnds_card_needs_contagion_sync(self) then
             hnds_sync_contagion_selection(self)
         end
         return ret
     end
 end
-
 
 if Game and Game.update and not Game._hnds_wrapped_update_runtime then
     Game._hnds_wrapped_update_runtime = true
@@ -1133,8 +1098,8 @@ if Game and Game.update and not Game._hnds_wrapped_update_runtime then
         end
         if type(now) == 'number' and now >= hnds_next_atlas_cleanup then
             hnds_next_atlas_cleanup = now + 3
-            if HNDS and HNDS.sarmenti_cleanup_orphaned_runtime_atlases then
-                HNDS.sarmenti_cleanup_orphaned_runtime_atlases()
+            if HNDS and HNDS.billy_cleanup_orphaned_runtime_atlases then
+                HNDS.billy_cleanup_orphaned_runtime_atlases()
             end
         end
 
@@ -1150,7 +1115,6 @@ if Game and Game.update and not Game._hnds_wrapped_update_runtime then
         return ret
     end
 end
-
 
 local hnds_contagion_seal_spectrals = {
     c_talisman = 'Gold',
@@ -1291,7 +1255,6 @@ if Card and Card.use_consumeable and not Card._hnds_wrapped_contagion_use then
     end
 end
 
-
 if Card and Card.can_use_consumeable and not Card._hnds_wrapped_contagion_can_use then
     Card._hnds_wrapped_contagion_can_use = true
     local can_use_consumeable_contagion_ref = Card.can_use_consumeable
@@ -1340,7 +1303,6 @@ if Card and Card.can_use_consumeable and not Card._hnds_wrapped_contagion_can_us
     end
 end
 
-
 local hnds_contagion_loc_targets = {
     c_talisman = 'Gold',
     c_deja_vu = 'Red',
@@ -1388,7 +1350,6 @@ local function hnds_contagion_proxy_loc_vars(self, info_queue, card)
     }
 end
 
-
 local function hnds_contagion_make_proxy(orig_center)
     return setmetatable({
         key = orig_center.key,
@@ -1413,7 +1374,6 @@ if not _G._hnds_contagion_generate_card_ui_wrapped then
         return generate_card_ui_ref(_c, full_UI_table, specific_vars, card_type, badges, hide_desc, main_start, main_end, card, ...)
     end
 end
-
 
 local function hnds_card_list(cards)
     if type(cards) ~= "table" then return {} end
@@ -1443,10 +1403,8 @@ if SMODS and SMODS.destroy_cards and not SMODS._hnds_wrapped_destroy_cards_stat_
         local candidates = hnds_card_list(cards)
         local queued = destroy_cards_stat_ref(cards, ...)
 
-
         local confirmed = type(queued) == "table" and queued or candidates
         local counted = hnds_count_confirmed_destroyed(confirmed)
-
 
         if counted == 0 and G and G.E_MANAGER and Event and #candidates > 0 then
             G.E_MANAGER:add_event(Event({
@@ -1461,7 +1419,6 @@ if SMODS and SMODS.destroy_cards and not SMODS._hnds_wrapped_destroy_cards_stat_
         return queued
     end
 end
-
 
 local hnds_energized_scored_cards = setmetatable({}, {__mode = 'k'})
 local calculate_main_scoring_ref = SMODS.calculate_main_scoring
@@ -1486,8 +1443,8 @@ HNDS.should_hand_destroy = function(card)
 	if not (card and type(card.get_seal) == 'function' and G and G.GAME) then return false end
 	local vouchers = G.GAME.used_vouchers or {}
 	local hand_cards = G.hand and G.hand.cards or {}
-	return (vouchers.v_hnds_soaked and card == hand_cards[1])
-		or (vouchers.v_hnds_beyond and card == hand_cards[#hand_cards])
+	return (vouchers.v_hnds_soaked_and_wet and card == hand_cards[1])
+		or (vouchers.v_hnds_go_beyond and card == hand_cards[#hand_cards])
         or hnds_energized_scored_cards[card] == true
 end
 
@@ -1528,7 +1485,6 @@ function SMODS.calculate_destroying_cards(context, cards_destroyed, scoring_hand
 	return result
 end
 
-
 local score_card_ref = SMODS.score_card
 function SMODS.score_card(card, context, ...)
 	if type(context) ~= 'table' then return score_card_ref(card, context, ...) end
@@ -1550,7 +1506,6 @@ function SMODS.score_card(card, context, ...)
 	return score_card_ref(card, context, ...)
 end
 
-
 local set_cost_ref = Card.set_cost
 function Card.set_cost(self, ...)
 	local results = HNDS.pack(set_cost_ref(self, ...))
@@ -1559,24 +1514,19 @@ function Card.set_cost(self, ...)
 	local key = self.config and self.config.center and self.config.center.key
 	local set = self.config and self.config.center and self.config.center.set
 
-
-	if key == "j_hnds_art" then
-		self.sell_cost = HNDS.art_sell_value(self)
+	if key == "j_hnds_art_the_clown" then
+		self.sell_cost = HNDS.art_the_clown_sell_value(self)
 		self.sell_cost_label = self.facing == 'back' and '?' or self.sell_cost
 	end
-    -- Fun Police now has an ordinary positive sell value. set_cost_ref
-    -- recalculates it normally (also repairs older negative-sell saves).
-
 
 	if set == "Joker"
 		and not (self.ability and self.ability.couponed)
 		and G.GAME and G.GAME.selected_back
 		and G.GAME.selected_back.effect and G.GAME.selected_back.effect.center
-		and G.GAME.selected_back.effect.center.key == "b_hnds_premiumdeck"
+		and G.GAME.selected_back.effect.center.key == "b_hnds_premium_deck"
 		and G.GAME.round_resets and G.GAME.round_resets.ante then
 		self.cost = math.floor(self.cost + G.GAME.round_resets.ante)
 	end
-
 
 	if G and G.GAME and G.GAME.hnds_price_multiplier and G.GAME.hnds_price_multiplier > 1 then
 		if set == "Joker" or set == "Booster" or set == "Consumable" then
@@ -1589,7 +1539,6 @@ function Card.set_cost(self, ...)
     end
 	return unpack_values(results, 1, results.n)
 end
-
 
 local function hnds_finalize_generated_curse(card)
     if not hnds_card_has_cursed(card) then return end
@@ -1614,11 +1563,9 @@ if SMODS and SMODS.create_card and not SMODS._hnds_wrapped_create_card_shop then
 		local created_card = packed[2]
 		hnds_finalize_generated_curse(created_card)
 
-
 		return unpack_values(packed, 2, packed.n)
 	end
 end
-
 
 if not _G._hnds_wrapped_create_card then
 	_G._hnds_wrapped_create_card = true
@@ -1628,7 +1575,6 @@ if not _G._hnds_wrapped_create_card then
             forced_key, legendary, soulable = nil, nil, false
             _type, _rarity = 'Joker', 3
         end
-
 
 		local previous_source = HNDS and HNDS._creating_card_source
 		HNDS = HNDS or {}
@@ -1645,17 +1591,14 @@ if not _G._hnds_wrapped_create_card then
 		if not packed[1] then error(packed[2]) end
         local card = packed[2]
 
-
 		if HNDS and HNDS.try_devils_round_curse then
 			HNDS.try_devils_round_curse(card)
 		end
-
 
 		hnds_finalize_generated_curse(card)
 		return unpack_values(packed, 2, packed.n)
 	end
 end
-
 
 if not Card._hnds_wrapped_add_to_deck then
 	Card._hnds_wrapped_add_to_deck = true
@@ -1665,7 +1608,6 @@ if not Card._hnds_wrapped_add_to_deck then
 		local unpack_values = (table and table.unpack) or unpack
 
 		if not from_debuff then
-
 
 			if self.ability and self.ability.hnds_copies_to_create and HNDS.can_copy_joker(self)
 				and G and G.GAME and G.jokers and G.jokers.cards and G.jokers.config
@@ -1699,13 +1641,11 @@ if not Card._hnds_wrapped_add_to_deck then
 				self.ability.hnds_copies_to_create = nil
 			end
 
-
 			if HNDS and HNDS.try_devils_round_curse then
 				HNDS.try_devils_round_curse(self)
 			end
 
 			if hnds_card_has_cursed(self) then hnds_strip_other_stickers(self) end
-
 
 			if self.ability and (self.ability.hnds_curse_offer or self.ability.hnds_curse_price) then
 				play_sound("hnds_curse_used", 1, 0.75)
@@ -1715,7 +1655,6 @@ if not Card._hnds_wrapped_add_to_deck then
 		return unpack_values(results, 1, results.n)
 	end
 end
-
 
 local find_joker_ref = find_joker
 function find_joker(name, non_debuff, ...)
@@ -1732,7 +1671,6 @@ function find_joker(name, non_debuff, ...)
 	end
 	return jokers
 end
-
 
 local get_new_boss_ref = get_new_boss
 
@@ -1752,7 +1690,6 @@ function get_new_boss(...)
     local win_ante = G.GAME.win_ante
     local ante = G.GAME.round_resets.ante
     if not G.GAME.hnds_bypass_ante_10_force and hnds_crystal_forces_showdown(ante) and ante < win_ante then
-
 
         G.GAME.win_ante = ante
     end
@@ -1777,15 +1714,14 @@ function get_new_boss(...)
     return unpack_values2(packed, 2, packed.n)
 end
 
-
 if G and G.UIDEF and G.UIDEF.challenge_description_tab and not G.UIDEF._hnds_wrapped_challenge_description_tab then
 	G.UIDEF._hnds_wrapped_challenge_description_tab = true
 	local challenge_description_tab_ref = G.UIDEF.challenge_description_tab
 	function G.UIDEF.challenge_description_tab(args, ...)
         local challenge = args and G.CHALLENGES and G.CHALLENGES[args._id]
         local baba_yaga = args and args._tab == 'Restrictions' and challenge
-            and (challenge.id == 'c_hnds_dark_ritual' or challenge.key == 'c_hnds_dark_ritual'
-                or challenge.key == 'dark_ritual')
+            and (challenge.id == 'c_hnds_baba_yaga' or challenge.key == 'c_hnds_baba_yaga'
+                or challenge.key == 'baba_yaga')
         local tag_ui_ref = Tag and Tag.generate_UI
         if baba_yaga and tag_ui_ref then
             Tag.generate_UI = function(self, size, ...)
@@ -1851,16 +1787,13 @@ if G and G.UIDEF and G.UIDEF.challenge_description_tab and not G.UIDEF._hnds_wra
 	end
 end
 
-
 _G.HNDS_CURRENT_CURSE_DATA = nil
-
 
 local get_blind_amount_ref = get_blind_amount
 function get_blind_amount(ante, ...)
 	local amount = get_blind_amount_ref(ante, ...)
 	local count = G and G.GAME and G.GAME.modifiers and G.GAME.modifiers.hnds_base_blind_increase
 	if count and count > 0 and amount ~= nil then
-
 
 		local ok, scaled = pcall(function() return amount * (1.5 ^ count) end)
 		if ok then amount = type(scaled) == 'number' and math.floor(scaled) or scaled end

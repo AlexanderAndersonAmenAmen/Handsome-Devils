@@ -13,7 +13,8 @@ position = "at"
 match_indent = false
 times = 1
 payload = '''if G.GAME.blind_on_deck == 'Boss' then
-                    local _handname, _played, _order = 'High Card', -1, 100'''
+                    local _handname, _played, _order = 'High Card', -1, 100
+'''
 
 [[patches]]
 [patches.pattern]
@@ -33,7 +34,8 @@ position = "at"
 match_indent = false
 times = 1
 payload = '''if G.GAME.blind_on_deck == 'Boss' then
-                    G.GAME.voucher_restock = nil'''
+                    G.GAME.voucher_restock = nil
+'''
 
 [[patches]]
 [patches.pattern]
@@ -54,8 +56,7 @@ if G.GAME.round_resets.blind == G.P_BLINDS.bl_small then
 position = "at"
 match_indent = false
 times = 1
-payload = '''
-if G.GAME.blind_on_deck == 'Small' then
+payload = '''if G.GAME.blind_on_deck == 'Small' then
                             G.GAME.round_resets.blind_states.Small = 'Defeated'
 '''
 
@@ -69,8 +70,7 @@ elseif G.GAME.round_resets.blind == G.P_BLINDS.bl_big then
 position = "at"
 match_indent = false
 times = 1
-payload = '''
-elseif G.GAME.blind_on_deck == 'Big' then
+payload = '''elseif G.GAME.blind_on_deck == 'Big' then
                             G.GAME.round_resets.blind_states.Big = 'Defeated'
 '''
 
@@ -84,8 +84,7 @@ if G.GAME.round_resets.blind == G.P_BLINDS.bl_small then
 position = "at"
 match_indent = false
 times = 1
-payload = '''
-if G.GAME.blind_on_deck == 'Small' then
+payload = '''if G.GAME.blind_on_deck == 'Small' then
                 G.GAME.round_resets.blind_states.Small = 'Current'
 '''
 
@@ -99,8 +98,7 @@ elseif G.GAME.round_resets.blind == G.P_BLINDS.bl_big then
 position = "at"
 match_indent = false
 times = 1
-payload = '''
-elseif G.GAME.blind_on_deck == 'Big' then
+payload = '''elseif G.GAME.blind_on_deck == 'Big' then
                 G.GAME.round_resets.blind_states.Big = 'Current'
 '''
 
@@ -118,8 +116,7 @@ pattern = '''
 end
 '''
 position = "after"
-payload = '''
-if HNDS and HNDS.sync_platinum_blind_tag_ui then
+payload = '''if HNDS and HNDS.sync_platinum_blind_tag_ui then
     HNDS.sync_platinum_blind_tag_ui(e)
 end
 '''
@@ -140,8 +137,7 @@ match_indent = true
 target = "functions/button_callbacks.lua"
 pattern = "G.FUNCS.skip_blind = function(e)"
 position = "after"
-payload = '''
-if HNDS and HNDS.platinum_skip_is_locked and HNDS.platinum_skip_is_locked(G.GAME.blind_on_deck) then
+payload = '''if HNDS and HNDS.platinum_skip_is_locked and HNDS.platinum_skip_is_locked(G.GAME.blind_on_deck) then
     return
 end
 '''

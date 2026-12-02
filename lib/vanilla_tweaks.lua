@@ -1,10 +1,6 @@
-
-
-
 HNDS = HNDS or {}
 local MOD = SMODS.current_mod
 local enabled = HNDS.vanilla_tweak_enabled
-
 
 local function take_vanilla_ownership(class, key, definition)
     local prefixes = {
@@ -133,8 +129,7 @@ end
 local wild_query = setmetatable({}, { __mode = 'k' })
 local function is_wild(card)
     if not card then return false end
-    -- Use the enhancement API, not only the printed center: Superstition,
-    -- Wild Order and other providers can grant Wild without replacing it.
+
     if SMODS.has_enhancement and not wild_query[card] then
         wild_query[card] = true
         local ok, result = pcall(SMODS.has_enhancement, card, 'm_wild')
@@ -151,7 +146,7 @@ local function is_wild(card)
         local ok, result = pcall(HNDS.aberrant_has_fusion, card, 'm_wild')
         if ok and result then return true end
     end
-    return HNDS.is_jevil_wild and HNDS.is_jevil_wild(card) or false
+    return HNDS.is_jevil and HNDS.is_jevil(card) or false
 end
 
 local function active_splash()
@@ -194,7 +189,6 @@ end
 
 local function flower_pot_suit_cap()
 
-
     local registered = 0
     for suit_key, _ in pairs((SMODS and SMODS.Suits) or {}) do
         if suit_key ~= 'hnds_lanterns' then registered = registered + 1 end
@@ -205,12 +199,10 @@ end
 local function count_unique_suits(cards)
     if type(cards) ~= 'table' then return 0 end
 
-
     local cap = flower_pot_suit_cap()
     if HNDS and type(HNDS.get_unique_suits) == 'function' then
         return math.min(cap, HNDS.get_unique_suits(cards))
     end
-
 
     local suits, wilds = {}, 0
     for _, playing_card in ipairs(cards) do
@@ -267,7 +259,6 @@ local function current_mail_rank()
     return { rank = rank, id = (rank_obj and rank_obj.id) or vanilla_rank_ids[rank] or 14 }
 end
 
-
 take_vanilla_ownership(SMODS.Tag, 'handy', {
     min_ante = 4,
 })
@@ -288,7 +279,7 @@ take_vanilla_ownership(SMODS.Tag, 'garbage', {
     end,
     apply = function(self, tag, context)
         if context.type ~= 'immediate' or tag.triggered then return end
-        -- Use the new rate even for an untriggered tag loaded from an older save.
+
         local payout, game = 2 * (G.GAME.unused_discards or 0), G.GAME
         tag.triggered = true
         tag:yep('+$' .. tostring(payout), G.C.MONEY, function()
@@ -314,8 +305,7 @@ take_vanilla_ownership(SMODS.Tag, 'top_up', {
         if context.type ~= 'immediate' or tag.triggered then return end
         local game, area = G.GAME, G.jokers
         if area.handle_card_limit then area:handle_card_limit() end
-        -- Snapshot capacity: Negative editions must not produce an unbounded
-        -- generation loop. Other queued generators already own their slots.
+
         local slots = math.max(0, math.floor(area.config.card_limit - #area.cards - (game.joker_buffer or 0)))
         tag.triggered = true
         game.joker_buffer = (game.joker_buffer or 0) + slots
@@ -328,8 +318,7 @@ take_vanilla_ownership(SMODS.Tag, 'top_up', {
                 local prior = HNDS.creating_stickerless_joker
                 HNDS.creating_stickerless_joker = true
                 local result = HNDS.pack(pcall(function()
-                    -- Rarity 0 is vanilla create_card's guaranteed Common roll.
-                    -- Do not set no_edition: normal edition rolls remain enabled.
+
                     local card = SMODS.create_card({set = 'Joker', area = area, rarity = 0,
                         key_append = 'hnds_top_up'})
                     if not card then return end
@@ -387,8 +376,7 @@ take_vanilla_ownership(SMODS.Tag, 'juggle', {
         if context.type == 'round_start_bonus' and not tag.triggered then
             G.GAME.hnds_juggle_bonuses = G.GAME.hnds_juggle_bonuses or {}
             G.GAME.hnds_juggle_bonuses[#G.GAME.hnds_juggle_bonuses + 1] = 3
-            -- Apply gameplay state now, not inside a delayed pop animation.
-            -- PvP can finish/reset a round before an animation callback runs.
+
             if G.hand and G.hand.change_size then G.hand:change_size(3) end
             local lock = tag.ID
             if G.CONTROLLER and G.CONTROLLER.locks then G.CONTROLLER.locks[lock] = true end
@@ -401,7 +389,6 @@ take_vanilla_ownership(SMODS.Tag, 'juggle', {
         end
     end,
 })
-
 
 function HNDS.migrate_boss_reroll_state()
     if not (G and G.GAME) then return end
@@ -420,7 +407,6 @@ function HNDS.migrate_boss_reroll_state()
             G.GAME.hnds_boss_reroll_saved_paid_state == true
     end
 
-    -- Stored rerolls now have their own control; never erase them on load.
     G.GAME.hnds_virtual_directors_cut = nil
     G.GAME.hnds_boss_reroll_saved_ante = nil
     G.GAME.hnds_boss_reroll_saved_paid_state = nil
@@ -454,7 +440,6 @@ end
 local function used_voucher(key)
     return G and G.GAME and G.GAME.used_vouchers and G.GAME.used_vouchers[key]
 end
-
 
 if SMODS and type(SMODS.poll_object) == 'function'
     and not SMODS._hnds_enhanced_shop_poll_guard
@@ -516,7 +501,6 @@ local function repair_shop_playing_card_ui(card, has_illusion)
         func = function()
             if not (card.area == G.shop_jokers and is_playing_card(card)) then return true end
 
-
             if has_illusion and not card.hnds_illusion_edition_repolled then
                 card.hnds_illusion_edition_repolled = true
                 card:set_edition(nil, true, true)
@@ -529,7 +513,6 @@ local function repair_shop_playing_card_ui(card, has_illusion)
             end
 
             if card.set_cost then card:set_cost() end
-
 
             if card.children and not card.children.buy_button
                 and type(create_shop_card_ui) == 'function'
@@ -602,7 +585,6 @@ local function create_planet_copy(source, negative, must_have_room)
         delay = 0.1,
         func = function()
 
-
             local can_create = not must_have_room
                 or #G.consumeables.cards < (G.consumeables.config.card_limit or 0)
             if can_create then
@@ -628,7 +610,6 @@ local function planet_voucher_purchase(context)
         return
     end
 
-
     if context.card.hnds_planet_voucher_purchase_processed then return end
     context.card.hnds_planet_voucher_purchase_processed = true
 
@@ -646,8 +627,7 @@ local function migrate_old_planet_voucher_rate()
     then
         return
     end
-    -- The legacy migration assumes both vouchers use the replacement effect.
-    -- Do not undo the vanilla shop rate of an individually disabled voucher.
+
     if not enabled('v_planet_merchant') or not enabled('v_planet_tycoon') then return end
     if not used_voucher('v_planet_merchant') and not used_voucher('v_planet_tycoon') then return end
 
@@ -665,8 +645,7 @@ local function migrate_old_planet_voucher_rate()
 end
 
 HNDS.calculate_vanilla_tweaks = function(context)
-    -- Virtual enhancements do not necessarily run the center's calculate
-    -- callback. Apply Wild's protection at mod level as well.
+
     if enabled('m_wild') and context.stay_flipped
         and is_playing_card(context.other_card) and is_wild(context.other_card) then
         return { prevent_stay_flipped = true }
@@ -678,7 +657,6 @@ HNDS.calculate_vanilla_tweaks = function(context)
     end
     planet_voucher_purchase(context)
 end
-
 
 take_vanilla_ownership(SMODS.Voucher, 'planet_merchant', {
     redeem = function(self, voucher)
@@ -694,9 +672,6 @@ take_vanilla_ownership(SMODS.Voucher, 'planet_tycoon', {
     unredeem = function(self, voucher) end,
 })
 
-
--- Keep the standard Glass scoring/destruction callbacks (including all
--- probability modifiers); only change their base values.
 take_vanilla_ownership(SMODS.Enhancement, 'glass', {
     config = { Xmult = 1.5, extra = 5 },
 })
@@ -722,7 +697,6 @@ take_vanilla_ownership(SMODS.Enhancement, 'wild', {
     end,
 })
 
-
 take_vanilla_ownership(SMODS.Joker, 'hanging_chad', {
     config = { extra = 1 },
     loc_vars = function(self, info_queue, card)
@@ -739,9 +713,6 @@ take_vanilla_ownership(SMODS.Joker, 'hanging_chad', {
     end,
 })
 
--- Old saves may contain the removed Photograph tweak's X1.5 value.
--- Restore only that legacy value; never take ownership of Photograph or
--- overwrite a different mod's configuration.
 if Card and type(Card.load) == 'function' then
     local photograph_load_ref = Card.load
     function Card:load(...)
@@ -768,7 +739,6 @@ take_vanilla_ownership(SMODS.Joker, 'matador', {
         end
     end,
 })
-
 
 local function hnds_idol_extra(card)
     local extra = card and card.ability and card.ability.extra
@@ -988,7 +958,6 @@ local function normalize_suit_joker_extra(card)
     end
 end
 
-
 if Card and Card.generate_UIBox_ability_table and not HNDS._suit_joker_tooltip_fix then
     local hnds_generate_UIBox_ability_table = Card.generate_UIBox_ability_table
     function Card:generate_UIBox_ability_table(...)
@@ -1003,7 +972,6 @@ for key, suit in pairs(suit_jokers) do
     local owned_suit = suit
     take_vanilla_ownership(SMODS.Joker, key, {
         blueprint_compat = true,
-
 
         config = { extra = { s_mult = 4, suit = owned_suit } },
         loc_vars = function(self, info_queue, card)
@@ -1059,13 +1027,11 @@ take_vanilla_ownership(SMODS.Joker, 'hiker', {
     blueprint_compat = true,
     config = { extra = 5 },
 
-
     attributes = { 'modify_card', 'chips', 'perma_bonus' },
     loc_vars = function(self, info_queue, card)
         return { vars = { 5 } }
     end,
     calculate = function(self, card, context)
-
 
         if context.individual and context.cardarea == G.play
             and context.other_card and not context.other_card.debuff
@@ -1084,11 +1050,9 @@ take_vanilla_ownership(SMODS.Joker, 'hiker', {
     end,
 })
 
-
 function HNDS.use_double_black_hole(self, card, area, copier)
     local source = copier or card
-    -- Include hidden/modded hands and freeze every starting level so level-up
-    -- callbacks on an earlier hand cannot change a later hand's increment.
+
     local levels, order = {}, {}
     for hand, data in pairs(G.GAME.hands or {}) do
         if data.level ~= nil then levels[hand] = data.level; order[#order + 1] = hand end
@@ -1116,9 +1080,6 @@ take_vanilla_ownership(SMODS.Consumable, 'black_hole', {
     can_use = function() return true end,
 })
 
--- Rebind on actual use as well: a stale center or a later ownership pass must
--- not fall through to vanilla's hardcoded +1 branch. Keep the ordinary use
--- pipeline (statistics, copying, etc.) rather than bypassing it.
 local black_hole_use_ref = Card.use_consumeable
 function Card:use_consumeable(area, copier, ...)
     local center = self.config and self.config.center

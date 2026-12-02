@@ -1,6 +1,3 @@
-
-
-
 HNDS = HNDS or {}
 
 local function blind_raiser_active()
@@ -57,14 +54,12 @@ local function blind_is_current(blind_choice)
         and G.GAME.round_resets.blind_states or {}
     local state = states[blind_choice]
 
-
     if G.GAME.blind_on_deck == blind_choice
         or state == 'Select'
         or state == 'Current'
     then
         return true
     end
-
 
     if blind_choice == 'Big'
         and (states.Small == 'Defeated' or states.Small == 'Skipped')
@@ -110,13 +105,11 @@ local function excommunicado_active()
     return cards and next(cards) ~= nil
 end
 
-
 HNDS.restore_stale_platinum_blind_slots = function()
     if not (G and G.GAME) then return end
     if not (G.GAME.round_resets and G.GAME.round_resets.blind_choices) then return end
 
     local ante = current_ante()
-
 
     if G.GAME.hnds_platinum_boss_stack_active
         and tonumber(G.GAME.hnds_platinum_boss_stack_ante) ~= ante
@@ -219,7 +212,6 @@ local function set_runtime_button(button, active, callback)
     button.config.colour = active and G.C.RED or G.C.UI.BACKGROUND_INACTIVE
     if active then button.disable_button = nil end
 
-
     if button.states then
         if button.states.collide then button.states.collide.can = active end
         if button.states.click then button.states.click.can = active end
@@ -231,7 +223,6 @@ local function set_runtime_button(button, active, callback)
         label.config.colour = active and G.C.UI.TEXT_LIGHT or G.C.UI.TEXT_INACTIVE
     end
 end
-
 
 local function set_upgrade_runtime_button(button, active)
     if not (button and button.config) then return end
@@ -308,7 +299,6 @@ local function slide_blind_tag_out(e, blind_choice)
     end
 end
 
-
 local function find_ui_object_parent(root, object)
     if not (root and object) then return nil end
     local node = root.UIRoot or root
@@ -326,14 +316,11 @@ local function blind_option_parent(blind_option)
         or (blind_option.config and blind_option.config.major)
     if parent and parent ~= blind_option then return parent end
 
-
     return find_ui_object_parent(G and G.blind_select, blind_option)
 end
 
-
 HNDS.sync_platinum_blind_tag_ui = function(e)
     if not (blind_raiser_active() and e and e.config) then return end
-
 
     if HNDS.apply_pending_nightmare_shop_upgrade
         and G and G.GAME
@@ -374,15 +361,12 @@ G.FUNCS.hnds_update_upgrade_blind_button = function(e)
     local blind_choice = e.config.hnds_blind_choice
     local active = blind_choice and can_upgrade(blind_choice) or false
 
-
     set_upgrade_runtime_button(e, active)
-
 
     e.config.hover = true
     if e.states and e.states.hover then e.states.hover.can = true end
     e.config.tooltip = nil
 end
-
 
 local function hnds_valid_blind_choice(key)
     return type(key) == 'string' and G and G.P_BLINDS and G.P_BLINDS[key] ~= nil
@@ -437,15 +421,12 @@ if type(create_UIBox_blind_select) == 'function' then
         HNDS.restore_stale_platinum_blind_slots()
         hnds_repair_blind_choices_for_ui()
 
-
         if HNDS.apply_pending_nightmare_shop_upgrade then
             HNDS.apply_pending_nightmare_shop_upgrade()
         end
 
-
         hnds_repair_blind_choices_for_ui()
         local result = create_UIBox_blind_select_ref(...)
-
 
         if HNDS.apply_pending_nightmare_shop_upgrade then
             HNDS.apply_pending_nightmare_shop_upgrade()
@@ -454,7 +435,6 @@ if type(create_UIBox_blind_select) == 'function' then
         return result
     end
 end
-
 
 if CardArea and CardArea.align_cards and not HNDS._platinum_cardarea_guard then
     HNDS._platinum_cardarea_guard = true
@@ -483,7 +463,6 @@ function create_UIBox_blind_tag(blind_choice, run_info, ...)
     local reward_tag = Tag(tag_key, nil, blind_choice)
     local tag_ui, tag_sprite = reward_tag:generate_UI()
 
-
     if tag_sprite and tag_sprite.states then
         if tag_sprite.states.collide then tag_sprite.states.collide.can = true end
         if tag_sprite.states.hover then tag_sprite.states.hover.can = true end
@@ -491,7 +470,6 @@ function create_UIBox_blind_tag(blind_choice, run_info, ...)
 
     local upgrade_active = can_upgrade(blind_choice)
     local skip_active = blind_is_current(blind_choice)
-
 
     return {
         n = G.UIT.R,
@@ -581,7 +559,6 @@ function create_UIBox_blind_tag(blind_choice, run_info, ...)
                             shadow = true,
                             hover = true,
 
-
                             one_press = false,
                             button = 'hnds_upgrade_blind',
                             func = 'hnds_update_upgrade_blind_button',
@@ -606,9 +583,7 @@ function create_UIBox_blind_tag(blind_choice, run_info, ...)
     }
 end
 
-
 local function hnds_rebuild_upgraded_blind_option(blind_choice, boss)
-
 
     if not (G and G.blind_select) then return end
 
@@ -651,7 +626,6 @@ local function hnds_rebuild_upgraded_blind_option(blind_choice, boss)
         UIBox = new_option,
     })
 end
-
 
 HNDS.upgrade_next_blind_from_nightmare = function(requested_blind_choice)
     if not (G and G.GAME and G.GAME.round_resets) then return nil end
@@ -706,7 +680,6 @@ HNDS.upgrade_next_blind_from_nightmare = function(requested_blind_choice)
     local choices = G.GAME.round_resets.blind_choices
     if not choices or not choices[blind_choice] then return nil end
 
-
     local blind_tags = G.GAME.round_resets.blind_tags or {}
     local reward_tag_key = blind_tags[blind_choice]
     if not reward_tag_key then return nil end
@@ -721,9 +694,7 @@ HNDS.upgrade_next_blind_from_nightmare = function(requested_blind_choice)
         boss = (HNDS.get_new_boss_unforced or get_new_boss)()
     end
 
-
     if not (boss and G.P_BLINDS and G.P_BLINDS[boss]) then return nil end
-
 
     local preexisting_tags = {}
     for _, tag in ipairs(G.GAME.tags or {}) do
@@ -769,7 +740,6 @@ HNDS.upgrade_next_blind_from_nightmare = function(requested_blind_choice)
         })
     end
 
-
     for _, tag in ipairs(granted_tags) do
         tag:apply_to_run({ type = 'immediate' })
     end
@@ -782,7 +752,6 @@ HNDS.upgrade_next_blind_from_nightmare = function(requested_blind_choice)
     save_run()
     return true
 end
-
 
 HNDS.apply_pending_nightmare_shop_upgrade = function()
     if not (G and G.GAME and G.GAME.hnds_nightmare_shop_upgrade_pending) then
@@ -824,7 +793,6 @@ HNDS.apply_pending_nightmare_shop_upgrade = function()
     return false
 end
 
-
 G.FUNCS.hnds_upgrade_blind = function(e)
     if not (e and e.config and G and G.GAME) then return end
 
@@ -841,7 +809,6 @@ G.FUNCS.hnds_upgrade_blind = function(e)
             blind_choice = G.GAME.blind_on_deck
         end
     end
-
 
     if HNDS.mp_slot_is_pvp and HNDS.mp_slot_is_pvp(blind_choice) then return end
     local slot_is_current = blind_is_current(blind_choice)
@@ -873,7 +840,6 @@ G.FUNCS.hnds_upgrade_blind = function(e)
         boss = (HNDS.get_new_boss_unforced or get_new_boss)()
     end
 
-
     if not (boss and G.P_BLINDS and G.P_BLINDS[boss]) then return end
 
     local current_upgrade_key = upgrade_key(blind_choice)
@@ -886,7 +852,6 @@ G.FUNCS.hnds_upgrade_blind = function(e)
         upgrade_index = actual_upgrade_count,
     }
 
-
     G.GAME.round_resets.blind_choices[blind_choice] = boss
 
     stop_use()
@@ -896,7 +861,6 @@ G.FUNCS.hnds_upgrade_blind = function(e)
     if HNDS.record_platinum_boss_effect then
         HNDS.record_platinum_boss_effect(boss, current_ante())
     end
-
 
     set_upgrade_runtime_button(e, false)
     local skip_button = get_runtime_element(e, blind_choice, 'hnds_skip_blind_button_' .. blind_choice)

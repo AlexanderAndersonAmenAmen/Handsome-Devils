@@ -71,7 +71,7 @@ local localization = {
 				"{C:inactive}(#1#){}",
 			},
 			},
-            j_hnds_humor_clash = {
+            j_hnds_jester_in_yellow = {
                 unlock = {
                     "Draw {C:attention}20{} cards with",
                     "{C:diamonds}Diamond{} suit during",
@@ -127,7 +127,7 @@ local localization = {
                     "card, draws {C:attention}2{} extra cards",
                 },
             },
-            j_hnds_coffee_break = {
+            j_hnds_cup_of_joe = {
                 unlock = {
                     "Skip both the {C:attention}Small{}",
                     "and {C:attention}Big Blind{}",
@@ -184,7 +184,7 @@ local localization = {
                     "for played hand",
                 },
             },
-            j_hnds_miner_joker = {
+            j_hnds_miner = {
                 unlock = {
                     "Score {C:attention}3 Stone cards{}",
                     "in a single run",
@@ -225,7 +225,7 @@ local localization = {
                     "{s:0.8}Suit changes every round",
                 },
             },
-            j_hnds_trump_suit = {
+            j_hnds_supersuit = {
                 unlock = {
                     "Play {C:attention}Flushes{} of",
                     "{C:attention}4 different suits{}",
@@ -265,7 +265,7 @@ local localization = {
                     "a {C:attention}consumable card{}",
                 },
             },
-            j_hnds_joker_recycler = {
+            j_hnds_joke_recycler = {
                 unlock = {
                     "Sell {C:attention}5 Jokers{}",
                     "during active {C:attention}Blinds{}",
@@ -292,7 +292,6 @@ local localization = {
                     "gives {C:attention}+1{} hand size",
                 },
             },
-
 
 			j_matador = {
 				name = "Matador",
@@ -430,7 +429,7 @@ local localization = {
 					"in your deck",
 				},
 			},
-			j_hnds_dark_idol = {
+			j_hnds_false_idol = {
 				name = "False Idol",
 				text = {
 					"When you draw",
@@ -603,7 +602,7 @@ local localization = {
 					"or less",
 				},
 			},
-			j_hnds_krusty = {
+			j_hnds_clown_krusty = {
 			    unlock = { "?????" },
 				name = "Clown Krusty",
 				text = {
@@ -627,7 +626,7 @@ local localization = {
 					"{C:inactive}(#1#)",
 				},
 			},
-			j_hnds_error = {
+			j_hnds_joker_mld = {
 			    unlock = {
 			        "Use {C:spectral}Ankh{} {C:attention}2 times{}",
 			        "in a single run",
@@ -687,7 +686,7 @@ local localization = {
 					"{C:inactive}(Currently {C:chips}+#2#{C:inactive} Chips){}",
 				},
 			},
-			j_hnds_ancestor = {
+			j_hnds_the_ancestor = {
 				name = "The Ancestor",
 				text = {
 				    "Every shop has a",
@@ -723,7 +722,7 @@ local localization = {
 					"same time",
 				},
 			},
-			j_hnds_clown_devil = {
+			j_hnds_the_clown_devil = {
 				name = "The Clown Devil",
 				text = {
 					"When {C:attention}Blind{} is selected,",
@@ -737,7 +736,7 @@ local localization = {
 					"{C:inactive}(#1#)",
 				},
 			},
-			j_hnds_jester_in_yellow = {
+			j_hnds_grim_jester = {
 				name = "Grim Jester",
 				text = {
 					"When {C:attention}Blind{} is selected,",
@@ -932,7 +931,7 @@ local localization = {
 					"{C:inactive}(#1#)",
 				},
 			},
-			j_hnds_handsome = {
+			j_hnds_handsome_devil = {
 				name = "Handsome Devil",
 				text = {
 					"Retrigger all",
@@ -945,7 +944,7 @@ local localization = {
 					"{C:dark_edition}Editions{}",
 				},
 			},
-			j_hnds_art = {
+			j_hnds_art_the_clown = {
 			    unlock = { "?????" },
 				name = "Art the Clown",
 				text = {
@@ -995,7 +994,7 @@ local localization = {
 					"to the left",
 				},
 			},
-			j_hnds_bizzare_joker = {
+			j_hnds_bizarre_joker = {
 				name = "Bizarre Joker",
 				text = {
 					"When obtained,",
@@ -1189,7 +1188,7 @@ local localization = {
 					"Jokers during a run",
 				}
 			},
-			j_hnds_demented = {
+			j_hnds_demented_joker = {
 				name = "Demented Joker",
 				text = {
 					"After you play your {C:attention}first{}",
@@ -1253,7 +1252,7 @@ local localization = {
 					"{s:0.8}Suit changes every round",
 				},
 			},
-			j_hnds_creepy = {
+			j_hnds_creepy_joker = {
 				name = "Creepy Joker",
 				text = {
 					"{C:green}#1# in #2#{} chance to steal",
@@ -1279,7 +1278,7 @@ local localization = {
 			    "{C:attention}5{} {C:red}Rare Jokers{}",
 			},
 			},
-			j_hnds_be_not_afraid = {
+			j_hnds_trinity = {
 				name = "Trinity",
 				text = {
 					"If played hand contains",
@@ -1310,7 +1309,7 @@ local localization = {
 			},
 },
 		Back = {
-			b_hnds_abstract = {
+			b_hnds_chaos = {
 				name = "Chaos Deck",
 				text = {
 					"Start the run with",
@@ -1323,7 +1322,7 @@ local localization = {
 					"in Handsome Devils!",
 				},
 			},
-			b_hnds_premiumdeck = {
+			b_hnds_premium_deck = {
 				name = "Premium Deck",
 				text = {
 					"Start run with",
@@ -1343,7 +1342,7 @@ local localization = {
                     "{C:attention}3rd PvP Blind{} gains",
                     "{C:attention}Showdown Boss{} effect",
                     "After it resolves, open",
-                    "an {C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}"
+                    "an {C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}"
                 }
             },
 			b_hnds_crystal = {
@@ -1352,7 +1351,7 @@ local localization = {
 					"On Ante {C:attention}4{}, face",
 					"the {C:attention}Showdown Blind{}",
 					"Defeat it to open an",
-					"{C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}",
+					"{C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}",
 				},
 				unlock = {
 					"Win a run with any",
@@ -1471,7 +1470,7 @@ local localization = {
                     "{C:attention}3rd PvP Blind{} gains",
                     "{C:attention}Showdown Boss{} effect",
                     "After it resolves, open",
-                    "an {C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}"
+                    "an {C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}"
                 }
             },
 			sleeve_hnds_crystal_sleeve = {
@@ -1480,7 +1479,7 @@ local localization = {
 					"On Ante {C:attention}4{}, face",
 					"the {C:attention}Showdown Blind{}",
 					"Defeat it to open an",
-					"{C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}"
+					"{C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}"
 				}
 			},
             sleeve_hnds_crystal_sleeve_alt_mp = {
@@ -1489,7 +1488,7 @@ local localization = {
                     "{C:attention}3rd PvP Blind{} gains",
                     "{C:attention}Showdown Boss{} effect",
                     "After it resolves, open",
-                    "an {C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}"
+                    "an {C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}"
                 }
             },
 			sleeve_hnds_crystal_sleeve_alt = {
@@ -1498,7 +1497,7 @@ local localization = {
 					"Also Face a Showdown Blind",
 					"in Antes {C:attention}2{} and {C:attention}6{}",
 					"Defeat them to open an",
-					"{C:legendary,T:p_hnds_spectral_ultra}Ultra Spectral Pack{}",
+					"{C:legendary,T:p_hnds_ultra_spectral_pack}Ultra Spectral Pack{}",
 				}
 			},
 			sleeve_hnds_conjuring_sleeve = {
@@ -1821,7 +1820,7 @@ local localization = {
                 },
             },
 
-            hnds_suit_dices = {
+            hnds_suit_dice = {
                 name = "Dice",
                 text = {
                     "Increases all",
@@ -1848,16 +1847,16 @@ local localization = {
                 },
             },
 
-            hnds_suit_petals = {
+            hnds_suit_leaves = {
                 name = "Leaves",
                 text = {
                     "If selected for a hand,",
-                    "{C:spades}Spades{}/{C:clubs}Clubs{}/{C:hnds_petals}Leaves{}",
+                    "{C:spades}Spades{}/{C:clubs}Clubs{}/{C:hnds_leaves}Leaves{}",
                     "count as the same suit",
                 },
             },
 
-            hnds_suit_bananas = {
+            hnds_suit_magic_balls = {
                 name = "Magic Balls",
                 text = {
                     "{C:green}#1# in #2#{} chance",
@@ -1873,7 +1872,7 @@ local localization = {
                 },
             },
 
-            hnds_suit_free_parking_spots = {
+            hnds_suit_parking_spots = {
                 name = "Parking Spots",
                 text = {
                     "{C:green}#1# in #2#{} chance for",
@@ -1952,7 +1951,7 @@ local localization = {
                 },
             },
 
-            hnds_jevil_wild = {
+            hnds_jevil = {
                 name = "Chaos! Chaos!",
                 text = {
                     "Counts as a {C:attention}Wild card{}",
@@ -2093,7 +2092,7 @@ local localization = {
 					"{C:attention}+1{} hand size",
 				},
 			},
-			hnds_jester_temp_negative = {
+			hnds_stressed = {
 				name = "Stressed",
 				text = {
 					"{C:dark_edition}Negative{}",
@@ -2111,7 +2110,7 @@ local localization = {
 						"if {C:attention}held{} in hand",
 					},
 				},
-			p_hnds_spectral_ultra = {
+			p_hnds_ultra_spectral_pack = {
 				name = "Ultra Spectral Pack",
 				text = {
 					"Choose {C:attention}#2#{} of up to",
@@ -2600,7 +2599,7 @@ local localization = {
 					"in one run {C:inactive}(#1#)",
 				},
 			},
-			v_hnds_soaked = {
+			v_hnds_soaked_and_wet = {
 				name = "Soaked and Wet",
 				text = {
 					"{C:attention}Leftmost{} card",
@@ -2608,7 +2607,7 @@ local localization = {
 					"counts in scoring"
 				}
 			},
-			v_hnds_beyond = {
+			v_hnds_go_beyond = {
 				name = "Go Beyond",
 				text = {
 					"{C:attention}Rightmost{} card",
@@ -2725,11 +2724,11 @@ local localization = {
 					"{C:red,T:p_hnds_cursed_pack}Cursed Pack{}",
 				},
 			},
-			tag_hnds_extinction_tag = {
+			tag_hnds_chaos_tag = {
 				name = "Chaos Tag",
 				text = {
 					"Gives a free",
-					"{C:hnds_chaos_abilities}Chaos Pack{}",
+					"{C:purple,T:p_hnds_chaos_pack}Chaos Pack{}",
                 },
 			},
 		},
@@ -2778,7 +2777,7 @@ local localization = {
 					"draw up to 3 cards",
 				},
 			},
-			bl_hnds_blind_devil = {
+			bl_hnds_the_devil = {
 				name = "The Devil",
 				text = {
 					"Summons #1#,",
@@ -2829,9 +2828,27 @@ local localization = {
             a_hnds_jokes = "+#1# Joke(s)",
         },
 		dictionary = {
-			k_hnds_art_random_tag = "random Tag",
-			k_hnds_art_article = "a",
-			k_hnds_art_article_vowel = "an",
+			k_hnds_quote_art_the_clown = "Work of Art!",
+			k_hnds_quote_arthur = "Bang!",
+			k_hnds_quote_artistic_joker = "Masterpiece!",
+			k_hnds_quote_bad_time_seal = "-99999",
+			k_hnds_quote_bad_time_retrigger = "Stab!",
+			k_hnds_quote_bizarre_joker = "November Rain!",
+			k_hnds_quote_blueberries = "Yum!",
+			k_hnds_quote_clown_krusty = "Hey, hey, kids!",
+			k_hnds_quote_conquest = "Conquered!",
+			k_hnds_quote_creepy_joker = "O",
+			k_hnds_quote_cup_of_joe = "I need more!",
+			k_hnds_quote_death = "Converted!",
+			k_hnds_quote_demented_joker = "?",
+			k_hnds_quote_energized = "Zap!",
+			k_hnds_quote_formosana = "Safe!",
+			k_hnds_quote_joker_mld = "mld found!",
+			k_hnds_quote_grim_jester = "Heart stroke!",
+			k_hnds_quote_wait_what = "404",
+			k_hnds_art_the_clown_random_tag = "random Tag",
+			k_hnds_art_the_clown_article = "a",
+			k_hnds_art_the_clown_article_vowel = "an",
             hnds_mp_sync_timeout = "Handsome Devils sync timed out. All players need the same build.",
             k_hnds_consumed = "Eaten!",
             k_hnds_destroyed = "Eaten!",
@@ -2840,7 +2857,7 @@ local localization = {
 			k_hnds_red_seal = "Red Seal!",
 			k_hnds_converted = "Converted!",
 			k_hnds_big_d_stolen = "Stolen!",
-			k_hnds_be_not_afraid = "Holy trinity!",
+			k_hnds_trinity = "Holy trinity!",
 			k_hnds_spaghettified = "Spaghettified!",
 		k_hnds_spread = "Spread!",
 		k_hnds_war = "Fight!",
@@ -2848,16 +2865,16 @@ local localization = {
 		k_hnds_copied = "Copied!",
 		k_hnds_head_added = "Head ahead!",
 		k_hnds_recycle = "Recycled!",
-			k_hnds_krusty_voucher_tag = "Voucher Tag",
-			k_hnds_krusty_voucher_tags = "Voucher Tags",
+			k_hnds_clown_krusty_voucher_tag = "Voucher Tag",
+			k_hnds_clown_krusty_voucher_tags = "Voucher Tags",
 			hnds_upgrade_blind = "Upgrade Blind",
 			hnds_walking_joke_left = "left",
 			hnds_walking_joke_right = "right",
 			k_hnds_petrified = "Petrified!",
 			k_hnds_goldfish = "Goldfish!",
 			k_hnds_jevil_chaos = "Chaos! Chaos!",
-			k_hnds_jester_negative = "Joker Negatived!",
-			k_hnds_jester_fade = "Faded...",
+			k_hnds_grim_jester_negative = "Joker Negatived!",
+			k_hnds_grim_jester_fade = "Faded...",
 			k_hnds_clown_eat = "Consumed!",
 			k_hnds_ritual_complete = "Ritual complete",
 			k_hnds_cursed_offers = "Cursed Offers",
@@ -2891,14 +2908,14 @@ local localization = {
 			k_hnds_free_reroll = "+1 Free Reroll",
 			k_hnds_arthurs_suit = " ",
 			k_hnds_enhancements = "Enhancements",
-			k_hnds_creepy_1 = "It was the Plant...",
-			k_hnds_creepy_2 = "...it dragged us",
-			k_hnds_creepy_3 = "into the abyss...",
-			k_hnds_creepy_4 = "now only...",
-			k_hnds_creepy_5 = "...we can only pray",
-			k_hnds_creepy_6 = "to see again...",
-			k_hnds_creepy_7 = "the Baron...",
-			k_hnds_creepy_8 = "...who betrayed us",
+			k_hnds_creepy_joker_1 = "It was the Plant...",
+			k_hnds_creepy_joker_2 = "...it dragged us",
+			k_hnds_creepy_joker_3 = "into the abyss...",
+			k_hnds_creepy_joker_4 = "now only...",
+			k_hnds_creepy_joker_5 = "...we can only pray",
+			k_hnds_creepy_joker_6 = "to see again...",
+			k_hnds_creepy_joker_7 = "the Baron...",
+			k_hnds_creepy_joker_8 = "...who betrayed us",
 			k_hnds_wanted = "[Joker name]",
 
 			hnds_devil_name_default = "The Devil",
@@ -2931,7 +2948,7 @@ local localization = {
 			k_hnds_water_slide_discard = "+1 Discard",
 		},
 		labels = {
-			hnds_jevil_wild = "Jevil",
+			hnds_jevil = "Jevil",
 			hnds_fighting_spirit = "Fighting Spirit",
 			hnds_void_draw = "Bound",
 			hnds_bound = "Bound",
@@ -2939,7 +2956,7 @@ local localization = {
 			hnds_black_seal = "Black Seal",
 			hnds_green_seal = "Green Seal",
 			hnds_shadow = "Shadow",
-			hnds_jester_temp_negative = "Stressed",
+			hnds_stressed = "Stressed",
 			hnds_soul = "Soul",
 			hnds_cursed = "Cursed",
 			hnds_offer = "Offer",
@@ -2948,13 +2965,13 @@ local localization = {
 		challenge_names = {
 			c_hnds_devils_round = "Devil's Round",
 			c_hnds_draw_2_cards = "DRAW 2 CARDS",
-			c_hnds_dark_ritual = "Baba Yaga",
+			c_hnds_baba_yaga = "Baba Yaga",
 			c_hnds_the_circus = "The Circus",
 		},
 		v_text = {
 			ch_c_hnds_devils_round = {  "All Jokers are {C:red,E:2}Cursed{}", },
 			ch_c_hnds_draw_2_cards = { "Start with 5 {C:attention}hand size{}", },
-			ch_c_hnds_dark_ritual = { "You can't visit the {C:money}Shop{}", },
+			ch_c_hnds_baba_yaga = { "You can't visit the {C:money}Shop{}", },
 			ch_c_hnds_the_circus = {  "", },
 		},
 		ranks = {
@@ -2963,24 +2980,24 @@ local localization = {
 		suits_singular = {
 			hnds_lanterns = "Lanterns",
 			hnds_smiles = "Smiles",
-			hnds_bananas = "Magic Balls",
-			hnds_dices = "Dice",
+			hnds_magic_balls = "Magic Balls",
+			hnds_dice = "Dice",
 			hnds_rubies = "Rubies",
 			hnds_flowers = "Flowers",
-			hnds_petals = "Leaves",
-			hnds_free_parking_spots = "Parking Spots",
+			hnds_leaves = "Leaves",
+			hnds_parking_spots = "Parking Spots",
 			hnds_wraiths = "Wraiths",
 			hnds_beans = "Beans",
 		},
 		suits_plural = {
 			hnds_lanterns = "Lanterns",
 			hnds_smiles = "Smiles",
-			hnds_bananas = "Magic Balls",
-			hnds_dices = "Dice",
+			hnds_magic_balls = "Magic Balls",
+			hnds_dice = "Dice",
 			hnds_rubies = "Rubies",
 			hnds_flowers = "Flowers",
-			hnds_petals = "Leaves",
-			hnds_free_parking_spots = "Parking Spots",
+			hnds_leaves = "Leaves",
+			hnds_parking_spots = "Parking Spots",
 			hnds_wraiths = "Wraiths",
 			hnds_beans = "Beans",
 		},
@@ -2992,7 +3009,6 @@ local localization = {
 		},
 	},
 }
-
 
 local big_d_alias_names = {
 	default = "The Devil",
@@ -3018,7 +3034,6 @@ for suffix, name in pairs(big_d_alias_names) do
 	}
 end
 
-
 local vanilla_tweaks_config = hnds_config
 	or (SMODS and SMODS.Mods and SMODS.Mods.HandsomeDevils and SMODS.Mods.HandsomeDevils.config)
 	or (SMODS and SMODS.current_mod and SMODS.current_mod.config)
@@ -3038,6 +3053,5 @@ if HNDS and HNDS.vanilla_tweaks_loaded == false then
 	localization.descriptions.Tag.tag_boss = nil
 	localization.descriptions.Tag.tag_ethereal = nil
 end
-
 
 return HNDS and HNDS.filter_vanilla_tweak_localization and HNDS.filter_vanilla_tweak_localization(localization) or localization

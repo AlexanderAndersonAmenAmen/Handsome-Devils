@@ -1,10 +1,10 @@
 local targets = {
     artistic_joker = 1, bad_time = 1, big_d = 1, blueberries = 5,
-    coffee_break = 2, cursed_doll = 13, dark_pact = 3, error = 2,
+    cup_of_joe = 2, cursed_doll = 13, dark_pact = 3, joker_mld = 2,
     formosana = 1, fun_pilled = 3, fun_police = 8, handicap_placard = 3,
-    humor_clash = 20, joker_recycler = 5, laugh_preserver = 5, loaded_die = 7,
-    miner_joker = 3, pluck_of_the_draw = 15, sunny_side = 5, superstition = 13,
-    survey = 20, trump_suit = 4, wild_order = 7,
+    jester_in_yellow = 20, joke_recycler = 5, laugh_preserver = 5, loaded_die = 7,
+    miner = 3, pluck_of_the_draw = 15, sunny_side = 5, superstition = 13,
+    survey = 20, supersuit = 4, wild_order = 7,
 }
 
 local function in_run()
@@ -26,7 +26,7 @@ local function state_for_run(create)
         state.big_d = nil
         state.dark_pact = nil
         state.formosana = nil
-        state.humor_clash = nil
+        state.jester_in_yellow = nil
         state.superstition = nil
     end
     if schema < 3 then
@@ -141,9 +141,9 @@ function HNDS.joker_unlock_progress(key)
     local target = targets[key]
     if not target then return progress_ref(key) end
     local state = state_for_run() or {}
-    if key == 'coffee_break' then
+    if key == 'cup_of_joe' then
         local old_state = in_run() and G.GAME.hnds_unlock_run
-        local skips = old_state and old_state.coffee_break_skips or {}
+        local skips = old_state and old_state.cup_of_joe_skips or {}
         return (skips['8:Small'] and 1 or 0) + (skips['8:Big'] and 1 or 0), target
     elseif key == 'fun_pilled' then return distinct_joker_editions(), target
     elseif key == 'fun_police' then return joker_count(), target
@@ -168,7 +168,7 @@ end
 
 local condition_ref = HNDS.joker_unlock_condition_met
 function HNDS.joker_unlock_condition_met(key, args)
-    if not targets[key] or key == 'coffee_break' then return condition_ref(key, args) end
+    if not targets[key] or key == 'cup_of_joe' then return condition_ref(key, args) end
     local current, target = HNDS.joker_unlock_progress(key)
     return current >= target
 end
@@ -196,7 +196,7 @@ function HNDS.track_unlock_context(context)
     if context.setting_blind then
         state.boss_nine_hand = false
         state.round_serial = (tonumber(state.round_serial) or 0) + 1
-        state.humor_clash = 0
+        state.jester_in_yellow = 0
         state.superstition = 0
         state.superstition_ranks = {}
     end
@@ -229,7 +229,7 @@ function HNDS.track_unlock_context(context)
         for _ in pairs(state.superstition_ranks) do ranks = ranks + 1 end
         record('superstition', ranks)
         record('loaded_die', sevens, true)
-        record('miner_joker', stones, true)
+        record('miner', stones, true)
         if context.scoring_name == 'High Card' then record('blueberries', 1, true) end
         local flushes = context.poker_hands and context.poker_hands.Flush or {}
         state.flush_suits = state.flush_suits or {}
@@ -251,7 +251,7 @@ function HNDS.track_unlock_context(context)
         end
         local suits = 0
         for _ in pairs(state.flush_suits) do suits = suits + 1 end
-        record('trump_suit', suits)
+        record('supersuit', suits)
     end
 
     if context.discard and enhanced(context.other_card) then record('pluck_of_the_draw', 1, true) end
@@ -266,7 +266,7 @@ function HNDS.track_unlock_context(context)
                 if face(card) then record('survey', 1, true) end
                 if round_draw and playing_card(card) and not card.debuff
                     and card.is_suit and card:is_suit('Diamonds') then
-                    record('humor_clash', 1, true)
+                    record('jester_in_yellow', 1, true)
                 end
             end
             seen[card] = true
@@ -274,7 +274,7 @@ function HNDS.track_unlock_context(context)
     end
     if context.using_consumeable then
         local center = context.consumeable and context.consumeable.config and context.consumeable.config.center
-        if center and center.key == 'c_ankh' then record('error', 1, true) end
+        if center and center.key == 'c_ankh' then record('joker_mld', 1, true) end
     end
     if context.selling_card then
         local card = context.card
@@ -282,7 +282,7 @@ function HNDS.track_unlock_context(context)
             if type(card.edition) == 'table' and (card.edition.negative or card.edition.key == 'e_negative') then
                 record('big_d', 1)
             end
-            if G.GAME.blind and G.GAME.blind.in_blind then record('joker_recycler', 1, true) end
+            if G.GAME.blind and G.GAME.blind.in_blind then record('joke_recycler', 1, true) end
         end
     end
     if (context.end_of_round and context.main_eval and not context.individual) or context.mp_end_of_pvp then

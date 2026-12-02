@@ -1,6 +1,3 @@
--- Pluck records bonus draws when Enhanced cards are discarded. They must
--- happen AFTER the vanilla/Steamodded refill, not in a discard event (which
--- can resolve before the normal cards finish entering G.hand).
 HNDS = HNDS or {}
 
 function HNDS.install_pluck_refill_hook()
@@ -13,8 +10,7 @@ function HNDS.install_pluck_refill_hook()
     local function wrapped_refill(...)
         local game = G and G.GAME
         local result = { vanilla_refill(...) }
-        -- Regular cards have now been scheduled. Queue Pluck afterwards,
-        -- leaving the game's regular refill/hand-size calculations untouched.
+
         if game and (tonumber(game.hnds_pluck_pending_draws) or 0) > 0
             and not game.hnds_pluck_refill_queued and G.E_MANAGER and Event
         then
@@ -27,7 +23,7 @@ function HNDS.install_pluck_refill_hook()
                         game.hnds_pluck_refill_queued = nil
                         if G.deck and G.deck.cards and G.hand then
                             for i = 1, math.min(count, #G.deck.cards) do
-                                -- Deliberately exceeds the hand-size limit.
+
                                 draw_card(G.deck, G.hand, 1, 'up', true)
                             end
                         end

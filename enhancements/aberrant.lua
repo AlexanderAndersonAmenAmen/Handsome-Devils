@@ -19,7 +19,6 @@ end
 local function aberrant_fusions(card)
     if not (card and card.ability) then return {} end
 
-
     if type(card.ability.extra) == "table"
         and (card.ability.extra.draws ~= nil
             or card.ability.extra.drawn ~= nil
@@ -55,7 +54,6 @@ local function enhancement_name(key)
         name = (center and center.name) or key
     end
 
-
     name = name:gsub(" Card$", "")
     return name
 end
@@ -82,7 +80,6 @@ end
 
 local function fusion_entries(card)
 
-
     local entries, seen = {}, {}
     for _, key in ipairs(aberrant_fusions(card)) do
         if not seen[key] then
@@ -99,13 +96,11 @@ local function invalidate_enhancement_cache(card)
     end
 end
 
-
 local get_enhancements_ref = SMODS.get_enhancements
 function SMODS.get_enhancements(card, extra_only, ...)
     local base = get_enhancements_ref(card, extra_only, ...)
     if base == nil then base = {} end
     if not is_aberrant(card) or type(base) ~= 'table' then return base end
-
 
     local enhancements = {}
     for key, value in pairs(base) do enhancements[key] = value end
@@ -120,7 +115,6 @@ local function refresh_aberrant_visuals(card)
     invalidate_enhancement_cache(card)
     if card.set_sprites then card:set_sprites(card.config.center) end
     if card.should_hide_front then card.front_hidden = card:should_hide_front() end
-
 
     if has_fusion(card, "m_wild") and card.debuff and card.set_debuff then
         card:set_debuff(false)
@@ -151,7 +145,6 @@ local function destroy_overstacked_card(card)
     end
 end
 
-
 local set_ability_ref = Card.set_ability
 function Card:set_ability(center, initial, delay_sprites, ...)
     local new_center = resolve_center(center)
@@ -162,9 +155,6 @@ function Card:set_ability(center, initial, delay_sprites, ...)
     if HNDS._aberrant_internal_center_swap then
         return set_ability_ref(self, center, initial, delay_sprites, ...)
     end
-
-
-
 
     if not initial
         and new_key == ABERRANT_KEY
@@ -204,7 +194,6 @@ function Card:set_ability(center, initial, delay_sprites, ...)
     return set_ability_ref(self, center, initial, delay_sprites, ...)
 end
 
-
 local calculate_quantum_ref = SMODS.calculate_quantum_enhancements
 function SMODS.calculate_quantum_enhancements(card, effects, context, ...)
     local downstream_results
@@ -226,7 +215,6 @@ function SMODS.calculate_quantum_enhancements(card, effects, context, ...)
     then
         return ((table and table.unpack) or unpack)(downstream_results, 1, downstream_results.n)
     end
-
 
     local seen, duplicate_keys = {}, {}
     for _, key in ipairs(fusions) do
@@ -283,7 +271,6 @@ function SMODS.calculate_quantum_enhancements(card, effects, context, ...)
     return ((table and table.unpack) or unpack)(downstream_results, 1, downstream_results.n)
 end
 
-
 local has_no_suit_ref = SMODS.has_no_suit
 function SMODS.has_no_suit(card, ...)
     if is_aberrant(card) and has_fusion(card, "m_stone") then return true end
@@ -296,7 +283,6 @@ function SMODS.has_any_suit(card, ...)
     return has_any_suit_ref(card, ...)
 end
 
-
 if Card.should_hide_front then
     local should_hide_front_ref = Card.should_hide_front
     function Card:should_hide_front(...)
@@ -305,10 +291,6 @@ if Card.should_hide_front then
     end
 end
 
--- Stone suppresses rank-based chips, but must not erase extra or permanent
--- chips (for example from a second fused enhancement or Hiker).
--- Temporarily clearing nominal keeps the normal scoring and tooltip logic
--- intact, without altering the card's stored rank or its save data.
 local function aberrant_without_rank_chips(card, fn, ...)
     if not (is_aberrant(card) and has_fusion(card, 'm_stone') and card.base) then
         return fn(card, ...)
@@ -335,7 +317,6 @@ if Card.generate_UIBox_ability_table then
     end
 end
 
-
 local mod = SMODS.current_mod
 local set_debuff_hook_ref = mod.set_debuff
 mod.set_debuff = function(card)
@@ -347,7 +328,6 @@ mod.set_debuff = function(card)
         return "prevent_debuff"
     end
 end
-
 
 local ABERRANT_INDICATOR_POS = {
     unknown = { top = { x = 4, y = 0 }, bottom = { x = 5, y = 0 } },
@@ -372,8 +352,6 @@ local ABERRANT_INDICATOR_KIND = {
     m_lucky = "lucky",
 }
 
-
-
 local ABERRANT_TOP_PRIORITY = {
     stone = true, mult = true, bonus = true, glass = true,
 }
@@ -382,8 +360,7 @@ local function aberrant_visual_parts(card)
     local fusions = aberrant_fusions(card)
     local first = fusions[1] and (ABERRANT_INDICATOR_KIND[fusions[1]] or 'unknown')
     local second = fusions[2] and (ABERRANT_INDICATOR_KIND[fusions[2]] or 'unknown')
-    -- Wild always occupies the top half when fused with another enhancement,
-    -- regardless of which one was fused first or their normal priorities.
+
     if first and second then
         if first == 'wild' then return first, second end
         if second == 'wild' then return second, first end
@@ -394,9 +371,6 @@ local function aberrant_visual_parts(card)
     return first, second
 end
 
--- Use the atlases already supplied by Handsome Devils: HDstickers for the
--- enhancement parts, EHD for the Aberrant base, collection art and rift.
--- These sprites are shared rather than created for every card or frame.
 local ABERRANT_PART_SPRITES = {}
 local ABERRANT_NO_FUSION_BASE_SPRITE
 local ABERRANT_NO_FUSION_BASE_ATLAS
@@ -468,8 +442,6 @@ local function draw_aberrant_single_fusion_base(card)
     ABERRANT_SINGLE_FUSION_BASE_SPRITE.role.draw_major = previous
 end
 
--- When Aberrant has no fused enhancements yet, render EHD (4,3)
--- as the bottom-most Aberrant layer under every other Aberrant visual.
 SMODS.DrawStep({
     key = 'hnds_aberrant_no_fusion_base',
     order = -12,
@@ -481,8 +453,6 @@ SMODS.DrawStep({
     end,
 })
 
--- When exactly one enhancement is fused into Aberrant, render EHD (3,3)
--- as the bottom-most Aberrant layer under every other Aberrant visual.
 SMODS.DrawStep({
     key = 'hnds_aberrant_single_fusion_base',
     order = -11,
@@ -494,9 +464,6 @@ SMODS.DrawStep({
     end,
 })
 
--- In Steamodded, center/base is drawn at -10 and front/rank/suit at 0.
--- Drawing at -5 places the enhancement parts over the base card art but
--- under its rank and suit. This must run on real cards, not collections.
 SMODS.DrawStep({
     key = 'hnds_aberrant_enhancement_parts',
     order = -5,
@@ -524,8 +491,6 @@ local function draw_aberrant_collection_art(card)
     ABERRANT_COLLECTION_SPRITE.role.draw_major = previous
 end
 
--- EHD (2,0) supplies the persistent rift overlay. Do not apply it to the
--- collection preview (EHD 2,3). No extra rift texture/atlas is necessary.
 SMODS.DrawStep({
     key = 'hnds_aberrant_rift_overlay',
     order = 60,

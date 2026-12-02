@@ -14,7 +14,7 @@ end
 
 local function walking_joke_compatible(joker)
     local center = joker and joker.config and joker.config.center
-    return center and (center.rarity == 1 or center.key == 'j_hnds_bizzare_joker')
+    return center and (center.rarity == 1 or center.key == 'j_hnds_bizarre_joker')
 end
 
 local function walking_joke_compatibility_row(side, joker)
@@ -54,7 +54,7 @@ function HNDS.calculate_walking_joke(card, context)
     local cards = G and G.jokers and G.jokers.cards
     local index = walking_joke_index(card, cards)
     if HNDS.is_adjacent_joker(index, other) then
-        if other.config.center.key == 'j_hnds_bizzare_joker' then
+        if other.config.center.key == 'j_hnds_bizarre_joker' then
             if not target_context or target_context.hnds_acquisition ~= other then return end
             return HNDS.request_safe_retriggers(card, card, context, 1, 'free')
         end

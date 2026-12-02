@@ -1,5 +1,3 @@
--- Isolated visual objects: never instantiate a gameplay Card/Tag/Blind, call
--- loc_vars, or temporarily replace global centers/localization for a tooltip.
 local art = assert(SMODS.load_file('lib/vanilla_tweak_art.lua'))()
 assert(SMODS.load_file('lib/vanilla_tweak_native_tooltips.lua'))()
 
@@ -14,7 +12,7 @@ function HNDS.vanilla_tweak_preview(entry, modded, wrap)
         if center then atlas, pos = center.atlas or atlas, center.pos or pos end
     end
     local square = info.atlas == 'tags' or info.atlas == 'chips' or info.atlas == 'blind_chips'
-    -- Match each entity's native collection dimensions, not a scaled thumbnail.
+
     local h = square and (info.atlas == 'blind_chips' and 1.3 or info.atlas == 'tags' and 0.8 or 0.5) or G.CARD_H
     local w = square and h or G.CARD_W
     local obj = SMODS.create_sprite(0, 0, w, h, atlas, { x = pos.x, y = pos.y })
@@ -37,8 +35,7 @@ function HNDS.vanilla_tweak_preview(entry, modded, wrap)
         self.hovering, self.hover_tilt = false, 0
         Node.stop_hover(self)
     end
-    -- UI objects normally follow a parent. Detach only while dragging and
-    -- restore that role on release, so previews return to their own column.
+
     obj.drag = function(self, offset)
         if not self.hnds_home_role then
             self.hnds_home_role = self.role

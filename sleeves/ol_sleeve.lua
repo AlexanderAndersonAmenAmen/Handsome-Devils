@@ -1,4 +1,3 @@
-
 CardSleeves.Sleeve({
     key = "ol_sleeve",
     atlas = "hnds_sleeves",
@@ -16,11 +15,9 @@ CardSleeves.Sleeve({
     calculate = function(self, sleeve, context)
         if not context.mod_probability or context.blueprint then return end
 
-
         local is_paired = self.get_current_deck_key() == "b_hnds_ol_reliable"
 
         if is_paired then
-
 
             local multiplier = 2
             if G.shop or (G.GAME.blind and G.GAME.blind.boss) then

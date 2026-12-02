@@ -31,7 +31,7 @@ SMODS.Joker({
 			SMODS.draw_cards(card.ability.extra.draw)
 			G.E_MANAGER:add_event(Event({
 				func = function()
-					-- A queued sale can outlive the hand/run that created it.
+
 					if G.GAME ~= game or G.hand ~= hand or not hand.cards then return true end
 					local destroyed_cards = {}
 					local temp_hand = {}

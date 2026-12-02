@@ -60,7 +60,6 @@ SMODS.Joker {
     soul_pos = { x = 0, y = 3 },
     loc_vars = function(self, info_queue, card)
 
-
         info_queue[#info_queue + 1] = { set = "Other", key = "hnds_soul", vars = {} }
 
         if G and G.P_CENTERS and G.P_CENTERS.e_negative then

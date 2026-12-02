@@ -1,6 +1,6 @@
 local tarot_keys = { 'c_sun', 'c_moon', 'c_star', 'c_world' }
 local booster_keys = {
-    'p_hnds_spectral_ultra', 'p_hnds_cursed_pack', 'p_hnds_magic_3',
+    'p_hnds_ultra_spectral_pack', 'p_hnds_cursed_pack', 'p_hnds_chaos_pack',
     'p_hnds_magic_6', 'p_hnds_magic_2', 'p_hnds_magic_4', 'p_hnds_magic_5', 'p_hnds_magic_1',
 }
 local booster_order = {}
@@ -35,7 +35,7 @@ local function chaos_pack_suits(booster, count)
     local ability = booster and booster.ability
     local chosen = ability and ability.hnds_chaos_pack_suits or {}
     local available, seen = {}, {}
-    for _, suit in pairs(HNDS.ABSTRACT_SUITS or {}) do
+    for _, suit in pairs(HNDS.CHAOS_SUITS or {}) do
         if SMODS.Suits[suit] and not seen[suit] then
             available[#available + 1] = suit
             seen[suit] = true
@@ -45,11 +45,11 @@ local function chaos_pack_suits(booster, count)
     local pool = {}
     for i = 1, math.max(#tarot_keys, count or 1) do
         if #pool == 0 then
-            -- Only repeat suits after every available Chaos suit has been used.
+
             for _, suit in ipairs(available) do pool[#pool + 1] = suit end
         end
         if #pool == 0 then break end
-        -- Extend the saved sequence without rerolling already-created choices.
+
         local target = chosen[i] or pseudorandom_element(pool, pseudoseed('hnds_chaos_pack_suit_' .. i))
         chosen[i] = target
         for index, suit in ipairs(pool) do
@@ -64,7 +64,7 @@ function HNDS.create_chaos_pack_tarot(booster, index)
     local choice = index or 1
     local slot = (choice - 1) % #tarot_keys + 1
     local suits = chaos_pack_suits(booster, choice)
-    -- Tarot artwork cycles after four, but each choice has its own target suit.
+
     local target = suits[choice]
     local previous = HNDS.creating_chaos_pack_tarot
     HNDS.creating_chaos_pack_tarot = target

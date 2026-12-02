@@ -10,8 +10,7 @@ position = "before"
 match_indent = true
 times = 1
 pattern = "if obj.use and type(obj.use) == 'function' then"
-payload = '''
-if HNDS and HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(self) then
+payload = '''if HNDS and HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(self) then
     HNDS.use_chaos_pack_tarot(self, copier)
     return
 end
@@ -24,8 +23,7 @@ position = "before"
 match_indent = true
 times = 1
 pattern = "if obj.can_use and type(obj.can_use) == 'function' then"
-payload = '''
-if HNDS and HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(self) then
+payload = '''if HNDS and HNDS.is_chaos_pack_tarot and HNDS.is_chaos_pack_tarot(self) then
     return HNDS.can_use_chaos_pack_tarot(self)
 end
 '''

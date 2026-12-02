@@ -1,9 +1,8 @@
--- Reorder only the collection view, leaving tag generation and saved IDs alone.
 local tag_collection_keys = {
     'tag_foil', 'tag_holo', 'tag_polychrome', 'tag_hnds_vintage_tag', 'tag_negative', 'tag_hnds_dna_tag',
     'tag_uncommon', 'tag_rare', 'tag_investment', 'tag_voucher', 'tag_boss', 'tag_hnds_mystery_tag',
     'tag_standard', 'tag_charm', 'tag_meteor', 'tag_buffoon', 'tag_hnds_magic_tag', 'tag_hnds_cursed_tag',
-    'tag_hnds_extinction_tag',
+    'tag_hnds_chaos_tag',
 }
 local tag_collection_order = {}
 for i, key in ipairs(tag_collection_keys) do tag_collection_order[key] = i end

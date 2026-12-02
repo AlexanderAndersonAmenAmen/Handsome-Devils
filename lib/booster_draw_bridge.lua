@@ -1,14 +1,5 @@
--- Cards revealed in Standard/playing-card booster packs are draws for Joker
--- progress, even though they enter G.pack_cards rather than G.hand.
--- Emit a single hand_drawn context per group of revealed cards. This keeps
--- Survey, False Idol, Arthur, Be Not Afraid and compatible draw effects
--- in sync without pretending a booster card entered the player's hand.
 HNDS = HNDS or {}
 
--- Arcana/Spectral (and modded draw_hand) packs use other_drawn rather than
--- hand_drawn while outside a blind. Select one batch without emitting another
--- global context: this preserves Blueprint/retrigger handling and prevents
--- unrelated first-hand/round-start effects from firing during packs.
 function HNDS.progress_drawn_cards(context)
     if type(context) ~= 'table' then return nil end
     if type(context.hand_drawn) == 'table' then return context.hand_drawn end
@@ -24,14 +15,11 @@ function HNDS.progress_drawn_cards(context)
     return nil
 end
 
--- Keyed by CardArea, not by a global list: old pack sessions can be garbage
--- collected, and a second pack doesn't inherit the previous pack's counters.
 local pack_sessions = setmetatable({}, { __mode = 'k' })
 
 local function is_booster_playing_card(card)
     if not card or card.removed or card.REMOVED then return false end
-    -- Playing cards have a playing_card ID; some other mods construct cards
-    -- without it until after insertion, so also accept cards with a real base.
+
     if card.playing_card then return true end
     return card.base and card.base.suit and type(card.get_id) == 'function'
         and type(card.is_suit) == 'function'

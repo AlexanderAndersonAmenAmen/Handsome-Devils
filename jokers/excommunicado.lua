@@ -1,6 +1,3 @@
-
-
-
 SMODS.Joker({
 	key = "excommunicado",
 	atlas = "Jokers",

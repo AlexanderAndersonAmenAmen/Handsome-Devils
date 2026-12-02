@@ -1,6 +1,6 @@
 HNDS = HNDS or {}
 
-local JEVIL_STICKER = 'hnds_jevil_wild'
+local JEVIL_STICKER = 'hnds_jevil'
 
 local function hnds_jevil_card_id(card)
     if not card then return nil end
@@ -10,7 +10,6 @@ end
 local function hnds_jevil_is_target_suit(card)
     if not card then return false end
 
-
     local suit = card.base and card.base.suit
     return suit == 'Spades' or suit == 'Clubs'
 end
@@ -19,7 +18,6 @@ local function hnds_jevil_is_stone(card)
     if not card then return false end
     local center = card.config and card.config.center
     if center and center.key == 'm_stone' then return true end
-
 
     if HNDS and HNDS.is_aberrant and HNDS.is_aberrant(card)
         and HNDS.aberrant_has_fusion and HNDS.aberrant_has_fusion(card, 'm_stone')
@@ -41,7 +39,6 @@ local function hnds_jevil_apply_tooltip(card)
     if not card then return end
     card.ability = card.ability or {}
 
-
     if card.add_sticker then card:add_sticker(JEVIL_STICKER, true) end
     card.ability[JEVIL_STICKER] = true
     card.ability[JEVIL_STICKER .. '_applied'] = true
@@ -62,7 +59,6 @@ function HNDS.jevil_mark_starting_hand(cards)
     if not (G and G.GAME) then return false end
     local owned = SMODS and SMODS.find_card and SMODS.find_card('j_hnds_jevil') or {}
     if type(owned) ~= 'table' or #owned == 0 then return false end
-
 
     local drawn = type(cards) == 'table' and cards or ((G.hand and G.hand.cards) or {})
     if #drawn == 0 then return false end
@@ -86,13 +82,11 @@ function HNDS.jevil_mark_starting_hand(cards)
 
     G.GAME.hnds_jevil_round_cards = marked
 
-
     for _, playing_card in ipairs(visible_cards) do
         if playing_card and not playing_card.removed and playing_card.juice_up then
             playing_card:juice_up(0.55, 0.45)
         end
     end
-
 
     for _, jevil in ipairs(owned) do
         if jevil and not jevil.removed then
@@ -105,7 +99,6 @@ function HNDS.jevil_mark_starting_hand(cards)
             end
         end
     end
-
 
     if type(save_run) == 'function' then save_run() end
 
@@ -121,7 +114,6 @@ local function hnds_jevil_any_pending_draws()
     end
     return false
 end
-
 
 function HNDS.jevil_schedule_starting_hand()
     if not (G and G.GAME and G.E_MANAGER and Event) then
@@ -151,7 +143,6 @@ function HNDS.jevil_schedule_starting_hand()
                             if hnds_jevil_any_pending_draws() then
                                 pending_draw_waits = pending_draw_waits + 1
 
-
                                 if pending_draw_waits < 240 then return false end
                             end
                             if not (G and G.GAME) then return true end
@@ -177,13 +168,13 @@ function HNDS.jevil_clear_round()
     end
     if G and G.GAME then
         G.GAME.hnds_jevil_round_cards = nil
-        G.GAME.hnds_jevil_wild_cards = nil
+        G.GAME.hnds_jevil_cards = nil
         G.GAME.hnds_jevil_pending_start = nil
     end
 end
 
 SMODS.Sticker {
-    key = 'jevil_wild',
+    key = 'jevil',
     atlas = 'Stickers',
     pos = { x = 3, y = 4 },
     badge_colour = G.C.PURPLE,
@@ -209,7 +200,6 @@ SMODS.Sticker {
         end
     end,
 
-
     calculate = function(self, card, context)
         if HNDS.vanilla_tweak_enabled and HNDS.vanilla_tweak_enabled('m_wild')
             and context and context.stay_flipped
@@ -220,7 +210,6 @@ SMODS.Sticker {
         end
     end,
 }
-
 
 function HNDS.jevil_rehydrate_round()
     if not (G and G.GAME and type(G.GAME.hnds_jevil_round_cards) == 'table'
@@ -234,7 +223,6 @@ function HNDS.jevil_rehydrate_round()
         local id = hnds_jevil_card_id(playing_card)
         if id and G.GAME.hnds_jevil_round_cards[id] then
             if hnds_jevil_is_stone(playing_card) or not hnds_jevil_is_target_suit(playing_card) then
-
 
                 G.GAME.hnds_jevil_round_cards[id] = nil
                 hnds_jevil_remove_tooltip(playing_card)
@@ -302,17 +290,16 @@ SMODS.Joker {
     attributes = { 'suit', 'modify_card' },
 }
 
-
 if Card and Card.generate_UIBox_ability_table and not HNDS._jevil_card_tooltip_hook then
     local hnds_jevil_generate_ui_ref = Card.generate_UIBox_ability_table
     function Card:generate_UIBox_ability_table(...)
         local full_UI_table = hnds_jevil_generate_ui_ref(self, ...)
-        if full_UI_table and HNDS.is_jevil_wild and HNDS.is_jevil_wild(self)
+        if full_UI_table and HNDS.is_jevil and HNDS.is_jevil(self)
             and not full_UI_table.hnds_jevil_info_added
             and type(generate_card_ui) == 'function'
         then
             full_UI_table.hnds_jevil_info_added = true
-            generate_card_ui({ set = 'Other', key = 'hnds_jevil_wild', vars = {} }, full_UI_table)
+            generate_card_ui({ set = 'Other', key = 'hnds_jevil', vars = {} }, full_UI_table)
         end
         return full_UI_table
     end

@@ -11,8 +11,7 @@ local function void_selection(card)
             for _, target in ipairs(area.highlighted) do
                 if void_is_playing_card(target) then playing_cards[#playing_cards + 1] = target end
             end
-            -- The consumable itself may be highlighted in a Spectral Pack.
-            -- Only playing-card highlights compete with the hand selection.
+
             if #playing_cards > 0 then
                 if selected_area or #playing_cards > HNDS.contagion_target_limit(card, 1) then return nil, nil end
                 selected_area, selected = area, playing_cards
@@ -31,8 +30,7 @@ end
 
 local function apply_void(source, targets)
     if not (G and G.E_MANAGER and Event and source and targets and #targets > 0) then return end
-    -- Resolve the whole selection at once: applying Void separately to each
-    -- target would destroy the other selected cards.
+
     local selected = {}
     for _, target in ipairs(targets) do selected[target] = true end
     local other_cards = {}

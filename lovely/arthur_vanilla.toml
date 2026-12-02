@@ -3,7 +3,6 @@ version = "1.0.0"
 dump_lua = true
 priority = 40
 
-# Sixth Sense can only destroy the six on its original activation.
 [[patches]]
 [patches.pattern]
 target = "card.lua"
@@ -11,13 +10,11 @@ pattern = "if self.ability.name == 'Sixth Sense' and #context.full_hand == 1 and
 position = "before"
 match_indent = true
 times = 1
-payload = '''
-if self.config.center.key == 'j_sixth_sense' and HNDS and HNDS.calculate_sixth_sense then
+payload = '''if self.config.center.key == 'j_sixth_sense' and HNDS and HNDS.calculate_sixth_sense then
     return HNDS.calculate_sixth_sense(self, context)
 end
 '''
 
-# Trading Card already pays through its native effect on each activation.
 [[patches]]
 [patches.regex]
 target = "card.lua"
@@ -27,7 +24,6 @@ position = "at"
 times = 1
 payload = "not context.retrigger_joker"
 
-# Egg's value message comes from SMODS.scale_card. Return an effect for Coffee Break as well.
 [[patches]]
 [patches.regex]
 target = "card.lua"

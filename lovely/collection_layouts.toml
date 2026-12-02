@@ -12,8 +12,7 @@ local rows = 6
     local cols = 5
 '''
 position = "at"
-payload = '''
-local rows = 7
+payload = '''local rows = 7
     local cols = 5
 '''
 match_indent = false
@@ -27,8 +26,7 @@ local cols = 5
     local rows = 6
 '''
 position = "at"
-payload = '''
-local cols = 5
+payload = '''local cols = 5
     local rows = 7
 '''
 match_indent = false
@@ -40,7 +38,8 @@ times = 1
 target = '=[SMODS _ "src/ui.lua"]'
 pattern = '''return SMODS.card_collection_UIBox(SMODS.Stickers, { 5, 5 }, {'''
 position = "at"
-payload = '''return SMODS.card_collection_UIBox(SMODS.Stickers, { 4, 4 }, {'''
+payload = '''return SMODS.card_collection_UIBox(SMODS.Stickers, { 4, 4 }, {
+'''
 match_indent = true
 times = 1
 
@@ -57,6 +56,7 @@ payload = '''function create_UIBox_your_collection_tags_content(page)
 	page = page or 1
 	local tag_matrix = {}
 	local rows = 5
-	local cols = 6'''
+	local cols = 6
+'''
 match_indent = false
 times = 1

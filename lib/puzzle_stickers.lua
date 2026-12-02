@@ -3,7 +3,7 @@ local stripping = setmetatable({}, {__mode = 'k'})
 local sticker_keys, sticker_count
 
 local function is_piece(card)
-    return card and (card.hnds_sarmenti_component_guard or HNDS.is_sarmenti_piece(card))
+    return card and (card.hnds_billy_component_guard or HNDS.is_billy_piece(card))
 end
 
 local function keys()
@@ -48,10 +48,10 @@ local function clear_current(card)
     return true
 end
 
-function HNDS.sarmenti_clear_piece_stickers(card)
+function HNDS.billy_clear_piece_stickers(card)
     if not is_piece(card) or stripping[card] then return false end
     local needs_clear = dirty(card.ability, card)
-    local puzzle = card.ability and card.ability.hnds_sarmenti_puzzle
+    local puzzle = card.ability and card.ability.hnds_billy_puzzle
     if not needs_clear then
         for _, snap in ipairs(puzzle and puzzle.components or {}) do
             if dirty(snap.ability) then needs_clear = true; break end
@@ -61,10 +61,10 @@ function HNDS.sarmenti_clear_piece_stickers(card)
     stripping[card] = true
     local results = HNDS.pack(pcall(function()
         local changed = clear_current(card)
-        local puzzle = card.ability and card.ability.hnds_sarmenti_puzzle
+        local puzzle = card.ability and card.ability.hnds_billy_puzzle
         for _, snap in ipairs(puzzle and puzzle.components or {}) do
             if dirty(snap.ability) then
-                HNDS.sarmenti_with_component(card, snap, function() clear_current(card) end)
+                HNDS.billy_with_component(card, snap, function() clear_current(card) end)
                 changed = true
             end
         end
@@ -82,14 +82,14 @@ end
 
 local add_ref = Card.add_sticker
 function Card:add_sticker(key, ...)
-    if is_piece(self) then HNDS.sarmenti_clear_piece_stickers(self); return end
+    if is_piece(self) then HNDS.billy_clear_piece_stickers(self); return end
     return add_ref(self, key, ...)
 end
 
 for _, method in ipairs({'set_eternal', 'set_perishable', 'set_rental'}) do
     local ref = Card[method]
     Card[method] = function(self, ...)
-        if is_piece(self) and not stripping[self] then HNDS.sarmenti_clear_piece_stickers(self); return end
+        if is_piece(self) and not stripping[self] then HNDS.billy_clear_piece_stickers(self); return end
         return ref(self, ...)
     end
 end
@@ -100,7 +100,7 @@ local function guard_sticker(sticker)
     local apply_ref, should_ref = sticker.apply, sticker.should_apply
     if type(apply_ref) == 'function' then
         sticker.apply = function(self, card, value, ...)
-            if value and is_piece(card) then HNDS.sarmenti_clear_piece_stickers(card); return end
+            if value and is_piece(card) then HNDS.billy_clear_piece_stickers(card); return end
             return apply_ref(self, card, value, ...)
         end
     end
@@ -124,15 +124,15 @@ end
 local load_ref, update_ref, copy_ref = Card.load, Card.update, copy_card
 function Card:load(...)
     local results = HNDS.pack(load_ref(self, ...))
-    HNDS.sarmenti_clear_piece_stickers(self)
+    HNDS.billy_clear_piece_stickers(self)
     return unpack_values(results, 1, results.n)
 end
 function Card:update(...)
-    HNDS.sarmenti_clear_piece_stickers(self)
+    HNDS.billy_clear_piece_stickers(self)
     return update_ref(self, ...)
 end
 function copy_card(...)
     local card = copy_ref(...)
-    HNDS.sarmenti_clear_piece_stickers(card)
+    HNDS.billy_clear_piece_stickers(card)
     return card
 end

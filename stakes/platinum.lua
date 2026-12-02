@@ -13,7 +13,6 @@ SMODS.Stake({
         above_stake = { mod = false }
     },
 
-
     loc_vars = function(self)
         if HNDS.mp_active and HNDS.mp_active() then return {key = 'stake_hnds_platinum_mp'} end
     end,

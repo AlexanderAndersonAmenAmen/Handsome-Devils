@@ -17,7 +17,6 @@ end
 
 local function hnds_plague_snapshot(source)
 
-
     local pending = source and source.hnds_plague_pending
     if pending and pending.center and pending.center.set == 'Enhanced' then
         return {
@@ -47,7 +46,6 @@ end
 
 local function hnds_plague_set_ability(card, snapshot, delay_sprites)
     if not (card and snapshot and snapshot.center) then return false end
-
 
     local old_internal = HNDS and HNDS._aberrant_internal_center_swap
     if HNDS then HNDS._aberrant_internal_center_swap = true end
@@ -83,7 +81,6 @@ local function hnds_plague_apply_visible(source, target, snapshot)
         return true
     end
 
-
     if source and not source.removed and card_eval_status_text then
         card_eval_status_text(source, 'extra', nil, nil, nil, {
             message = localize('k_hnds_spread'),
@@ -96,7 +93,6 @@ local function hnds_plague_apply_visible(source, target, snapshot)
     hnds_plague_refresh_visual(target)
     if target.juice_up then target:juice_up(0.35, 0.35) end
 
-
     if target.hnds_plague_pending == snapshot then
         target.hnds_plague_pending = nil
     end
@@ -108,11 +104,9 @@ local function hnds_plague_queue_visible_spread(source, target, snapshot)
         return hnds_plague_apply_visible(source, target, snapshot)
     end
 
-
     G.E_MANAGER:add_event(Event({
         trigger = 'after',
         delay = 0,
-
 
         blockable = true,
         blocking = true,
@@ -125,7 +119,6 @@ end
 
 local function hnds_plague_record_proc(source, target, snapshot)
     if not (source and target and snapshot) then return end
-
 
     target.hnds_plague_pending = snapshot
 
@@ -141,7 +134,6 @@ local function hnds_plague_drain_source_procs(source)
     local queue = source and source.hnds_plague_proc_queue
     if type(queue) ~= 'table' or #queue == 0 then return end
 
-
     source.hnds_plague_proc_queue = nil
     for i = 1, #queue do
         local proc = queue[i]
@@ -150,7 +142,6 @@ local function hnds_plague_drain_source_procs(source)
         end
     end
 end
-
 
 HNDS = HNDS or {}
 if SMODS and type(SMODS.score_card) == 'function' and not HNDS._plague_score_card_wrapped then
@@ -206,7 +197,6 @@ if SMODS and type(SMODS.score_card) == 'function' and not HNDS._plague_score_car
         restore_real_card()
         if not ok then error(err, 0) end
 
-
         hnds_plague_drain_source_procs(scored_card)
         return unpack_values(results, 1, results.n)
     end
@@ -251,7 +241,6 @@ SMODS.Joker {
         local next_card = hnds_plague_next_scoring_card(context)
         local snapshot = hnds_plague_snapshot(source)
         if not (next_card and snapshot) then return end
-
 
         if not SMODS.pseudorandom_probability(
             card, 'hnds_plague', 1, tonumber(card.ability.extra.odds) or 4, 'hnds_plague'

@@ -1,5 +1,5 @@
 local function curse_blueprint_compatible(card)
-    if HNDS.sarmenti_blueprint_compatible then return HNDS.sarmenti_blueprint_compatible(card) end
+    if HNDS.billy_blueprint_compatible then return HNDS.billy_blueprint_compatible(card) end
     local center = card and card.config and card.config.center
     return center and center.blueprint_compat == true or false
 end
@@ -41,8 +41,7 @@ local function queue_curse_consumables(card, set, count, key_append, delay, show
 
     game.consumeable_buffer = buffer + reserved
     G.E_MANAGER:add_event(Event({
-        -- Non-blocking: creation hooks can enqueue their own events.
-        -- Reserving slots synchronously keeps multiple offers independent.
+
         trigger = 'after', blocking = false,
         delay = delay,
         func = function()
@@ -152,7 +151,6 @@ G.CURSE_OFFERS = {
         end
     },
 
-
     [6] = {
         id = 'offer_interest_cap',
         func = function(card, context)
@@ -242,7 +240,6 @@ G.CURSE_OFFERS = {
 }
 
 G.CURSE_PRICES = {
-
 
     [1] = {
         id = 'price_destroy_jokers',
@@ -418,7 +415,6 @@ G.CURSE_PRICES = {
     },
 }
 
-
 local function hnds_curse_keeps_sticker(key)
     return key == 'hnds_cursed' or key == 'hnds_fighting_spirit'
 end
@@ -470,7 +466,6 @@ local function hnds_strip_foreign_stickers(card)
     return any_removed
 end
 
-
 local function hnds_ensure_extra(card)
     if not card.ability then card.ability = {} end
     if card.ability.extra ~= nil then return end
@@ -498,11 +493,10 @@ SMODS.Sticker {
     needs_enable_flag = false,
     sets = { Joker = true },
 
-
     should_apply = function(self, card, center, area, bypass_roll)
         if not (G and G.GAME and G.GAME.modifiers and G.GAME.modifiers.enable_curses) then return false end
         if not (center and center.set == 'Joker') then return false end
-        if center.key == 'j_hnds_art' then return false end
+        if center.key == 'j_hnds_art_the_clown' then return false end
 
         local source_name
         if area == G.shop_jokers then
@@ -538,7 +532,6 @@ SMODS.Sticker {
         if card.set_cost and not card.ability.hnds_curse_preview then card:set_cost() end
     end,
 
-
     loc_vars = function(self, info_queue, card)
         if HNDS.refresh_curse_price then HNDS.refresh_curse_price(card) end
         if card and card.ability and card.ability.hnds_curse_offer == 'offer_spectral_gen' then
@@ -554,7 +547,6 @@ SMODS.Sticker {
 
     calculate = function(self, card, context)
         if card and card.ability and (card.ability.hnds_curse_offer or card.ability.hnds_curse_price) then
-
 
             return trigger_curse(card, context)
         end
@@ -589,15 +581,11 @@ if not _G.HNDS_curse_collections then
         }
     end
 
-    -- Nine Chaos Aces, arranged in 5 + 4 rows. Use live preview cards with
-    -- the suit's regular base descriptor so normal rank/suit artwork appears.
     local chaos_preview_order = {
-        'hnds_smiles', 'hnds_bananas', 'hnds_dices', 'hnds_rubies',
-        'hnds_flowers', 'hnds_petals', 'hnds_free_parking_spots',
+        'hnds_smiles', 'hnds_magic_balls', 'hnds_dice', 'hnds_rubies',
+        'hnds_flowers', 'hnds_leaves', 'hnds_parking_spots',
         'hnds_wraiths', 'hnds_beans',
     }
-    -- SMODS.Suit.loc_vars already queues the proper Chaos suit tooltip for
-    -- preview Aces. Do not append the same tooltip a second time here.
 
     local pool = {}
     for i, suit in ipairs(chaos_preview_order) do
@@ -636,9 +624,7 @@ if not _G.HNDS_curse_collections then
             back_func = 'your_collection_other_gameobjects',
             modify_card = function(card, center)
                 card.ignore_pinned = true
-                -- Mark previews before adding the sticker. Otherwise its
-                -- apply hook rolls a randomized gameplay curse for every
-                -- collection thumbnail, only to overwrite it immediately.
+
                 card.ability = card.ability or {}
                 card.ability.hnds_curse_preview = true
                 card.ability.hnds_curse_offer = center.id
@@ -660,9 +646,7 @@ if not _G.HNDS_curse_collections then
             back_func = 'your_collection_other_gameobjects',
             modify_card = function(card, center)
                 card.ignore_pinned = true
-                -- Mark previews before adding the sticker. Otherwise its
-                -- apply hook rolls a randomized gameplay curse for every
-                -- collection thumbnail, only to overwrite it immediately.
+
                 card.ability = card.ability or {}
                 card.ability.hnds_curse_preview = true
                 card.ability.hnds_curse_offer = nil
@@ -708,16 +692,15 @@ local function hnds_assign_curse_data(card, attach_sticker)
     if (card and card.hnds_clean_reroll) or HNDS.creating_stickerless_joker then return end
 
     if not (card and card.config and card.config.center and card.config.center.set == 'Joker') then return end
-    if card.hnds_sarmenti_component_guard or (HNDS.is_sarmenti_piece and HNDS.is_sarmenti_piece(card)) then return end
+    if card.hnds_billy_component_guard or (HNDS.is_billy_piece and HNDS.is_billy_piece(card)) then return end
     if card.config.center.key then
         local center_key = card.config.center.key
-        if center_key == 'c_hnds_dream' or center_key == 'j_hnds_art' then
+        if center_key == 'c_hnds_dream' or center_key == 'j_hnds_art_the_clown' then
             return
         end
     end
 
     hnds_ensure_extra(card)
-
 
     hnds_strip_foreign_stickers(card)
 
@@ -739,8 +722,6 @@ local function hnds_assign_curse_data(card, attach_sticker)
     end
     if #offer_pool == 0 then return end
 
-    -- Choose from valid pairs instead of abandoning the curse after ten
-    -- unlucky rejection attempts (more exclusions made that failure common).
     local pairs_pool = {}
     local has_existing_edition = false
     for k in pairs(card.edition or {}) do
@@ -771,7 +752,6 @@ local function hnds_assign_curse_data(card, attach_sticker)
 
 end
 
-
 HNDS = HNDS or {}
 function HNDS.assign_curse_data(card)
     return hnds_assign_curse_data(card, false)
@@ -780,7 +760,6 @@ end
 function apply_curse(card)
     return hnds_assign_curse_data(card, true)
 end
-
 
 SMODS.Booster{
     key = 'cursed_pack',
@@ -804,7 +783,6 @@ SMODS.Booster{
     create_card = function(self, card)
         local game = G and G.GAME
         local rare_only = false
-
 
         if card and game and game.modifiers and game.modifiers.cursed_sleeve_active then
             if card.hnds_cursed_sleeve_rare_pack == nil then
@@ -831,7 +809,6 @@ SMODS.Booster{
         local game = G and G.GAME
         local ante = game and game.round_resets and tonumber(game.round_resets.ante) or 0
 
-
         return hnds_config.enableCursedPackSpawning and ante >= 2
     end
 }
@@ -852,7 +829,6 @@ local function hnds_build_lookups()
         hnds_offer_lookup.offer_spectral_gen = hnds_offer_lookup.offer_interest_cap
     end
 end
-
 
 function HNDS.refresh_curse_price(card, acquiring)
     local ability = card and card.ability
@@ -885,15 +861,14 @@ end
 local function hnds_run_defs(card, ctx, offer_def, price_def)
     local offer_ret, price_ret
 
-
     if price_def and ctx and ctx.buying_card and card and card.ability
-        and card.ability.hnds_ancestor_cursed
+        and card.ability.hnds_the_ancestor_cursed
     then
-        if card.ability.hnds_ancestor_ignore_price == nil then
-            card.ability.hnds_ancestor_ignore_price =
-                pseudorandom('hnds_ancestor_ignore_price') < 0.5
+        if card.ability.hnds_the_ancestor_ignore_price == nil then
+            card.ability.hnds_the_ancestor_ignore_price =
+                pseudorandom('hnds_the_ancestor_ignore_price') < 0.5
         end
-        if card.ability.hnds_ancestor_ignore_price then
+        if card.ability.hnds_the_ancestor_ignore_price then
             price_def = nil
         end
     end
@@ -919,12 +894,10 @@ function trigger_curse(card, context)
         card.ability.hnds_curse_offer = 'offer_interest_cap'
     end
 
-
     if card.ability.hnds_eternal_copy_created then return end
     if context and ((context.buying_card and context.card == card) or context.add_to_deck) then
         HNDS.refresh_curse_price(card, true)
     end
-
 
     if context and context.buying_card and context.card and context.card.ability and context.card.ability.set == 'Voucher' then
         return
@@ -947,7 +920,6 @@ function trigger_curse(card, context)
     local price_def = hnds_price_lookup[card.ability.hnds_curse_price]
 
     local acquire_ret
-
 
     if context and context.add_to_deck and not ((card.ability and card.ability.hnds_curse_acquire_triggered) or card.hnds_curse_acquire_triggered) then
         card.ability = card.ability or {}

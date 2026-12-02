@@ -52,4 +52,3 @@ SMODS.Joker({
     end,
     attributes = { "attributes", "joker" }
 })
-

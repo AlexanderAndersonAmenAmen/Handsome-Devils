@@ -1,4 +1,3 @@
-
 local function hnds_petrify(card, face_cards)
 	card_eval_status_text(card, 'extra', nil, nil, nil, {
 		message = localize('k_hnds_petrified'),
@@ -59,7 +58,6 @@ SMODS.Joker({
 			and context.other_card:is_face() and context.other_card.area == G.hand then
 			local face_cards = {}
 			for _, c in ipairs(G.hand.cards) do
-
 
 				if c:is_face() then
 					face_cards[#face_cards + 1] = c

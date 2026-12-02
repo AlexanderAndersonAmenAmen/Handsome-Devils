@@ -1,4 +1,3 @@
--- Keep round data before the MP end-round/reset path clears hands/stack state.
 function HNDS.capture_pvp_soul_round(context)
     local game = G and G.GAME
     local blind = game and game.blind
@@ -11,7 +10,7 @@ function HNDS.capture_pvp_soul_round(context)
     end
     local hands = tonumber(game.current_round and game.current_round.hands_played) or 0
     if context and context.setting_blind then hands = 0 end
-    -- before/after scoring precede Balatro's hands_played increment.
+
     if context and context.before then hands = hands + 1 end
     state.hands = math.max(state.hands, hands)
     if game.hnds_platinum_boss_stack_active or blind.hnds_platinum_boss_stack_active then
@@ -43,7 +42,7 @@ function HNDS.trigger_pvp_souls()
     if spectator and (spectator.is_spectating or spectator.is_spectator_role) then return end
     local state = HNDS.capture_pvp_soul_round()
     if not (state and game.hnds_mp_result == 'win' and state.hands <= 1) or state.rewarded then return end
-    -- Normal evaluation keeps Pennywise ownership, debuffs and copy behavior.
+
     state.rewarded = true
     SMODS.calculate_context({hnds_pvp_soul_reward = state})
 end

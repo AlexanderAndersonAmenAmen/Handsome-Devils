@@ -19,7 +19,6 @@ SMODS.Joker {
     config = {},
     calculate = function(self, card, context)
 
-
     end,
     attributes = { "consumable", "passive" },
 }

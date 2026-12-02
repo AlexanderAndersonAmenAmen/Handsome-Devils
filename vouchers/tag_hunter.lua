@@ -10,7 +10,7 @@ SMODS.Voucher({
 
 				"tag_top_up",
 				"tag_juggle",
-				"tag_boss",
+				not HNDS.vanilla_tweak_enabled('tag_boss') and "tag_boss" or nil,
 			})
 		end
 	end,

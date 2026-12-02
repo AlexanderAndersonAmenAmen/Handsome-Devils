@@ -1,4 +1,3 @@
--- Read-only comparisons for this build. Keep in sync with gameplay patches.
 return {
 {category = "Jokers", key = "j_hanging_chad", name = "Hanging Chad", vanilla = "Retrigger the first played card used in scoring 2 additional times.", modded = "Retrigger the first and second played cards used in scoring 1 additional time each.", scope = "setting"},
 {category = "Jokers", key = "j_matador", name = "Matador", vanilla = "Earn $8 when a played hand triggers the Boss Blind ability.", modded = "Earn $8 for every hand played against a Boss Blind.", scope = "setting"},

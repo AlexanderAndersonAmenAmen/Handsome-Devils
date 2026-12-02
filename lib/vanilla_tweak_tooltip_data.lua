@@ -1,4 +1,3 @@
--- Isolated collection descriptions and base preview values for both versions.
 return {["Flush House"]={["modded"]={["name"]="Ceres",["text"]={[1]="{S:0.8}({S:0.8,V:1}lvl.#1#{S:0.8}){} Level up",[2]="{C:attention}#2#",[3]="{C:mult}+#3#{} Mult and",[4]="{C:chips}+#4#{} chips"},
 ["vars"]={[1]=1,[2]="Flush House",[3]=5,[4]=50}},
 ["name"]="Ceres",["set"]="Planet",["vanilla"]={["name"]="Ceres",["text"]={[1]="{S:0.8}({S:0.8,V:1}lvl.#1#{S:0.8}){} Level up",[2]="{C:attention}#2#",[3]="{C:mult}+#3#{} Mult and",[4]="{C:chips}+#4#{} chips"},

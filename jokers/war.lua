@@ -69,7 +69,6 @@ SMODS.Joker {
 
     set_ability = function(self, card, initial, delay_sprites)
 
-
         local extra = card and card.ability and card.ability.extra
         if extra and not extra.poker_hand and G and G.GAME then
             hnds_war_choose_hand(card, false)
@@ -86,7 +85,6 @@ SMODS.Joker {
     calculate = function(self, card, context)
         local extra = card.ability.extra
 
-
         if not extra.poker_hand and G and G.GAME then hnds_war_choose_hand(card, false) end
 
         if context.before and not context.blueprint
@@ -94,13 +92,11 @@ SMODS.Joker {
         then
             local hand = hnds_war_hand(card)
 
-
             extra.destroy_this_hand = context.scoring_name == hand
             if extra.destroy_this_hand then
                 return { message = localize('k_hnds_war'), colour = G.C.RED }
             end
         end
-
 
         if context.destroying_card and extra.destroy_this_hand and not context.blueprint then
             return { remove = true }

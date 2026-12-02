@@ -25,7 +25,6 @@ SMODS.Back {
     pools = { RedeemableBacks = true }
 }
 
-
 local function random_guaranteed_spectral(seed)
     local options = {}
     local pool = G.P_CENTER_POOLS.Consumeables or {}
@@ -42,7 +41,7 @@ local function random_guaranteed_spectral(seed)
 end
 
 SMODS.Booster {
-    key = "spectral_ultra",
+    key = "ultra_spectral_pack",
     weight = 0.01,
     kind = "Spectral",
     cost = 25,

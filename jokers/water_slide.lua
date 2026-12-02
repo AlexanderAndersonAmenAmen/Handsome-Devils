@@ -25,17 +25,14 @@ SMODS.Joker {
 
     calculate = function(self, card, context)
 
-
         if context.pre_discard and not context.hook and not context.retrigger_joker then
             local has_eight = false
             for _, playing_card in ipairs(context.full_hand or {}) do
-
 
                 if HNDS.imposter_rank_match and HNDS.imposter_rank_match(playing_card, 8, context) then
                     has_eight = true
                     break
                 elseif playing_card and playing_card.get_id then
-
 
                     local ok, id = pcall(playing_card.get_id, playing_card)
                     if ok and id == 8 then

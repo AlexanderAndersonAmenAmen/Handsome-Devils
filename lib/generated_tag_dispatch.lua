@@ -1,6 +1,3 @@
--- add_tag only inserts HUD/state; the vanilla immediate pass normally runs
--- at blind selection. Tags created by Jokers mid-round need their own pass.
--- Never force shop/round-start/pack tags outside their native context.
 local add_ref = add_tag
 function add_tag(tag, ...)
     local loading = tag and tag.from_load

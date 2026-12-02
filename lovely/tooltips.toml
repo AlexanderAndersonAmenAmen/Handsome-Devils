@@ -9,8 +9,7 @@ priority = 0
 target = "functions/common_events.lua"
 pattern = 'for _, v in ipairs(info_queue) do'
 position = "before"
-payload = '''
-    if card and card.ability and card.ability.hnds_copies_to_create then
+payload = '''if card and card.ability and card.ability.hnds_copies_to_create then
         local copies = card.ability.hnds_copies_to_create
         info_queue[#info_queue+1] = { set = "Other", key = "dna_tag_tooltip_"..(copies ~= 1 and "plural" or "singular"), vars = {copies}}
     end
@@ -34,8 +33,7 @@ pattern = '''
   })
 '''
 position = "after"
-payload = '''
-  if HNDS and HNDS.attach_devil_blind_tooltip then
+payload = '''if HNDS and HNDS.attach_devil_blind_tooltip then
     HNDS.attach_devil_blind_tooltip(blind_choice.animation, blind_choice.config)
   end
   if HNDS and HNDS.attach_platinum_boss_tooltip then

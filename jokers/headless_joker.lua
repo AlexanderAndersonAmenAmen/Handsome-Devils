@@ -14,7 +14,6 @@ local function hnds_headless_gain_head(card)
     local owner = hnds_headless_owner_id(card)
     if not owner then return end
 
-
     extra.head_added = true
     if not (G and G.E_MANAGER and Event) then return end
     G.E_MANAGER:add_event(Event({

@@ -3,15 +3,13 @@ version = "1.0.0"
 dump_lua = true
 priority = 40
 
-# Collect the native bonus amounts before Steamodded adds cash-out rows.
 [[patches]]
 [patches.pattern]
 target = "functions/state_events.lua"
 pattern = "G.FUNCS.evaluate_round = function()"
 position = "after"
 match_indent = true
-payload = '''
-    local hnds_cashout_payouts = {}
+payload = '''local hnds_cashout_payouts = {}
     local hnds_cashout_moons = {}
     local hnds_cashout_jokers = {
         j_golden = true,
@@ -28,8 +26,7 @@ target = "functions/state_events.lua"
 pattern = "-- TARGET: calc_dollar_bonus per card"
 position = "after"
 match_indent = true
-payload = '''
-if HNDS then
+payload = '''if HNDS then
     local key = _card.config.center.key
     if hnds_cashout_jokers[key] then
         if ret and ret ~= 0 then hnds_cashout_payouts[_card] = ret end
@@ -40,16 +37,13 @@ if HNDS then
 end
 '''
 
-# To the Moon adds to the interest rate while in the deck. Split out that
-# contribution at the point where the game sets the interest for this round.
 [[patches]]
 [patches.pattern]
 target = "functions/state_events.lua"
 pattern = "add_round_eval_row({bonus = true, name='interest', pitch = pitch, dollars = G.GAME.interest_amount*math.min(math.floor(G.GAME.dollars/5), G.GAME.interest_cap/5)})"
 position = "at"
 match_indent = true
-payload = '''
-local hnds_interest_rate = G.GAME.interest_amount
+payload = '''local hnds_interest_rate = G.GAME.interest_amount
 local hnds_interest_units = math.min(math.floor(G.GAME.dollars / 5), G.GAME.interest_cap / 5)
 for _, moon in ipairs(hnds_cashout_moons) do
     local extra_rate = moon.ability.extra
@@ -79,20 +73,17 @@ table.insert(left_text,{n=G.UIT.O, config={object = DynaText({string = {" "..loc
 '''
 position = "at"
 match_indent = true
-payload = '''
-local interest_rate = config.hnds_interest_rate or G.GAME.interest_amount
+payload = '''local interest_rate = config.hnds_interest_rate or G.GAME.interest_amount
 table.insert(left_text,{n=G.UIT.O, config={object = DynaText({string = {" "..localize{type = 'variable', key = 'interest', vars = {interest_rate, 5, interest_rate*G.GAME.interest_cap/5}}}, colours = {G.C.UI.TEXT_LIGHT}, shadow = true, pop_in = 0, scale = 0.4*scale, silent = true})}})
 '''
 
-# The native dollar effect pays through the HUD and animates the Joker.
 [[patches]]
 [patches.pattern]
 target = "functions/state_events.lua"
 pattern = "add_round_eval_row({name = 'bottom', dollars = dollars})"
 position = "before"
 match_indent = true
-payload = '''
-if next(hnds_cashout_payouts) then
+payload = '''if next(hnds_cashout_payouts) then
     local previous_cashout = SMODS.money_from_cashout
     SMODS.money_from_cashout = true
     SMODS.calculate_context({hnds_cashout_payouts = hnds_cashout_payouts})
@@ -106,11 +97,10 @@ target = "card.lua"
 pattern = "function Card:calculate_joker(context)"
 position = "after"
 match_indent = true
-payload = '''
-    if context.hnds_cashout_payouts then
+payload = '''if context.hnds_cashout_payouts then
         local payout = context.hnds_cashout_payouts[self]
         if payout and payout ~= 0 and not self.debuff and not context.blueprint
-            and not self.hnds_sarmenti_component_guard
+            and not self.hnds_billy_component_guard
         then
             return { dollars = payout, card = self }
         end

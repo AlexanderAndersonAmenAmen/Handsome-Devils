@@ -11,8 +11,7 @@ SMODS.Joker {
                 end
             end
             if not copied then copied = card end
-            -- Steamodded also requests info-queue tooltips with an ability-only
-            -- fake card, which has no config/center or runtime copy target.
+
             local center = copied and copied.config and copied.config.center or self
             local name, compat
             name = localize { key = center.key, type = "name_text",

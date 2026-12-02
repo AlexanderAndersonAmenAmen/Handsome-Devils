@@ -1,5 +1,5 @@
 local ARTISTIC_TAG_EXCLUSIONS = {
-    tag_boss = true,
+    tag_boss = not HNDS.vanilla_tweak_enabled('tag_boss'),
     tag_juggle = true,
     tag_handy = true,
     tag_garbage = true,
@@ -58,7 +58,7 @@ SMODS.Joker({
                 end
                 return true
             end}))
-            return {message = localize('k_hnds_tag'), colour = G.C.FILTER}
+            return {message = localize('k_hnds_quote_artistic_joker'), colour = G.C.FILTER}
         end
     end,
     attributes = { "tag", "suits" },

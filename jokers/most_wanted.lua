@@ -1,6 +1,3 @@
-
-
-
 local function most_wanted_multiplier(total_jokers)
     if total_jokers > 800 then return 12 end
     if total_jokers > 500 then return 8 end
@@ -64,7 +61,6 @@ local function display_vars(self, card)
     local target_key = extra and extra.target or nil
     local edition_key = extra and extra.target_edition or nil
     local multiplier = tonumber(extra and extra.multiplier) or 4
-
 
     local in_run = G and G.STAGES and G.STAGE == G.STAGES.RUN
     if not in_run then
@@ -156,7 +152,6 @@ SMODS.Joker({
         }
     },
 
-
     loc_vars = function(self, info_queue, card)
         return { vars = display_vars(self, card) }
     end,
@@ -173,7 +168,6 @@ SMODS.Joker({
             card.ability.extra = { target = nil, target_edition = nil, multiplier = 4 }
         end
         local extra = card.ability.extra
-
 
         if (context.starting_shop or context.reroll_shop or context.modify_weights or context.modify_shop_card)
             and not extra.target

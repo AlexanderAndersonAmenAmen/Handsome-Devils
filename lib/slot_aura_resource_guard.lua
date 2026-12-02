@@ -1,7 +1,3 @@
--- Prevent repeated debuff/undebuff of passive hand/discard auras from creating
--- playable resources. Fun Police and Handicap Placard both use the standard
--- Card:set_debuff -> remove_from_deck/add_to_deck(true) path.
--- Keep changes to round_resets (future rounds) and to unrelated perks intact.
 HNDS = HNDS or {}
 
 local tracked = setmetatable({}, { __mode = 'k' })
@@ -38,10 +34,6 @@ local function guarded_transfer(card, ref, is_add, from_debuff, ...)
     local before_discard = tonumber(round.discards_left)
     local before_hands = tonumber(round.hands_left)
 
-    -- Both Balatro's Merry Andy and other aura Jokers use the ease_*
-    -- functions, whose changes may execute later in the event manager.
-    -- Intercept *before* those events are queued: a clamp after recalc_debuff
-    -- cannot stop their delayed refunds.
     if type(original_discard) == 'function' then
         ease_discard = function(amount, ...)
             if type(amount) == 'number' then
@@ -69,8 +61,7 @@ local function guarded_transfer(card, ref, is_add, from_debuff, ...)
 
     local results = {pcall(ref, card, from_debuff, ...)}
     ease_discard, ease_hands_played = original_discard, original_hands
-    -- Also guard mods that alter the counters synchronously instead of
-    -- calling ease_discard/ease_hands_played. Do not undo legitimate losses.
+
     if is_add then
         if before_discard and tonumber(round.discards_left) and round.discards_left > before_discard then
             round.discards_left = before_discard

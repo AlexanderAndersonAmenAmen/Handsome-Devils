@@ -48,7 +48,7 @@ SMODS.Joker({
                     or target.ability and target.ability.eternal
                 if not protected then
                     card.ability.extra.xmult = card.ability.extra.xmult + card.ability.extra.gain
-                    return { message = localize("k_upgrade_ex"), colour = G.C.MULT }
+                    return { message = localize('k_hnds_quote_formosana'), colour = G.C.MULT }
                 end
             end
         end

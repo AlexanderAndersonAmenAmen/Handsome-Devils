@@ -78,7 +78,6 @@ function HNDS.conjuring_replace_booster(card)
     end
 end
 
--- Tag:init covers blind rewards, copied tags, and tags granted directly by effects.
 if Tag and type(Tag.init) == 'function' and not Tag._hnds_conjuring_init_wrapped then
     Tag._hnds_conjuring_init_wrapped = true
     local init_ref = Tag.init
@@ -98,9 +97,6 @@ if type(get_next_tag_key) == 'function' and not HNDS._conjuring_next_tag_wrapped
     end
 end
 
--- Blind-skip reward generation can bypass a challenge's banned-key checks
--- in some Steamodded/vanilla paths. Validate the final generated tag after
--- Conjuring replacements, and repoll from an allowed pool when necessary.
 if type(get_next_tag_key) == 'function' and not HNDS._banned_blind_tag_poll_wrapped then
     HNDS._banned_blind_tag_poll_wrapped = true
     local next_tag_ref = get_next_tag_key
@@ -128,8 +124,6 @@ if type(get_next_tag_key) == 'function' and not HNDS._banned_blind_tag_poll_wrap
     end
 end
 
--- Change the actual pack immediately before it is used, including packs from
--- effects that request a specific key and bypass the shop's banned pool.
 if G and G.FUNCS and type(G.FUNCS.use_card) == 'function'
     and not HNDS._conjuring_use_card_wrapped
 then
@@ -141,7 +135,6 @@ then
     end
 end
 
--- Forced shop stock can bypass the usual Booster pool and its banned keys.
 if type(create_shop_card_ui) == 'function' and not HNDS._conjuring_shop_ui_wrapped then
     HNDS._conjuring_shop_ui_wrapped = true
     local shop_ui_ref = create_shop_card_ui
@@ -166,7 +159,6 @@ then
     end
 end
 
--- Some effects call Card:open directly rather than going through use_card.
 if Card and type(Card.open) == 'function' and not Card._hnds_conjuring_open_wrapped then
     Card._hnds_conjuring_open_wrapped = true
     local open_ref = Card.open

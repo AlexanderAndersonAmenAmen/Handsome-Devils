@@ -1,6 +1,3 @@
-
-
-
 local RANK_ATTRIBUTE_IDS = {
     two = 2,
     three = 3,
@@ -67,7 +64,6 @@ local function hnds_has_attribute(card, attribute)
         if ok and value == true then return true end
     end
 
-
     local attrs = card.config and card.config.center and card.config.center.attributes
     if type(attrs) == 'table' then
         for key, value in pairs(attrs) do
@@ -96,7 +92,6 @@ local function hnds_card_is_face(card)
     return id == 11 or id == 12 or id == 13
 end
 
-
 function HNDS.imposter_effect_active()
     if not (G and G.STAGES and G.STAGE == G.STAGES.RUN and G.jokers and G.jokers.cards) then
         return false
@@ -115,7 +110,6 @@ function HNDS.imposter_effect_active()
 end
 
 function HNDS.imposter_card_is_wild_rank(card, context)
-
 
     return HNDS.imposter_effect_active() and hnds_card_is_face(card)
 end
@@ -136,7 +130,7 @@ function HNDS.imposter_rank_match(card, required_id, context)
     return HNDS.card_has_wild_rank(card, context)
 end
 
-local DYNAMIC_RANK_FIELDS = { j_idol = 'idol_card', j_mail = 'mail_card', j_hnds_dark_idol = 'dark_idol' }
+local DYNAMIC_RANK_FIELDS = { j_idol = 'idol_card', j_mail = 'mail_card', j_hnds_false_idol = 'false_idol' }
 
 local function hnds_dynamic_required_rank(field)
     local round = G and G.GAME and G.GAME.current_round
@@ -184,7 +178,6 @@ local function hnds_call_with_rank(card, rank_id, fn)
     if not (card and card.base and rank) then
         return fn()
     end
-
 
     local old_get_id_raw = rawget(card, 'get_id')
     local old_is_face_raw = rawget(card, 'is_face')
@@ -257,7 +250,6 @@ if Card and type(Card.calculate_joker) == 'function' and not Card._hnds_imposter
         if type(context) ~= 'table'
             or not (self.ability and self.ability.set == 'Joker')
             or key == 'j_hnds_imposter'
-
 
             or context.check_enhancement
             or context.extra_enhancement

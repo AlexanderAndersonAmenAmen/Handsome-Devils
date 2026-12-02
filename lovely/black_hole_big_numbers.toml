@@ -3,9 +3,6 @@ version = "1.0.0"
 dump_lua = true
 priority = 10010
 
-# Amulet levels are LuaJIT cdata; other big-number mods use tables.
-# Preserve those numeric amounts through BOTH Steamodded type checks.
-# Do not convert to a Lua number (which would overflow at high levels).
 [[patches]]
 [patches.pattern]
 target = '=[SMODS _ "src/utils.lua"]'

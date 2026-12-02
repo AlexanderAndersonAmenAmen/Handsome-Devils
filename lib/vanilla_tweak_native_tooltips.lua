@@ -14,9 +14,6 @@ local function register_description(key, set, source)
     end
 end
 
--- Use the game's collection popup renderer and its rich localization parser.
--- Preview-only localization keys keep both versions available even when the
--- tweak is disabled, without overwriting a live entity or executing effects.
 function HNDS.vanilla_tweak_native_popup(sprite, entry, modded)
     local data = assert(descriptions[entry.key])
     local source = modded and data.modded or data.vanilla
@@ -28,8 +25,7 @@ function HNDS.vanilla_tweak_native_popup(sprite, entry, modded)
     vars.colours = { G.C.SUITS.Spades }
     if data.set == 'Planet' then
         vars[2] = localize(entry.key, 'poker_hands')
-        -- Level 1 is white in the hand HUD, but needs dark text on a
-        -- tooltip's white description panel, just like native Planet cards.
+
         vars.colours = {
             vars[1] == 1 and G.C.UI.TEXT_DARK or G.C.HAND_LEVELS[math.min(7, vars[1])],
         }
@@ -52,17 +48,16 @@ function HNDS.vanilla_tweak_native_popup(sprite, entry, modded)
     end
 
     local aut = { main = {}, info = {}, type = {}, card_type = data.set,
-        -- Native Tag popups have a name, not a card-type badge. There is no
-        -- k_tag dictionary entry for the generic card popup to localize.
+
         badges = { card_type = data.set ~= 'Back' and data.set ~= 'Stake' and data.set ~= 'Tag' } }
     aut.name = localize {
         type = 'name', set = data.set, key = alias, nodes = {},
-        -- Enhanced/Default popup titles sit on white, unlike other sets.
+
         text_colour = data.set == 'Enhanced' and G.C.UI.TEXT_DARK or nil,
         no_shadow = data.set == 'Enhanced',
     }
     localize { type = 'descriptions', set = data.set, key = alias, nodes = aut.main, vars = vars, AUT = aut }
-    -- Native subsidiary description boxes for referenced cards.
+
     local related = {
         j_stone = { set = 'Enhanced', key = 'm_stone', vars = { 50 } },
         j_superposition = modded and { set = 'Tarot', key = 'c_fool',

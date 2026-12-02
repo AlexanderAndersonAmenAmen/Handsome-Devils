@@ -9,8 +9,7 @@ target = "card.lua"
 pattern = "local chosen_joker = pseudorandom_element(G.jokers.cards, pseudoseed('ankh_choice'))"
 position = "at"
 match_indent = true
-payload = '''
-local hnds_ankh_pool = HNDS and HNDS.copyable_jokers and HNDS.copyable_jokers(G.jokers.cards) or G.jokers.cards
+payload = '''local hnds_ankh_pool = HNDS and HNDS.copyable_jokers and HNDS.copyable_jokers(G.jokers.cards) or G.jokers.cards
 if #hnds_ankh_pool == 0 then return end
 local chosen_joker = pseudorandom_element(hnds_ankh_pool, pseudoseed('ankh_choice'))
 '''
@@ -29,8 +28,7 @@ target = "card.lua"
 pattern = "jokers[#jokers+1] = G.jokers.cards[i]"
 position = "at"
 match_indent = true
-payload = '''
-if not HNDS or not HNDS.can_copy_joker or HNDS.can_copy_joker(G.jokers.cards[i]) then
+payload = '''if not HNDS or not HNDS.can_copy_joker or HNDS.can_copy_joker(G.jokers.cards[i]) then
     jokers[#jokers+1] = G.jokers.cards[i]
 end
 '''

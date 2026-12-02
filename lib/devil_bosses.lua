@@ -1,13 +1,8 @@
-
-
-
 HNDS = HNDS or {}
 
 HNDS.DEVIL_BOSSES = {}
 
-
 HNDS.DEVIL_BOSS_POOL = {
-
 
     "bl_hook_the_house",
     "bl_hook_the_wall",
@@ -42,9 +37,7 @@ HNDS.DEVIL_BOSS_POOL = {
 
 }
 
-
 local card_debuffers = {
-
 
     bl_hook_the_plant = true,
     bl_hook_the_club = true,
@@ -55,9 +48,7 @@ local card_debuffers = {
     bl_hook_the_psychic = true,
     bl_hook_the_pillar = true,
 
-
 }
-
 
 local card_flippers = {
     bl_hook_the_house = true,
@@ -66,36 +57,29 @@ local card_flippers = {
     bl_hook_the_mark = true,
 }
 
-
 local forbidden = {
-
 
     {
         "bl_hook_the_plant",
         "bl_hook_the_mark"
     },
 
-
     {
         "bl_hook_the_needle",
         "bl_hook_the_wall"
     },
-
 
     {
         "bl_hook_the_needle",
         "bl_hook_the_water"
     },
 
-
     {
         "bl_hook_the_eye",
         "bl_hook_the_mouth"
     },
 
-
 }
-
 
 local function contains(tbl, value)
 
@@ -111,9 +95,7 @@ local function contains(tbl, value)
 
 end
 
-
 local function invalid_combo(result, candidate)
-
 
     local test = {}
 
@@ -121,12 +103,9 @@ local function invalid_combo(result, candidate)
         test[#test+1] = v
     end
 
-
     test[#test+1] = candidate
 
-
     local debuffs = 0
-
 
     for _,v in ipairs(test) do
 
@@ -138,13 +117,11 @@ local function invalid_combo(result, candidate)
 
     end
 
-
     if debuffs > 1 then
 
         return true
 
     end
-
 
     local flippers = 0
 
@@ -158,9 +135,7 @@ local function invalid_combo(result, candidate)
         return true
     end
 
-
     for _,pair in ipairs(forbidden) do
-
 
         if contains(test,pair[1])
         and contains(test,pair[2])
@@ -170,19 +145,15 @@ local function invalid_combo(result, candidate)
 
         end
 
-
     end
-
 
     return false
 
 end
 
-
 HNDS.devil_combo_invalid = invalid_combo
 HNDS.DEVIL_CARD_DEBUFFERS = card_debuffers
 HNDS.DEVIL_CARD_FLIPPERS = card_flippers
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_hook = {
     loc_name = "The Hook",
@@ -211,7 +182,6 @@ HNDS.DEVIL_BOSSES.bl_hook_the_hook = {
     end,
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_ox = {
     loc_name = "The Ox",
 
@@ -228,7 +198,6 @@ HNDS.DEVIL_BOSSES.bl_hook_the_ox = {
     end,
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_arm = {
     loc_name = "The Arm",
 
@@ -244,12 +213,9 @@ HNDS.DEVIL_BOSSES.bl_hook_the_arm = {
     end,
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_house = {
 
-
     loc_name = "The House",
-
 
     set_blind = function(self)
 
@@ -257,12 +223,9 @@ HNDS.DEVIL_BOSSES.bl_hook_the_house = {
 
     end,
 
-
     calculate = function(self, blind, context)
 
-
         if context.blind_disabled or context.blind_defeated then
-
 
             for _,card in ipairs(G.hand.cards) do
 
@@ -274,15 +237,12 @@ HNDS.DEVIL_BOSSES.bl_hook_the_house = {
 
             end
 
-
             for _,card in ipairs(G.playing_cards) do
 
                 card.ability.wheel_flipped = nil
             end
 
-
         end
-
 
         if context.stay_flipped
         and context.to_area == G.hand
@@ -290,62 +250,45 @@ HNDS.DEVIL_BOSSES.bl_hook_the_house = {
         and G.GAME.current_round.discards_used == 0
         then
 
-
             return {
 
                 stay_flipped = true
 
             }
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_wall = {
 
-
     loc_name = "The Wall",
-
 
     calculate = function(self, blind, context)
 
-
         if context.blind_disabled then
-
 
             G.GAME.blind.chips =
                 G.GAME.blind.chips / 2
-
 
             G.GAME.blind.chip_text =
                 number_format(
                     G.GAME.blind.chips
                 )
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_wheel = {
 
-
     loc_name = "The Wheel",
 
-
     calculate = function(self, blind, context)
-
 
         if context.stay_flipped
         and context.to_area == G.hand
@@ -357,28 +300,21 @@ HNDS.DEVIL_BOSSES.bl_hook_the_wheel = {
         )
         then
 
-
             return {
 
                 stay_flipped = true
 
             }
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_club = {
 
-
     loc_name = "The Club",
-
 
     debuff = {
 
@@ -386,9 +322,7 @@ HNDS.DEVIL_BOSSES.bl_hook_the_club = {
 
     }
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_fish = {
 
@@ -405,7 +339,6 @@ HNDS.DEVIL_BOSSES.bl_hook_the_fish = {
             self.prepped = true
             self.cards_to_flip = 0
         end
-
 
         if context.drawing_cards and self.prepped then
             self.cards_to_flip = context.amount or 0
@@ -427,12 +360,9 @@ HNDS.DEVIL_BOSSES.bl_hook_the_fish = {
     end,
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_psychic = {
 
-
     loc_name = "The Psychic",
-
 
     debuff = {
 
@@ -440,33 +370,23 @@ HNDS.DEVIL_BOSSES.bl_hook_the_psychic = {
 
     }
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_goad = {
 
-
     loc_name = "The Goad",
-
 
     debuff = {
 
-
         suit = "Spades"
-
 
     }
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_window = {
 
-
     loc_name = "The Window",
-
 
     debuff = {
         suit = "Diamonds"
@@ -482,18 +402,13 @@ HNDS.DEVIL_BOSSES.bl_hook_the_window = {
         end
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_manacle = {
 
-
     loc_name = "The Manacle",
 
-
     set_blind = function(self)
-
 
         if not self.handsize_penalty_applied then
             G.hand:change_size(-1)
@@ -510,21 +425,15 @@ HNDS.DEVIL_BOSSES.bl_hook_the_manacle = {
         end
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_eye = {
 
-
     loc_name = "The Eye",
-
 
     set_blind = function(self)
 
-
         self.hands = {}
-
 
         for _,hand in ipairs(G.handlist) do
 
@@ -532,54 +441,37 @@ HNDS.DEVIL_BOSSES.bl_hook_the_eye = {
 
         end
 
-
     end,
-
 
     calculate = function(self, blind, context)
 
-
         if context.debuff_hand then
-
 
             if self.hands[context.scoring_name] then
 
-
                 return {
-
 
                     debuff = true
 
-
                 }
 
-
             end
-
 
             if not context.check then
 
-
                 self.hands[context.scoring_name] = true
-
 
             end
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_mouth = {
 
-
     loc_name = "The Mouth",
-
 
     set_blind = function(self)
 
@@ -587,98 +479,68 @@ HNDS.DEVIL_BOSSES.bl_hook_the_mouth = {
 
     end,
 
-
     calculate = function(self, blind, context)
 
-
         if context.debuff_hand then
-
 
             if self.only_hand
             and self.only_hand ~= context.scoring_name
             then
 
-
                 return {
-
 
                     debuff = true
 
-
                 }
-
 
             end
 
-
             if not context.check then
-
 
                 self.only_hand =
                     context.scoring_name
 
-
             end
-
 
         end
 
-
     end
-
 
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_plant = {
-
 
     loc_name = "The Plant",
 
-
     set_blind = function(self)
-
 
         self.active = true
 
-
     end,
 
-
     calculate = function(self, blind, context)
-
 
         if context.debuff_card
         and context.debuff_card:is_face(true)
         then
 
-
             return {
-
 
                 debuff = true
 
-
             }
-
 
         end
 
-
     end
-
 
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_serpent = {
-
 
     loc_name = "The Serpent",
 
-
     calculate = function(self, blind, context)
-
 
         if context.drawing_cards
         and (
@@ -688,64 +550,46 @@ HNDS.DEVIL_BOSSES.bl_hook_the_serpent = {
         )
         then
 
-
             return {
-
 
                 cards_to_draw = 3
 
-
             }
-
 
         end
 
-
     end
-
 
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_pillar = {
-
 
     loc_name = "The Pillar",
 
-
     calculate = function(self, blind, context)
-
 
         if context.debuff_card
         and context.debuff_card.area ~= G.jokers
         and context.debuff_card.ability.played_this_ante
         then
 
-
             return {
-
 
                 debuff = true
 
-
             }
-
 
         end
 
-
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_needle = {
 
     loc_name = "The Needle",
 
     calculate = function(self, blind, context)
-
 
         if context.setting_blind then
             local hands_left = G.GAME.current_round.hands_left
@@ -771,33 +615,23 @@ HNDS.DEVIL_BOSSES.bl_hook_the_needle = {
     end,
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_head = {
-
 
     loc_name = "The Head",
 
-
     debuff = {
-
 
         suit = "Hearts"
 
-
     }
-
 
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_mark = {
-
 
     loc_name = "The Mark",
 
-
     calculate = function(self, blind, context)
-
 
         if context.stay_flipped
         and context.to_area == G.hand
@@ -805,39 +639,27 @@ HNDS.DEVIL_BOSSES.bl_hook_the_mark = {
         and context.other_card:is_face(true)
         then
 
-
             return {
-
 
                 stay_flipped = true
 
-
             }
-
 
         end
 
-
     end
-
 
 }
 
-
 HNDS.DEVIL_BOSSES.bl_hook_the_flint = {
-
 
     loc_name = "The Flint",
 
-
     calculate = function(self, blind, context)
-
 
         if context.modify_hand then
 
-
             blind.triggered = true
-
 
             mult =
                 mod_mult(
@@ -849,7 +671,6 @@ HNDS.DEVIL_BOSSES.bl_hook_the_flint = {
                     )
                 )
 
-
             hand_chips =
                 mod_chips(
                     math.max(
@@ -859,7 +680,6 @@ HNDS.DEVIL_BOSSES.bl_hook_the_flint = {
                         0
                     )
                 )
-
 
             update_hand_text(
 
@@ -875,56 +695,40 @@ HNDS.DEVIL_BOSSES.bl_hook_the_flint = {
 
             )
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_water = {
 
-
     loc_name = "The Water",
-
 
     set_blind = function(self)
 
-
         self.discards_sub =
             G.GAME.current_round.discards_left
-
 
         ease_discard(
             -self.discards_sub
         )
 
-
     end,
-
 
     calculate = function(self, blind, context)
 
-
         if context.blind_disabled or context.blind_defeated then
-
 
             ease_discard(
                 self.discards_sub
             )
 
-
         end
-
 
     end
 
-
 }
-
 
 HNDS.DEVIL_BOSSES.bl_hook_the_tooth = {
     loc_name = "The Tooth",
@@ -940,19 +744,8 @@ HNDS.DEVIL_BOSSES.bl_hook_the_tooth = {
     end,
 }
 
-
-function HNDS.clear_devil_state()
-
-
-    G.GAME.hnds_devil_bosses = nil
-
-
-end
-
-
 HNDS.roll_devil_bosses = function(seed_suffix, ante_override)
     local pool = {}
-
 
     for _, key in ipairs(HNDS.DEVIL_BOSS_POOL or {}) do
         if HNDS.DEVIL_BOSSES[key] then
@@ -997,5 +790,3 @@ HNDS.roll_devil_bosses = function(seed_suffix, ante_override)
 
     return result
 end
-
-

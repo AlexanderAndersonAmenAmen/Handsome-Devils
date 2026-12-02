@@ -4,44 +4,32 @@
 	#define PRECISION mediump
 #endif
 
-// Look vintage.fs for explanation
 extern PRECISION vec2 vintage;
 
 extern PRECISION number dissolve;
 extern PRECISION number time;
-// (sprite_pos_x, sprite_pos_y, sprite_width, sprite_height) [not normalized]
+
 extern PRECISION vec4 texture_details;
-// (width, height) for atlas texture [not normalized]
+
 extern PRECISION vec2 image_details;
 extern bool shadow;
 extern PRECISION vec4 burn_colour_1;
 extern PRECISION vec4 burn_colour_2;
 
-// [Util]
-// Transform color from HSL to RGB 
 vec4 RGB(vec4 c);
 
-// [Util]
-// Transform color from RGB to HSL
 vec4 HSL(vec4 c);
 
-// [Required] 
-// Apply dissolve effect (when card is being "burnt", e.g. when consumable is used)
 vec4 dissolve_mask(vec4 tex, vec2 texture_coords, vec2 uv);
 
-// This is what actually changes the look of card
 vec4 effect(vec4 colour, Image texture, vec2 texture_coords, vec2 screen_coords) {
 
-    // Take pixel color (rgba) from `texture` at `texture_coords`, equivalent of texture2D in GLSL
 vec4 tex = Texel(texture, texture_coords);
 
-    // Position of a pixel within the sprite
 vec2 uv = (((texture_coords) * (image_details)) - texture_details.xy * texture_details.ba) / texture_details.ba;
 
 vec2 centered_uv = uv - vec2(0.35, 0.35);
 tex = vec4(tex.rgb + smoothstep(0., 0.99, centered_uv.x * centered_uv.x + centered_uv.y * centered_uv.y), tex.a);
-
-
 
 vec3 vintageVec = tex.rgb;
 if(vintage.g > 0.0 || vintage.g < 0.0) {
@@ -51,9 +39,6 @@ vintageVec.b = (tex.r * 0.172) + (tex.g * 0.434) + (tex.b * 0.081);
 }
 
 tex = vec4(vintageVec, tex.a);
-    // Mix with base texture
-    //tex = RGB(0.7*hsl + 0.3*bhsl);
-    // required
 
 return dissolve_mask(tex * colour, texture_coords, uv);
 }
@@ -98,7 +83,7 @@ if(dissolve < 0.001) {
 return vec4(shadow ? vec3(0., 0., 0.) : tex.xyz, shadow ? tex.a * 0.3 : tex.a);
 }
 
-float adjusted_dissolve = (dissolve * dissolve * (3. - 2. * dissolve)) * 1.02 - 0.01; //Adjusting 0.0-1.0 to fall to -0.1 - 1.1 scale so the mask does not pause at extreme values
+float adjusted_dissolve = (dissolve * dissolve * (3. - 2. * dissolve)) * 1.02 - 0.01;
 
 float t = time * 10.0 + 2003.;
 vec2 floored_uv = (floor((uv * texture_details.ba))) / max(texture_details.b, texture_details.a);
@@ -125,7 +110,6 @@ tex.rgba = burn_colour_2.rgba;
 return vec4(shadow ? vec3(0., 0., 0.) : tex.xyz, res > adjusted_dissolve ? (shadow ? tex.a * 0.3 : tex.a) : .0);
 }
 
-// for transforming the card while your mouse is on it
 extern PRECISION vec2 mouse_screen_pos;
 extern PRECISION float hovering;
 extern PRECISION float screen_scale;

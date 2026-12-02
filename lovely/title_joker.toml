@@ -7,8 +7,7 @@ priority = 0
 target = "game.lua"
 pattern = "local replace_card = Card(self.title_top.T.x, self.title_top.T.y, 1.2*G.CARD_W*SC_scale, 1.2*G.CARD_H*SC_scale, G.P_CARDS.S_A, G.P_CENTERS.c_base)"
 position = "at"
-payload = '''
-local hnds_title_joker = HNDS and HNDS.choose_title_joker and HNDS.choose_title_joker()
+payload = '''local hnds_title_joker = HNDS and HNDS.choose_title_joker and HNDS.choose_title_joker()
 local hnds_title_front
 if not hnds_title_joker then hnds_title_front = G.P_CARDS.S_A end
 local replace_card = Card(self.title_top.T.x, self.title_top.T.y, 1.2*G.CARD_W*SC_scale, 1.2*G.CARD_H*SC_scale,

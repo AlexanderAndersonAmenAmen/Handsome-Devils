@@ -9,7 +9,7 @@ local protected_ref = HNDS.formosana_is_protected
 function HNDS.formosana_is_protected(card)
     if protected_ref(card) then return true end
     if not card then return false end
-    local puzzle = card.ability and card.ability.hnds_sarmenti_puzzle
+    local puzzle = card.ability and card.ability.hnds_billy_puzzle
     if type(puzzle) ~= 'table' then return false end
     if puzzle.primary_center_key == 'j_hnds_formosana' then return true end
     for _, component in ipairs(puzzle.components or {}) do
@@ -22,7 +22,7 @@ local function protected_owned_card(card)
     if not (G and G.jokers and G.jokers.cards) or G.in_delete_run
         or (G.STAGES and G.STAGE and G.STAGE ~= G.STAGES.RUN)
         or not HNDS.formosana_is_protected(card)
-        or selling[card] or card.hnds_sarmenti_removed then return false end
+        or selling[card] or card.hnds_billy_removed then return false end
     for _, owned in ipairs(G.jokers.cards) do
         if owned == card then return true end
     end

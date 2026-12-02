@@ -1,4 +1,3 @@
-
 CardSleeves.Sleeve({
     key = "crystal_sleeve",
     atlas = "hnds_sleeves",
@@ -27,5 +26,3 @@ CardSleeves.Sleeve({
         end
     end,
 })
-
-

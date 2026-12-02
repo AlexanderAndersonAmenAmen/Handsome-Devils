@@ -1,8 +1,6 @@
 local HOVER_X = { 2, 3, 4, 5, 6, 7, 8, 9 }
 
-
 local NON_TRANSFERABLE_RARES = {
-
 
     j_campfire = true,
     j_wee = true,
@@ -12,17 +10,15 @@ local NON_TRANSFERABLE_RARES = {
     j_hnds_jack_in_the_box = true,
     j_hnds_meme = true,
     j_hnds_last_laugh = true,
-    j_hnds_handsome = true,
-    -- These abilities depend on owning the actual center or on acquisition/
-    -- passive hooks. A detached calculation proxy cannot provide their effect.
+    j_hnds_handsome_devil = true,
+
     j_hnds_wild_order = true,
-    j_hnds_ancestor = true,
+    j_hnds_the_ancestor = true,
     j_hnds_fun_police = true,
-    j_hnds_bizzare_joker = true,
+    j_hnds_bizarre_joker = true,
     j_hnds_ms_fortune = true,
     j_hnds_superstition = true,
 }
-
 
 local SCALING_WHITELIST = {
     j_hit_the_road = true,
@@ -74,7 +70,6 @@ local function rare_pool()
     local pool = {}
     local seen = {}
 
-
     if get_current_pool then
         local ok, current_pool = pcall(get_current_pool, 'Joker', 3, nil, 'hnds_jack_in_the_box')
         if ok and type(current_pool) == 'table' then
@@ -125,13 +120,11 @@ local function rare_name(key)
     return ok and name or key
 end
 
-
 local function enhanced_cards_in_full_deck()
     local count = 0
     for _, playing_card in ipairs((G and G.playing_cards) or {}) do
         local center = playing_card and playing_card.config and playing_card.config.center
         local key = center and center.key
-
 
         if center and key ~= 'c_base' and key ~= 'm_base'
             and (center.set == 'Enhanced' or (type(key) == 'string' and key:sub(1, 2) == 'm_'))
@@ -181,13 +174,13 @@ local function run_copy_rare(card, key, context)
     return SMODS.blueprint_effect(card, target, context)
 end
 
-local function run_jester_in_yellow(card, context)
+local function run_grim_jester(card, context)
     if not (context.setting_blind and G and G.jokers and G.jokers.cards and #G.jokers.cards > 0) then
         return nil
     end
     local target = G.jokers.cards[1]
     local rounds = 3
-    local center = G.P_CENTERS and G.P_CENTERS.j_hnds_jester_in_yellow
+    local center = G.P_CENTERS and G.P_CENTERS.j_hnds_grim_jester
     if center and center.config and center.config.extra then
         rounds = math.min(3, tonumber(center.config.extra.rounds) or rounds)
     end
@@ -225,7 +218,6 @@ end
 
 local function jack_art_visible(center, card)
 
-
     if card and card.params and card.params.bypass_discovery_center then return true end
     if center and (center.unlocked == false or center.discovered == false) then return false end
     return true
@@ -234,7 +226,6 @@ end
 local function apply_jack_art(center, card)
     if not card or not card.children then return end
     if not jack_art_visible(center, card) then
-
 
         if card.children.floating_sprite then
             card.children.floating_sprite:remove()
@@ -272,7 +263,6 @@ local function clear_proxy(card)
     card.hnds_jack_box_proxy = nil
     if not proxy then return end
 
-
     proxy.area = nil
     proxy.added_to_deck = false
     if type(proxy.remove) == 'function' then
@@ -305,7 +295,6 @@ local function run_hit_the_road(card, extra, context)
         state.x_mult, state.xmult = 1, 1
     end
 
-
     if context.discard and context.other_card and not context.blueprint
         and not context.retrigger_joker
     then
@@ -330,7 +319,6 @@ local function merge_saved_rare_state(initialized, saved)
     if type(initialized) ~= 'table' then initialized = {} end
     if type(saved) == 'table' then
 
-
         for k, v in pairs(saved) do
             initialized[k] = v
         end
@@ -346,7 +334,6 @@ local function hide_proxy(proxy)
     if proxy.states.drag then proxy.states.drag.can = false end
     if proxy.states.collide then proxy.states.collide.can = false end
 end
-
 
 local function borrowed_runtime(card, extra, center)
     if not (card and extra and center and SMODS and type(SMODS.create_card) == 'function') then
@@ -381,7 +368,6 @@ local function borrowed_runtime(card, extra, center)
     proxy.config.center_key = center.key
     proxy.area = card.area or (G and G.jokers) or proxy.area
 
-
     proxy.added_to_deck = true
     proxy.edition = nil
     proxy.seal = nil
@@ -398,9 +384,8 @@ local function borrowed_runtime(card, extra, center)
     proxy.ability.perishable = nil
     proxy.ability.rental = nil
     proxy.ability.hnds_cursed = nil
-    proxy.ability.hnds_jester_temp_negative = nil
+    proxy.ability.hnds_stressed = nil
     proxy.stickers = nil
-
 
     extra.rare_state = proxy.ability
     card.hnds_jack_box_proxy = proxy
@@ -427,11 +412,9 @@ local function run_borrowed_card_dispatch(card, extra, center, context)
     local proxy = borrowed_runtime(card, extra, center)
     if not (proxy and type(proxy.calculate_joker) == 'function') then return nil end
 
-
     proxy.area = card.area or (G and G.jokers) or proxy.area
     proxy.debuff = card.debuff or false
-    -- Hidden runtime cards never receive Card:update, where vanilla normally
-    -- refreshes this tally. Compute it from the live deck before calculating.
+
     if center.key == 'j_drivers_license' then
         proxy.ability.driver_tally = enhanced_cards_in_full_deck()
     end
@@ -440,12 +423,10 @@ local function run_borrowed_card_dispatch(card, extra, center, context)
     extra.rare_state = proxy.ability
     if not ok then
 
-
         if sendWarnMessage then sendWarnMessage('Jack-in-the-Box '..tostring(center.key)..': '..tostring(ret), 'HandsomeDevils') end
         clear_proxy(card)
         return nil
     end
-
 
     rebind_proxy_effect_source(ret, proxy, card)
     rebind_proxy_effect_source(post, proxy, card)
@@ -455,11 +436,9 @@ end
 local function run_rare_ability(card, extra, context)
     local key = extra and extra.rare_key
 
-
     if key == 'j_hit_the_road' then
         return run_hit_the_road(card, extra, context)
     end
-
 
     if key == 'j_blueprint' or key == 'j_brainstorm' then
         return run_copy_rare(card, key, context)
@@ -467,13 +446,12 @@ local function run_rare_ability(card, extra, context)
     if key == 'j_hnds_walking_joke' then
         return HNDS.calculate_walking_joke(card, context)
     end
-    if key == 'j_hnds_jester_in_yellow' then
-        return run_jester_in_yellow(card, context)
+    if key == 'j_hnds_grim_jester' then
+        return run_grim_jester(card, context)
     end
 
     local center = key and G and G.P_CENTERS and G.P_CENTERS[key]
     if not supported_rare(key, center) then return nil end
-
 
     return run_borrowed_card_dispatch(card, extra, center, context)
 end
@@ -561,7 +539,6 @@ SMODS.Joker {
     unlocked = false,
     discovered = false,
 
-
     unlock_condition = { type = "hnds_joker_unlock", key = "jack_in_the_box" },
     locked_loc_vars = function(self)
         return HNDS.joker_locked_loc_vars("jack_in_the_box")
@@ -610,7 +587,6 @@ SMODS.Joker {
 
     update = function(self, card, dt)
 
-
         if not jack_art_visible(self, card) then
             card.hnds_jack_box_art_state = 'hidden_collection_sprite'
             return
@@ -635,13 +611,12 @@ SMODS.Joker {
             saved.rare_key, saved.rare_state, saved.hover_x = nil, nil, nil
             return
         end
-        -- Card:load invokes this hook before assigning saved ability/debuff.
+
         local extra = type(saved) == 'table' and saved or jack_extra(card, self)
         if extra.active and extra.rare_key then
             if extra.rare_key == 'j_stuntman' then
                 card.hnds_jack_stuntman_applied = not (card_table and card_table.debuff) or nil
             end
-
 
             G.E_MANAGER:add_event(Event({
                 trigger = 'after', delay = 0,
@@ -649,7 +624,7 @@ SMODS.Joker {
                     if card and card.area and card.ability and card.ability.extra
                         and card.ability.extra.active
                     then
-                        -- Hand size was already saved with Stuntman's penalty.
+
                         if card.ability.extra.rare_key ~= 'j_stuntman' then
                             on_borrowed_ability_changed(card, nil, card.ability.extra.rare_key)
                         end
@@ -690,18 +665,15 @@ SMODS.Joker {
         end
         local ret, post
 
-
         if context.blueprint and extra.active and extra.rare_key
             and not rolled_blueprint_compatible(extra)
         then
             return nil
         end
 
-
         if extra.active and extra.rare_key then
             ret, post = run_rare_ability(card, extra, context)
         end
-
 
         if context.end_of_round and context.main_eval
             and not context.game_over

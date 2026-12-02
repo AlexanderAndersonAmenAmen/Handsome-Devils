@@ -117,8 +117,7 @@ function HNDS.mp_record_result(lost, draw)
     if HNDS.trigger_pvp_souls then HNDS.trigger_pvp_souls() end
     HNDS.mp_queue_crystal_reward()
     if HNDS.trigger_pvp_curse_offers then HNDS.trigger_pvp_curse_offers() end
-    -- The authoritative result can arrive after end_of_round/Blind:defeat.
-    -- Retry win-gated rewards here; each subsystem owns its deduplication.
+
     if HNDS.trigger_real_boss_investment_tags then
         HNDS.trigger_real_boss_investment_tags(G.GAME.blind)
     end

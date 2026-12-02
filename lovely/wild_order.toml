@@ -17,8 +17,7 @@ times = 1
 target = "functions/common_events.lua"
 pattern = "if from then card = from:remove_card(card) end"
 position = "at"
-payload = '''
-if card.removed or card.REMOVED then return true end
+payload = '''if card.removed or card.REMOVED then return true end
 if from then
     local hnds_in_source = false
     for _, hnds_source_card in ipairs(from.cards or {}) do

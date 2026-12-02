@@ -44,9 +44,7 @@ SMODS.Joker({
 				or SMODS.pseudorandom_probability(card, "banan", 1, card.ability.extra.odds, "hnds_banana_split")
 			) then
 
-
 				G.GAME.joker_buffer = G.GAME.joker_buffer + 1
-
 
 				local inherited_extra_value = card.ability and card.ability.extra_value
 				local inherited_sell_cost = card.sell_cost

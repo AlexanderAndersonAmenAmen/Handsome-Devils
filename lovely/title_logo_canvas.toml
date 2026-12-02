@@ -14,8 +14,7 @@ G.SPLASH_LOGO = Sprite(0, 0,
         G.ASSET_ATLAS["balatro"], {x=0,y=0})
 '''
 position = "at"
-payload = '''
-G.SPLASH_LOGO = Sprite(0, 0,
+payload = '''G.SPLASH_LOGO = Sprite(0, 0,
         13*SC_scale*(G.ASSET_ATLAS["balatro"].px/333),
         13*SC_scale*(G.ASSET_ATLAS["balatro"].py/333),
         G.ASSET_ATLAS["balatro"], {x=0,y=0})

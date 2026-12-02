@@ -1,6 +1,3 @@
-
-
-
 local function conquest_defeated_count()
     if HNDS and HNDS.conquest_bosses_defeated then
         return HNDS.conquest_bosses_defeated()

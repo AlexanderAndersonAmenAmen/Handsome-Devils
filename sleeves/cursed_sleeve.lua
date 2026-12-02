@@ -1,4 +1,3 @@
-
 CardSleeves.Sleeve({
     key = "cursed_sleeve",
     atlas = "hnds_sleeves",
@@ -9,7 +8,6 @@ CardSleeves.Sleeve({
         return HNDS.sleeve_loc(self, "b_hnds_cursed")
     end,
     apply = function(self)
-
 
         if self.get_current_deck_key() == "b_hnds_cursed" then
             G.GAME.modifiers.cursed_sleeve_active = true

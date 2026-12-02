@@ -7,11 +7,10 @@ if HNDS.vanilla_tweak_enabled('tag_boss') then
         }},
         loc_vars = function() return {vars={}} end,
         apply = function(self, tag, context)
-            -- Also recognize an untriggered vanilla tag restored from a save.
+
             if tag.triggered or (context.type ~= 'immediate' and context.type ~= 'new_blind_choice') then return end
             tag.triggered = true
-            -- Tag:save persists ability, but not triggered. Persist the claim
-            -- before animating so saving/reloading during the pop cannot dupe it.
+
             tag.ability = tag.ability or {}
             if not tag.ability.hnds_boss_reroll_claimed then
                 tag.ability.hnds_boss_reroll_claimed = true

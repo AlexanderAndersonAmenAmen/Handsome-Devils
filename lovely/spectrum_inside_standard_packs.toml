@@ -12,8 +12,7 @@ if self.draw_hand == true then G.FUNCS.draw_from_deck_to_hand() end
 '''
 position = "after"
 match_indent = true
-payload = '''
-if self.draw_hand ~= true and self.kind == "Standard" then
+payload = '''if self.draw_hand ~= true and self.kind == "Standard" then
     for _, c in ipairs(G.pack_cards.cards) do
         if c.config and c.config.center_key == "c_hnds_spectrum" then
             G.FUNCS.draw_from_deck_to_hand()
@@ -34,8 +33,7 @@ end
 '''
 position = 'at'
 match_indent = true
-payload = '''
-if _type == 'Base' and not forced_key then
+payload = '''if _type == 'Base' and not forced_key then
     forced_key = 'c_base'
 end
 '''

@@ -35,7 +35,7 @@ SMODS.Joker {
         elseif target.start_dissolve then
             target:start_dissolve()
         end
-        return { message = 'Destroyed!', colour = G.C.RED }
+        return { colour = G.C.RED }
     end,
     attributes = { 'consumable', 'destroy_card' },
 }

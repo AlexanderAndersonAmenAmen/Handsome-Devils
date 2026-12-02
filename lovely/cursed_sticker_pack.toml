@@ -9,8 +9,7 @@ priority = 0
 target = 'card.lua'
 pattern = 'if self.area and self.ability.couponed and (self.area == G.shop_jokers or self.area == G.shop_booster) then self.cost = 0 end'
 position = 'after'
-payload = '''
-    if self.area and (self.area == G.shop_jokers or self.area == G.shop_booster) then
+payload = '''if self.area and (self.area == G.shop_jokers or self.area == G.shop_booster) then
         if self.cost < 0 then self.cost = 0 end
     end
 '''
@@ -21,8 +20,7 @@ match_indent = true
 target = 'functions/button_callbacks.lua'
 pattern = 'c:buy_from_shop()'
 position = 'after'
-payload = '''
-    if trigger_curse and c and c.area and (c.area == G.shop_jokers or c.area == G.shop_booster) then
+payload = '''if trigger_curse and c and c.area and (c.area == G.shop_jokers or c.area == G.shop_booster) then
         trigger_curse(c, {buying_card = true, card = c})
         if G.jokers and G.jokers.cards then
             for _, j in ipairs(G.jokers.cards) do
@@ -40,8 +38,7 @@ match_indent = true
 target = 'functions/button_callbacks.lua'
 pattern = 'G.FUNCS.can_skip_booster = function(e)'
 position = 'after'
-payload = '''
-    if G and G.STATE == G.STATES.SMODS_BOOSTER_OPENED
+payload = '''if G and G.STATE == G.STATES.SMODS_BOOSTER_OPENED
       and SMODS and SMODS.OPENED_BOOSTER
       and HNDS and HNDS.cursed_booster_is_unskippable
       and HNDS.cursed_booster_is_unskippable(SMODS.OPENED_BOOSTER) then
@@ -57,8 +54,7 @@ match_indent = true
 target = 'functions/button_callbacks.lua'
 pattern = 'G.FUNCS.skip_booster = function(e)'
 position = 'after'
-payload = '''
-    if G and G.STATE == G.STATES.SMODS_BOOSTER_OPENED
+payload = '''if G and G.STATE == G.STATES.SMODS_BOOSTER_OPENED
       and SMODS and SMODS.OPENED_BOOSTER
       and HNDS and HNDS.cursed_booster_is_unskippable
       and HNDS.cursed_booster_is_unskippable(SMODS.OPENED_BOOSTER) then
@@ -72,8 +68,7 @@ match_indent = true
 target = "functions/misc_functions.lua"
 pattern = "amount = amount - amount%(10^math.floor(math.log10(amount)-1))"
 position = "after"
-payload = '''
-    if G and G.GAME and G.GAME.modifiers and G.GAME.modifiers.curse_blind_percent then
+payload = '''if G and G.GAME and G.GAME.modifiers and G.GAME.modifiers.curse_blind_percent then
         local hnds_scaled = amount * (1 + G.GAME.modifiers.curse_blind_percent)
         if type(hnds_scaled) == 'number' then
             amount = math.floor(hnds_scaled)
@@ -81,8 +76,7 @@ payload = '''
                 amount = amount - amount%(10^math.floor(math.log10(amount)-1))
             end
         else
-            -- Big-number mods may replace blind amounts with arithmetic objects.
-            -- Preserve their value type instead of feeding it through math.floor/log10.
+
             amount = hnds_scaled
         end
     end
@@ -110,8 +104,7 @@ match_indent = true
 target = 'card.lua'
 pattern = 'if self.shake_timer > 0 then'
 position = 'before'
-payload = '''
-    if self.cursed_shake and self.area == G.pack_cards then
+payload = '''if self.cursed_shake and self.area == G.pack_cards then
          if not self.juice or (self.juice.r < 0.1) then
             self:juice_up(0.05, 0.05)
         end

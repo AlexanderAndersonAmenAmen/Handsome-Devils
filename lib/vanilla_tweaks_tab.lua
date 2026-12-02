@@ -1,5 +1,3 @@
--- Comparisons never construct cards, call effects, or mutate a run.
--- Checkboxes save next-launch preferences, not the active gameplay settings.
 local mod = SMODS.current_mod
 local entries = HNDS.vanilla_tweaks_catalog
 assert(SMODS.load_file('lib/vanilla_tweak_previews.lua'))()
@@ -9,9 +7,7 @@ local categories = {
 }
 local state = { category = 1, index = 1 }
 local area_id = 'hnds_vanilla_tweaks_comparison'
--- UIBox/Moveable "tm" means ABOVE its parent; UIElement "tm" means
--- top-aligned content. An embedded UIBox must use "tmi" (top, inside).
--- Share this config so initial render and every refresh position identically.
+
 local function comparison_box_config(parent)
     return { offset = { x = 0, y = 0 }, align = 'tmi', parent = parent }
 end
@@ -19,7 +15,7 @@ HNDS.vanilla_tweaks_catalog = entries
 local refresh
 local function save()
     SMODS.save_mod_config(mod)
-    -- Do not remove the checkbox UI while its click callback is still running.
+
     G.E_MANAGER:add_event(Event({ func = function()
         refresh()
         return true
@@ -87,8 +83,7 @@ function HNDS.vanilla_tweaks_comparison()
     local pool = filtered_entries()
     state.index = math.max(1, math.min(state.index, #pool))
     local entry = pool[state.index]
-    -- Reserve the longest description across every category, not just this
-    -- entry. Titles, sprites, toggles and selectors keep the same coordinates.
+
     local max_lines = 1
     for _, item in ipairs(entries) do
         max_lines = math.max(max_lines, #wrap(item.vanilla, 29), #wrap(item.modded, 29))
@@ -129,13 +124,12 @@ function HNDS.vanilla_tweaks_comparison()
 end
 
 refresh = function()
-    -- A queued/controller event can arrive after the mod menu has closed.
+
     if not (G.OVERLAY_MENU and G.OVERLAY_MENU:get_UIE_by_ID(area_id)) then return end
     local area = G.OVERLAY_MENU:get_UIE_by_ID(area_id)
     local definition = HNDS.vanilla_tweaks_comparison()
     area.config.object:remove()
-    -- DynamicUIManager adds a 0.5 vertical offset. This panel must sit directly
-    -- below the category selector, including after changing pages.
+
     area.config.object = UIBox {
         definition = definition,
         config = comparison_box_config(area),
@@ -202,7 +196,6 @@ function HNDS.vanilla_tweaks_tab()
     }
 end
 
--- Preserve tabs supplied by other parts of this mod.
 local previous_tabs = mod.extra_tabs
 mod.extra_tabs = function(...)
     local result, previous = {}, previous_tabs and previous_tabs(...) or {}

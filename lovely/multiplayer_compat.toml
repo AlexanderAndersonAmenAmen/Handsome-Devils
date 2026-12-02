@@ -9,8 +9,7 @@ target = '=[SMODS Multiplayer "networking/action_handlers.lua"]'
 pattern = 'local function action_end_pvp(p)'
 position = "after"
 match_indent = true
-payload = '''
-if HNDS and HNDS.mp_record_legacy_result then HNDS.mp_record_legacy_result(p) end
+payload = '''if HNDS and HNDS.mp_record_legacy_result then HNDS.mp_record_legacy_result(p) end
 '''
 
 [[patches]]
@@ -19,8 +18,7 @@ target = '=[SMODS MultiplayerPvP "networking/action_handlers.lua"]'
 pattern = 'local function action_end_pvp(p)'
 position = "after"
 match_indent = true
-payload = '''
-if HNDS and HNDS.mp_record_result then HNDS.mp_record_result(p.lost) end
+payload = '''if HNDS and HNDS.mp_record_result then HNDS.mp_record_result(p.lost) end
 '''
 
 [[patches]]
@@ -29,8 +27,7 @@ target = '=[SMODS MultiplayerPvP "pvp_api/actions/outcomes.lua"]'
 pattern = 'local lost = params.loser_id ~= nil and params.loser_id ~= "" and params.loser_id == sid'
 position = "after"
 match_indent = true
-payload = '''
-if HNDS and HNDS.mp_record_result then
+payload = '''if HNDS and HNDS.mp_record_result then
     HNDS.mp_record_result(lost, params.loser_id == nil or params.loser_id == '')
     if G.GAME then G.GAME.hnds_mp_authoritative_result = true end
 end
@@ -42,8 +39,7 @@ target = '=[SMODS _ "src/overrides.lua"]'
 pattern = """self.children.back = SMODS.create_sprite(self.T.x, self.T.y, self.T.w, self.T.h, atlas_key, self.params.bypass_back or (self.playing_card and G.GAME[self.back].pos or G.P_CENTERS['b_red'].pos))"""
 position = 'before'
 match_indent = true
-payload = '''
-if HNDS and HNDS.mp_card_back_atlas then
+payload = '''if HNDS and HNDS.mp_card_back_atlas then
     atlas_key = HNDS.mp_card_back_atlas(self, atlas_key)
 end
 '''
@@ -54,8 +50,7 @@ target = '=[SMODS MultiplayerExperimental "multiplayer/runtime/match_runtime.lua
 pattern = 'local is_pvp_blind = ready_blind_kind == "pvp"'
 position = 'after'
 match_indent = true
-payload = '''
-if HNDS and HNDS.mp_prepare_native_blind then HNDS.mp_prepare_native_blind(blind_row, is_pvp_blind) end
+payload = '''if HNDS and HNDS.mp_prepare_native_blind then HNDS.mp_prepare_native_blind(blind_row, is_pvp_blind) end
 '''
 
 [[patches]]
@@ -64,8 +59,7 @@ target = '=[SMODS MultiplayerExperimental "multiplayer/runtime/match_runtime.lua
 pattern = 'function match_flow_runtime.end_current_pvp_runtime(lost, pvp_timer_lost)'
 position = 'after'
 match_indent = true
-payload = '''
-    if HNDS and HNDS.mp_record_native_result then
+payload = '''if HNDS and HNDS.mp_record_native_result then
         HNDS.mp_record_native_result(lost, pvp_timer_lost)
     end
 '''
@@ -76,8 +70,7 @@ target = '=[SMODS MultiplayerExperimental "multiplayer/ui/main_menu.lua"]'
 pattern = 'local edition = poll_edition("main_menu" .. os.time(), nil, nil, true, editions)'
 position = 'before'
 match_indent = true
-payload = '''
-for _, option in ipairs(editions) do
+payload = '''for _, option in ipairs(editions) do
     option.key = option.name
 end
 '''
@@ -98,8 +91,7 @@ pattern = 'build_blind_choice_animation(blind_choice.config, pvp_blind_key, is_p
 position = 'after'
 match_indent = true
 times = 1
-payload = '''
-if type == "Boss" and not is_pvp_blind and HNDS then
+payload = '''if type == "Boss" and not is_pvp_blind and HNDS then
     local badge = blind_choice.boss_animation or blind_choice.animation
     if HNDS.attach_devil_blind_tooltip then
         HNDS.attach_devil_blind_tooltip(badge, blind_choice.config)
@@ -124,8 +116,7 @@ BALATRO.call_ui_function("overlay_endgame_menu")
 position = 'at'
 match_indent = true
 times = 1
-payload = '''
-local function show_loss()
+payload = '''local function show_loss()
     G.STATE_COMPLETE = false
     if states then G.STATE = states.GAME_OVER end
     BALATRO.set_paused(true)

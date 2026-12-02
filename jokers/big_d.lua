@@ -368,7 +368,7 @@ local function big_d_calculate_stacked_edition(card, context)
     if visual_key == 'e_hnds_vintage' and context.end_of_round and context.main_eval
         and G and context.cardarea == G.jokers
     then
-        -- Big D awards the combined Vintage amount in its Joker calculation.
+
         return true, nil
     end
 
@@ -384,7 +384,7 @@ function HNDS.install_big_d_hooks()
         function Card:set_cost(...)
             local result = big_d_pack(set_cost_ref(self, ...))
             local stolen = math.max(0, tonumber(self and self.ability and self.ability[STOLEN_SELL_FIELD]) or 0)
-            local puzzle_piece = HNDS.is_sarmenti_piece and HNDS.is_sarmenti_piece(self)
+            local puzzle_piece = HNDS.is_billy_piece and HNDS.is_billy_piece(self)
             if stolen > 0 and not puzzle_piece then
                 self.sell_cost = math.max(0, (tonumber(self.sell_cost) or 0) - stolen)
                 if self.sell_cost_label ~= '?' then self.sell_cost_label = self.sell_cost end

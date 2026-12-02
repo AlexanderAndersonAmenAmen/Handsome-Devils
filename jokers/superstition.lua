@@ -1,7 +1,7 @@
 HNDS = HNDS or {}
 
 local SUPERSTITION_KEY = 'j_hnds_superstition'
-local PUZZLE_KEY = 'hnds_sarmenti_puzzle'
+local PUZZLE_KEY = 'hnds_billy_puzzle'
 
 local active_cache_stamp
 local active_cache_value = false
@@ -59,11 +59,7 @@ end
 
 local function superstition_card_id(card)
     if not card then return nil end
-    -- Enhancement queries must never call get_id()/is_face(): those getters
-    -- ask SMODS.has_no_rank(), which calls get_enhancements() again. pcall
-    -- only catches the eventual stack overflow and can turn it into a very
-    -- large recursive search (we check both 6 and 7 on every query).
-    -- Resolve Faceless copies structurally, then read their underlying rank.
+
     local seen = {}
     while HNDS.is_faceless and HNDS.is_faceless(card) do
         if seen[card] or not HNDS.faceless_copy_target then return nil end
@@ -108,10 +104,7 @@ then
         if not card then return {} end
         local enhancements
         if querying[card] then
-            -- A check_enhancement callback can itself ask about this card's
-            -- rank/suit before SMODS has populated its enhancement cache.
-            -- Answer the nested query from printed/fused state; do not
-            -- re-enter callbacks or cache this provisional result.
+
             enhancements = {}
             local center = card.config and card.config.center
             if center and center.key ~= 'c_base' and not extra_only then
@@ -137,8 +130,7 @@ then
         if type(enhancements) == 'table' then
             for key, value in pairs(enhancements) do result[key] = value end
         end
-        -- The primary enhancement is already scored by the native engine.
-        -- Do not return it as an extra enhancement and score it twice.
+
         local primary = card and card.config and card.config.center
         if wild and not (extra_only and primary and primary.key == 'm_wild') then result.m_wild = true end
         if lucky and not (extra_only and primary and primary.key == 'm_lucky') then result.m_lucky = true end

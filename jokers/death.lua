@@ -48,7 +48,6 @@ SMODS.Joker {
             func = function()
                 if leftmost and rightmost and leftmost.area == G.hand and rightmost.area == G.hand then
 
-
                     copy_card(rightmost, leftmost)
                 end
                 return true
@@ -67,7 +66,7 @@ SMODS.Joker {
             end,
         }))
 
-        return { message = localize('k_hnds_copied'), colour = G.C.PURPLE }
+        return { message = localize('k_hnds_quote_death'), colour = G.C.PURPLE }
     end,
 
     attributes = { 'modify_card' },

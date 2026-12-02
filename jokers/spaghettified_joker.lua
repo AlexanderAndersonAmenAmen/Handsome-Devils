@@ -38,7 +38,6 @@ SMODS.Joker {
     calculate = function(self, card, context)
         local extra = card.ability.extra
 
-
         if context.before and context.scoring_name and not context.blueprint then
             extra.last_hand = context.scoring_name
         end

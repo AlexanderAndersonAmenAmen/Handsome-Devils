@@ -6,7 +6,7 @@ end
 
 local function hnds_wait_what_replace_odds(card)
 	local extra = card.ability.extra
-	-- tag_chance is retained as a fallback for Jokers loaded from old saves.
+
 	return extra.replace_chance or extra.tag_chance or 10
 end
 
@@ -81,7 +81,7 @@ SMODS.Joker({
 
 		if context.end_of_round and not context.individual and not context.repetition and not context.game_over then
 
-			if SMODS.pseudorandom_probability(card, 'wait_what_tag', 1, hnds_wait_what_replace_odds(card), 'hnds_wait_what') then
+			if SMODS.pseudorandom_probability(card, 'wait_what_replace', 1, hnds_wait_what_replace_odds(card), 'hnds_wait_what') then
 				local game = G.GAME
 				G.E_MANAGER:add_event(Event({
 					func = function()
@@ -92,7 +92,7 @@ SMODS.Joker({
 					end
 				}))
 				return {
-					message = localize('k_hnds_jokers_replaced'),
+					message = localize('k_hnds_quote_wait_what'),
 					colour = G.C.FILTER,
 					card = card
                 }

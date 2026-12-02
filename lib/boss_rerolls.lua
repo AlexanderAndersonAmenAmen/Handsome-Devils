@@ -1,5 +1,3 @@
--- A stored reroll is a run resource, not a synthetic voucher. Free uses never
--- change Director's Cut's paid-use flag. Slot targeting also works without VT.
 local unpack_values = table.unpack or unpack
 
 function HNDS.free_boss_rerolls()
@@ -46,7 +44,7 @@ function HNDS.can_reroll_upcoming_boss()
     if not (G and G.GAME and G.STATES and G.STATE == G.STATES.BLIND_SELECT)
         or G.OVERLAY_MENU or G.GAME.PACK_INTERRUPT or G.GAME.facing_blind
     then return false end
-    -- The engine keeps inactive locks such as wipe=false in this table.
+
     for _, locked in pairs(G.CONTROLLER and G.CONTROLLER.locks or {}) do
         if locked then return false end
     end
@@ -72,13 +70,13 @@ local function upgrade_candidate(key, slot, ante)
     end
     local base = game.round_resets.blind_choices.Boss
     add(map[base])
-    if base == 'bl_hnds_blind_devil' or base == 'blind_devil' then
+    if base == 'bl_hnds_the_devil' or base == 'the_devil' then
         if HNDS.prepare_devil_encounter then HNDS.prepare_devil_encounter() end
         for _, hook in ipairs(game.hnds_devil_bosses or {}) do add(hook) end
     end
     local stack = (game.hnds_platinum_boss_stacks or {})[tostring(ante)]
     for _, effect in ipairs(stack and stack.effects or {}) do
-        -- Replace this slot's contribution; don't accumulate obsolete effects.
+
         if effect ~= old then add(map[effect]) end
     end
     local reservations = (game.hnds_platinum_upgrade_reservations or {})[tostring(ante)] or {}
@@ -141,7 +139,7 @@ local function update_slot_records(slot, old, key)
     if not replacement and excom and tonumber(excom.ante) == ante and excom.boss == old then
         excom.boss = key
     end
-    -- Keep linked Excommunicado originals intact when rerolling an upgrade.
+
 end
 
 local function rebuild_option(slot, animate)
@@ -165,7 +163,7 @@ local function rebuild_option(slot, animate)
     parent.config.object = replacement
     replacement.parent = parent
     replacement:recalculate()
-    -- Start below the screen, then let the native weak bond slide it back up.
+
     if animate then replacement.alignment.offset.y = 0 end
     if HNDS.sync_platinum_blind_tag_ui then
         HNDS.sync_platinum_blind_tag_ui({config={id=slot}, UIBox=replacement})
@@ -175,7 +173,7 @@ end
 
 local reroll_ref = G.FUNCS.reroll_boss
 G.FUNCS.reroll_boss = function(e, ...)
-    -- With the Boss Tag tweak disabled, keep its immediate vanilla behavior.
+
     if G.from_boss_tag then return reroll_ref(e, ...) end
     if not HNDS.can_reroll_upcoming_boss() then return false end
     local game, slot = G.GAME, HNDS.boss_reroll_target()
@@ -189,7 +187,7 @@ G.FUNCS.reroll_boss = function(e, ...)
         locks.boss_reroll = nil
         return false
     end
-    -- Commit atomically before UI animation. Repeated clicks cannot spend twice.
+
     local free = HNDS.free_boss_rerolls()
     if free > 0 then
         game.hnds_free_boss_rerolls = free - 1
@@ -210,7 +208,7 @@ G.FUNCS.reroll_boss = function(e, ...)
     local option = options and options[slot:lower()]
     local released = false
     local function release_lock()
-        -- A stale callback must never unlock a later reroll.
+
         if not released then locks.boss_reroll = nil; released = true end
         return true
     end
@@ -229,8 +227,7 @@ G.FUNCS.reroll_boss = function(e, ...)
             return true
         end
     end
-    -- Match vanilla: slide the old panel down, replace it after 0.3 seconds,
-    -- then keep input locked for the new panel's 0.5-second return.
+
     G.E_MANAGER:add_event(Event({
         trigger='immediate',
         func=guarded(function()
@@ -247,8 +244,7 @@ G.FUNCS.reroll_boss = function(e, ...)
             local animated
             if same_selection() then
                 animated = rebuild_option(slot, true)
-                -- Only the rerolled panel slides; refresh the linked boss's
-                -- stacked-effect description without pretending it was rerolled.
+
                 if slot ~= 'Boss' and current_upgrade(slot) then rebuild_option('Boss') end
             end
             if animated then
@@ -303,8 +299,7 @@ local function button_definition()
 end
 
 function HNDS.create_boss_reroll_control()
-    -- Prompt children must all be rows. A bare object is laid out horizontally:
-    -- its width is added to the text rows, displacing the entire centered prompt.
+
     return {n=G.UIT.R, config={align='cm',padding=0}, nodes={{
         n=G.UIT.O, config={
             id='hnds_boss_reroll_control', hnds_signature=button_signature(),
@@ -313,8 +308,6 @@ function HNDS.create_boss_reroll_control()
     }}}
 end
 
--- Refresh just the embedded control, never destroy the blind prompt during a
--- click or a tag animation. Hidden holder permits tags acquired without vouchers.
 local update_ref = Game.update
 function Game:update(...)
     local result = HNDS.pack(update_ref(self, ...))

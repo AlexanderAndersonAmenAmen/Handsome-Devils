@@ -1,6 +1,3 @@
-
-
-
 HNDS = HNDS or {}
 
 local VANILLA_TO_HOOK = {
@@ -71,7 +68,6 @@ local function stack_record(ante, create)
     return record
 end
 
-
 function HNDS.prune_platinum_boss_stack_records(ante)
     if not (G and G.GAME) then return end
     local keep = tostring(tonumber(ante) or current_ante())
@@ -98,7 +94,7 @@ local function boss_choice()
 end
 
 local function is_devil_blind_key(key)
-    return key == "bl_hnds_blind_devil" or key == "blind_devil"
+    return key == "bl_hnds_the_devil" or key == "the_devil"
 end
 
 local function prepare_devil_components_for_upgrade()
@@ -141,7 +137,6 @@ function HNDS.platinum_boss_upgrade_count_for_ante(ante)
         type(record.effects) == "table" and #record.effects or 0
     ) or 0
 
-
     return math.max(recorded_count, platinum_upgraded_slot_count(ante))
 end
 
@@ -173,7 +168,6 @@ local function existing_combo_hooks(ante)
     for _, blind_key in ipairs(HNDS.platinum_boss_effects_for_ante(ante)) do
         add(VANILLA_TO_HOOK[blind_key])
     end
-
 
     local base = boss_choice()
     if is_devil_blind_key(base) then
@@ -216,7 +210,6 @@ local function upgraded_replacement_bosses_for_ante(ante)
     if not (G and G.GAME) then return used end
     ante = tonumber(ante) or current_ante()
 
-
     for _, blind_key in pairs(platinum_upgrade_reservations_for_ante(ante)) do
         if type(blind_key) == "string" then used[blind_key] = true end
     end
@@ -226,7 +219,6 @@ local function upgraded_replacement_bosses_for_ante(ante)
         local record = replacements[tostring(ante) .. ":" .. blind_choice]
         if type(record) == "table" and record.boss then used[record.boss] = true end
     end
-
 
     local choices = G.GAME.round_resets and G.GAME.round_resets.blind_choices or {}
     for _, blind_choice in ipairs({ "Small", "Big" }) do
@@ -252,7 +244,6 @@ function HNDS.platinum_boss_candidate_is_compatible(blind_key, ante, blind_choic
     if blind_key == boss_choice() then return false end
     if upgraded_replacement_bosses_for_ante(ante)[blind_key] then return false end
 
-
     if not candidate_is_ante_eligible(blind, ante) then return false end
     if not relaxed_pool and not blind_is_in_pool(blind) then return false end
 
@@ -261,7 +252,6 @@ function HNDS.platinum_boss_candidate_is_compatible(blind_key, ante, blind_choic
     end
 
     local existing_hooks = existing_combo_hooks(ante)
-
 
     for _, existing_hook in ipairs(existing_hooks) do
         if existing_hook == hook_key then return false end
@@ -272,7 +262,6 @@ function HNDS.platinum_boss_candidate_is_compatible(blind_key, ante, blind_choic
     return true
 end
 
-
 function HNDS.platinum_reroll_boss_candidate_is_compatible(blind_key, ante)
     if not (G and G.GAME and G.P_BLINDS) then return true end
     ante = tonumber(ante) or current_ante()
@@ -282,7 +271,6 @@ function HNDS.platinum_reroll_boss_candidate_is_compatible(blind_key, ante)
     if upgraded[blind_key] then return false end
 
     local candidate_hook = VANILLA_TO_HOOK[blind_key]
-
 
     if not candidate_hook then return true end
 
@@ -302,7 +290,6 @@ function HNDS.platinum_reroll_boss_candidate_is_compatible(blind_key, ante)
     end
     return true
 end
-
 
 function HNDS.call_with_platinum_reroll_bans(selector)
     if type(selector) ~= "function" then return nil end
@@ -337,7 +324,6 @@ function HNDS.call_with_platinum_reroll_bans(selector)
     if not had_banned_table and next(banned) == nil then G.GAME.banned_keys = nil end
     if not ok then error(result) end
 
-
     if not (type(result) == "string" and G.P_BLINDS[result]) then
         local previous = G.GAME.hnds_bypass_platinum_reroll_bans
         G.GAME.hnds_bypass_platinum_reroll_bans = true
@@ -365,7 +351,6 @@ function HNDS.choose_platinum_upgrade_boss(blind_choice)
         end
     end
 
-
     if #candidates == 0 then
         for blind_key in pairs(VANILLA_TO_HOOK) do
             if HNDS.platinum_boss_candidate_is_compatible(blind_key, ante, blind_choice, true) then
@@ -392,18 +377,15 @@ function HNDS.choose_platinum_upgrade_boss(blind_choice)
         )
     )
 
-
     if selected then
         platinum_upgrade_reservations_for_ante(ante)[tostring(blind_choice)] = selected
     end
     return selected
 end
 
-
 local function replacement_record(blind_choice, ante)
     if not (G and G.GAME) then return nil end
     local records = G.GAME.hnds_platinum_blind_replacements or {}
-
 
     local key = tostring(tonumber(ante) or current_slot_ante())
         .. ":" .. tostring(blind_choice)
@@ -432,7 +414,6 @@ end
 function HNDS.adjust_platinum_blind_preview_amount(blind_choice, vanilla_amount, blind_config)
     if not blind_raiser_active() then return vanilla_amount end
 
-
     if blind_choice == "Small" or blind_choice == "Big" then
         local record = replacement_record(blind_choice, current_ante())
         if type(record) == "table" then
@@ -451,7 +432,6 @@ local function append_plus_to_name(loc_name)
     if type(loc_name) == "table" then
         local copy = {}
         for key, value in pairs(loc_name) do copy[key] = value end
-
 
         local function append_last_string(node)
             local last_numeric = nil
@@ -490,7 +470,6 @@ function HNDS.platinum_blind_display_name(blind_choice, loc_name)
     return loc_name
 end
 
-
 local localize_platinum_ref = localize
 function localize(args, misc_cat, misc_loc, silent, ...)
     local results = HNDS.pack(localize_platinum_ref(args, misc_cat, misc_loc, silent, ...))
@@ -506,7 +485,6 @@ function localize(args, misc_cat, misc_loc, silent, ...)
     local unpack_values = (table and table.unpack) or unpack
     return unpack_values(results, 1, results.n)
 end
-
 
 local function tooltip_vars(blind_key, blind_config)
     if blind_key == "bl_wheel" and SMODS and SMODS.get_probability_vars then
@@ -574,7 +552,6 @@ local function create_effect_box(blind_key)
 end
 
 local function platinum_tooltip_effects_for_ante(ante)
-
 
     if not (G and G.GAME) then return {} end
     ante = tonumber(ante) or current_ante()
@@ -663,7 +640,6 @@ function HNDS.attach_platinum_boss_tooltip(sprite, blind_config, is_preview)
         and not is_devil_blind_key(key)
         and HNDS.platinum_boss_upgrade_count_for_ante(ante) > 0
 
-
     if not qualifies then
         HNDS.clear_platinum_boss_tooltip(sprite)
         return
@@ -707,7 +683,6 @@ function HNDS.attach_platinum_boss_tooltip(sprite, blind_config, is_preview)
             _self.config.h_popup = popup
             _self.config.h_popup_config = {
 
-
                 align = "cr", offset = { x = 0.1, y = 0 }, parent = _self,
             }
             Node.hover(_self)
@@ -720,7 +695,6 @@ function HNDS.attach_platinum_boss_tooltip(sprite, blind_config, is_preview)
         Node.stop_hover(_self)
     end
 end
-
 
 function HNDS.rebuild_platinum_boss_option()
     if not (G and G.blind_select and G.blind_select_opts and G.blind_select_opts.boss) then return end
@@ -757,7 +731,6 @@ function HNDS.rebuild_platinum_boss_option()
     new_option.alignment.offset.y = 0
 end
 
-
 local function active_effect_hooks()
     local hooks = {}
     local ante = G and G.GAME and G.GAME.hnds_platinum_boss_stack_ante or current_ante()
@@ -778,7 +751,6 @@ end
 
 local function apply_stacked_hand_debuff_fields(blind)
     if not blind then return end
-
 
     restore_stacked_hand_debuff_fields(blind)
     blind.hnds_platinum_original_debuff = blind.debuff or {}
@@ -831,7 +803,6 @@ function HNDS.start_platinum_boss_stack(blind)
         return
     end
 
-
     if live_stack_matches(blind) then return end
 
     if G.GAME.hnds_platinum_boss_stack_active and HNDS.stop_platinum_boss_stack then
@@ -848,7 +819,6 @@ function HNDS.start_platinum_boss_stack(blind)
     G.GAME.hnds_platinum_boss_stack_key = base_key
     blind.hnds_platinum_boss_stack_active = true
     blind.hnds_platinum_boss_stack_ante = current_ante()
-
 
     local needs_draw_context = false
     for _, hook_key in ipairs(active_effect_hooks()) do
@@ -868,14 +838,11 @@ function HNDS.start_platinum_boss_stack(blind)
         if component then
             if component.set_blind then component:set_blind() end
 
-
             if component.calculate then component:calculate(blind, { setting_blind = true }) end
         end
     end
 
-
     apply_stacked_hand_debuff_fields(blind)
-
 
     for _, card in ipairs(G.playing_cards or {}) do
         blind:debuff_card(card)
@@ -914,11 +881,9 @@ function HNDS.calculate_platinum_boss_stack(context)
     local live_blind = G.GAME.blind
     if not live_stack_matches(live_blind) then return nil end
 
-
     if context.debuff_card then return nil end
     local blind = live_blind
     if not blind then return nil end
-
 
     local cleanup_context = context.blind_disabled or context.blind_defeated
     if blind.disabled and not cleanup_context then return nil end
@@ -937,7 +902,6 @@ end
 local function component_debuffs_card(component, blind, card)
     if not (component and blind and card) then return false end
     if G and G.jokers and card.area == G.jokers then return false end
-
 
     local debuff = component.debuff
     if debuff then
@@ -960,14 +924,12 @@ end
 local function active_stacked_components_debuff_card(blind, card)
     if not (G and G.GAME and blind and card) or blind.disabled then return false end
 
-
     if live_stack_matches(blind) then
         for _, hook_key in ipairs(active_effect_hooks()) do
             local component = HNDS.DEVIL_BOSSES and HNDS.DEVIL_BOSSES[hook_key]
             if component_debuffs_card(component, blind, card) then return true end
         end
     end
-
 
     if G.GAME.hnds_devil_active then
         for _, hook_key in ipairs(G.GAME.hnds_devil_bosses or {}) do
@@ -981,7 +943,6 @@ end
 
 local Blind_debuff_card_ref = Blind.debuff_card
 function Blind:debuff_card(card, from_blind, ...)
-
 
     local result = Blind_debuff_card_ref(self, card, from_blind, ...)
     if active_stacked_components_debuff_card(self, card) then
@@ -999,7 +960,6 @@ function HNDS.stop_platinum_boss_stack(cleanup_context)
     local context = type(cleanup_context) == "table"
         and cleanup_context
         or { blind_disabled = true }
-
 
     G.GAME.hnds_platinum_boss_stack_active = nil
     if blind then
@@ -1053,7 +1013,6 @@ function HNDS.sync_live_platinum_blind_score(blind)
         end
     end
 
-
     if score == nil then return false end
     blind.chips = score
     blind.chip_text = number_format(score)
@@ -1085,14 +1044,12 @@ function Blind:set_blind(blind, reset, silent, ...)
             same_boss_refresh = false
         elseif same_boss_refresh then
 
-
             restore_stacked_hand_debuff_fields(self)
         end
     end
 
     local new_physical_blind = blind ~= nil
     if new_physical_blind then
-
 
         if HNDS.clear_platinum_boss_tooltip then
             HNDS.clear_platinum_boss_tooltip(self)
@@ -1114,7 +1071,6 @@ function Blind:set_blind(blind, reset, silent, ...)
     end
 
     local result = Blind_set_blind_ref(self, blind, reset, silent, ...)
-
 
     self.hnds_platinum_replacement_slot = nil
     self.hnds_platinum_replacement_ante = nil
@@ -1149,7 +1105,6 @@ end
 local Blind_disable_ref = Blind.disable
 function Blind:disable(...)
 
-
     if G and G.GAME and G.GAME.blind == self and G.GAME.hnds_platinum_boss_stack_active then
         HNDS.stop_platinum_boss_stack({ blind_disabled = true })
     end
@@ -1158,7 +1113,6 @@ end
 
 local Blind_defeat_ref = Blind.defeat
 function Blind:defeat(...)
-
 
     if G and G.GAME and G.GAME.blind == self and G.GAME.hnds_platinum_boss_stack_active then
         HNDS.stop_platinum_boss_stack({ blind_defeated = true })

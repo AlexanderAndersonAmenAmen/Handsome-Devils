@@ -83,7 +83,7 @@ local function bad_time_report_red_seals(card)
         return
     end
     card_eval_status_text(card, 'extra', nil, nil, nil, {
-        message = localize('k_hnds_red_seal'),
+        message = localize('k_hnds_quote_bad_time_seal'),
         colour = G.C.RED,
     })
 end
@@ -279,7 +279,7 @@ SMODS.Joker {
         then
             return {
                 repetitions = 1,
-                message = localize('k_again_ex'),
+                message = localize('k_hnds_quote_bad_time_retrigger'),
                 card = context.blueprint_card or card,
             }
         end
@@ -330,7 +330,7 @@ SMODS.Joker {
             local sealed = bad_time_apply_red_seals(cards)
             if sealed == 0 then return end
             return {
-                message = localize('k_hnds_red_seal'),
+                message = localize('k_hnds_quote_bad_time_seal'),
                 colour = G.C.RED,
                 card = card,
             }

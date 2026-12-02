@@ -1,6 +1,3 @@
-
-
-
 HNDS = HNDS or {}
 
 local pack = HNDS.pack
@@ -31,7 +28,6 @@ end
 local function real_boss_slot(blind)
     if HNDS.mp_is_pvp and HNDS.mp_is_pvp(blind) then return HNDS.mp_boss_reward_allowed() end
     if not blind then return false end
-
 
     local replacement = normalize_slot(blind.hnds_platinum_replacement_slot)
     if replacement == 'Small' or replacement == 'Big' then return false end
@@ -126,7 +122,6 @@ function HNDS.install_investment_blind_hooks()
 
     local defeat_ref = Blind.defeat
     local wrapper = function(self, ...)
-
 
         local eligible = real_boss_slot(self)
         local tags = eligible and collect_investment_tags() or nil

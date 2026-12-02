@@ -14,7 +14,7 @@ end
 function HNDS.reset_arthur_suit()
     local round = G.GAME.current_round
     local current = HNDS.arthur_suit()
-    round.hnds_arthur_suit = HNDS.poll_abstract_suit('hnds_arthur', current) or current
+    round.hnds_arthur_suit = HNDS.poll_chaos_suit('hnds_arthur', current) or current
 end
 
 local function arthur_extra(card)
@@ -33,7 +33,7 @@ end
 
 function HNDS.spend_limited_joker_retrigger(source)
     if HNDS.retrigger_charge_managed then return end
-    -- Steamodded passes the Joker that requested this particular repetition.
+
     local center = type(source) == 'table' and source.config and source.config.center
     if center and center.hnds_spend_limited_retrigger then
         center:hnds_spend_limited_retrigger(source)
@@ -99,14 +99,13 @@ SMODS.Joker {
             if target_context.check or target_context.retrigger_joker or target_context.retrigger_joker_check
                 or target_context.modify_scoring_hand then return end
             if SMODS.can_context_retrigger and not SMODS.can_context_retrigger(target_context) then return end
-            -- Steamodded also asks after a genuine "return nil, true"
-            -- activation. Its other_ret can be empty, but it is still a trigger.
+
             for i = 1, #G.jokers.cards do
                 if G.jokers.cards[i] == card and HNDS.retrigger_neighbor(card, -1) == context.other_card then
                     local limit = HNDS.joker_retrigger_limit(context)
                     local jokes = limit and math.min(extra.jokes, limit) or extra.jokes
                     if jokes <= 0 then return end
-                    -- A limited target spends each joke only when its effect succeeds.
+
                     return HNDS.request_safe_retriggers(card, card, context, jokes, 'joke')
                 end
             end

@@ -19,7 +19,6 @@ local function hnds_ecg_remove_at_zero(card)
     if not card or card.hnds_ecg_removing then return end
     card.hnds_ecg_removing = true
 
-
     if G and G.E_MANAGER and Event then
         G.E_MANAGER:add_event(Event({
             trigger = 'after',
@@ -71,7 +70,6 @@ SMODS.Joker {
 
     calculate = function(self, card, context)
         local extra = card.ability.extra
-
 
         if context.before and not context.blueprint then
             local delta

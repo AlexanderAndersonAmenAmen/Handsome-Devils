@@ -1,4 +1,3 @@
--- Vanilla art coordinates; previews never execute gameplay objects.
 return {
     ["j_hanging_chad"] = { key = "j_hanging_chad", atlas = "Joker", pos = { x = 9, y = 6 } },
     ["j_matador"] = { key = "j_matador", atlas = "Joker", pos = { x = 4, y = 5 } },

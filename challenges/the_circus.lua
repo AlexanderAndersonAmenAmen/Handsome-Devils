@@ -26,7 +26,7 @@ SMODS.Challenge {
 		banned_cards = {
 			{ id = 'j_hnds_fregoli' },
 			{ id = 'j_hnds_pennywise' },
-			{ id = 'j_hnds_krusty' },
+			{ id = 'j_hnds_clown_krusty' },
 			{ id = 'j_hnds_sunny_side' },
 			{ id = 'j_invisible' },
 			{ id = 'c_judgement' },

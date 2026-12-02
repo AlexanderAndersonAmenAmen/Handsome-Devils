@@ -1,6 +1,3 @@
-
-
-
 HNDS = HNDS or {}
 
 local STAT_RARE_JOKERS = "c_hnds_rare_jokers_bought"
@@ -24,23 +21,23 @@ local STAT_RUN_RESTARTS = "c_hnds_run_restarts"
 local STAT_WATER_SLIDE_EIGHTS = "c_hnds_water_slide_eights_discarded"
 
 local TARGETS = {
-    premiumdeck = 150,
+    premium_deck = 150,
     top_shelf = 50,
     wholesale = 40,
     hashtag_skip = 50,
-    beyond = 100,
+    go_beyond = 100,
     ol_reliable = 77,
 
-    jester_in_yellow = 10,
-    demented = 100,
+    grim_jester = 10,
+    demented_joker = 100,
     imposter = 3,
     fregoli = 3,
     excommunicado = 100,
     one_punchline_man = 3,
-    dark_idol = 50,
+    false_idol = 50,
     deep_pockets = 5,
     ms_fortune = 100,
-    clown_devil = 100,
+    the_clown_devil = 100,
     balloons = 50,
     seismic_activity = 30,
     angry_mob = 10,
@@ -48,7 +45,7 @@ local TARGETS = {
     energized = 100,
     last_laugh = 150,
 
-    coffee_break = 2,
+    cup_of_joe = 2,
     most_wanted = 5,
     wait_what = 4,
 
@@ -63,7 +60,6 @@ local TARGETS = {
     wolf = 1000,
     chains = 1000,
 }
-
 
 local COLLECTION_CENTER_SETS = {
     Joker = true,
@@ -100,7 +96,7 @@ local function run_state()
     state.consumables_created_round = math.max(0, tonumber(state.consumables_created_round) or 0)
     state.money_gained_round = math.max(0, tonumber(state.money_gained_round) or 0)
     state.round_serial = math.max(0, tonumber(state.round_serial) or 0)
-    state.coffee_break_skips = state.coffee_break_skips or {}
+    state.cup_of_joe_skips = state.cup_of_joe_skips or {}
     state.ecg_heart_round_streak = math.max(0, tonumber(state.ecg_heart_round_streak) or 0)
     state.ecg_run_heart_every_round = state.ecg_run_heart_every_round == true
     state.ecg_heart_round_current = state.ecg_heart_round_current == true
@@ -110,13 +106,13 @@ local function run_state()
     state.jodiac_complete = state.jodiac_complete == true
     state.jack_in_box_showdown_ready = state.jack_in_box_showdown_ready == true
     state.jack_in_box_showdown_won = state.jack_in_box_showdown_won == true
-    state.jevil_wild_flush = state.jevil_wild_flush == true
+    state.jevil_flush = state.jevil_flush == true
     state.spaghettified_max_level = math.max(0, tonumber(state.spaghettified_max_level) or 0)
     state.ecg_heart_hand_streak = math.max(0, tonumber(state.ecg_heart_hand_streak) or 0)
     state.famine_high_card_round_streak = math.max(0, tonumber(state.famine_high_card_round_streak) or 0)
     state.famine_round_high_card_only = state.famine_round_high_card_only == true
     state.death_unlock = state.death_unlock == true
-    state.be_not_afraid_unlock = state.be_not_afraid_unlock == true
+    state.trinity_unlock = state.trinity_unlock == true
     return state
 end
 
@@ -139,7 +135,6 @@ local function increment_career_stat(stat_name, amount)
         profile.career_stats[stat_name] = math.max(0, tonumber(profile.career_stats[stat_name]) or 0) + amount
     end
 end
-
 
 local function is_real_playing_card(card)
     if type(card) ~= "table" or type(card.base) ~= "table" then return false end
@@ -209,7 +204,7 @@ local function all_registered_centers_discovered(set_name)
 end
 
 local CHAOS_UNLOCK_IGNORED = {
-    b_hnds_abstract = true,
+    b_hnds_chaos = true,
 }
 
 local HNDS_UNPREFIXED_CENTERS = {
@@ -261,16 +256,16 @@ local function current_stake_at_least(target_key)
 end
 
 function HNDS.unlock_progress(key)
-    if key == "premiumdeck" then
-        return HNDS.collection_discovered_count(), TARGETS.premiumdeck
+    if key == "premium_deck" then
+        return HNDS.collection_discovered_count(), TARGETS.premium_deck
     elseif key == "top_shelf" then
         return HNDS.unlock_career_stat(STAT_RARE_JOKERS), TARGETS.top_shelf
     elseif key == "wholesale" then
         return math.max(0, tonumber(G and G.GAME and G.GAME.hnds_boosters_bought_run) or 0), TARGETS.wholesale
     elseif key == "hashtag_skip" then
         return HNDS.unlock_career_stat(STAT_BLINDS_SKIPPED), TARGETS.hashtag_skip
-    elseif key == "beyond" then
-        return HNDS.unlock_career_stat(STAT_HELD_EFFECTS), TARGETS.beyond
+    elseif key == "go_beyond" then
+        return HNDS.unlock_career_stat(STAT_HELD_EFFECTS), TARGETS.go_beyond
     elseif key == "ol_reliable" then
         return HNDS.unlock_career_stat(STAT_LUCKY_TRIGGERS), TARGETS.ol_reliable
     end
@@ -278,10 +273,10 @@ function HNDS.unlock_progress(key)
 end
 
 function HNDS.unlock_condition_met(key, args)
-    if key == "abstract" then
+    if key == "chaos" then
         return HNDS.all_other_unlocks_complete()
-    elseif key == "premiumdeck" then
-        return HNDS.collection_discovered_count() >= TARGETS.premiumdeck
+    elseif key == "premium_deck" then
+        return HNDS.collection_discovered_count() >= TARGETS.premium_deck
     elseif key == "crystal" then
         return args and args.type == "win" and current_stake_at_least("stake_gold")
     elseif key == "conjuring" then
@@ -298,8 +293,8 @@ function HNDS.unlock_condition_met(key, args)
         return math.max(0, tonumber(G and G.GAME and G.GAME.hnds_boosters_bought_run) or 0) >= TARGETS.wholesale
     elseif key == "hashtag_skip" then
         return HNDS.unlock_career_stat(STAT_BLINDS_SKIPPED) >= TARGETS.hashtag_skip
-    elseif key == "beyond" then
-        return HNDS.unlock_career_stat(STAT_HELD_EFFECTS) >= TARGETS.beyond
+    elseif key == "go_beyond" then
+        return HNDS.unlock_career_stat(STAT_HELD_EFFECTS) >= TARGETS.go_beyond
     end
     return false
 end
@@ -350,7 +345,6 @@ local function card_has_enhancement(card, key)
     end
     if card_center_key(card) == key then return true end
 
-
     if HNDS.aberrant_has_fusion then
         local ok, result = pcall(HNDS.aberrant_has_fusion, card, key)
         if ok and result then return true end
@@ -374,7 +368,6 @@ local function deck_enhancement_count(key)
     end
     return count
 end
-
 
 local function max_same_enhancement_count()
     local counts = {}
@@ -460,7 +453,6 @@ local function have_three_copies_of_same_joker()
     return false
 end
 
-
 local function odd_rank(rank)
     rank = tonumber(rank)
     return rank and (rank == 14 or rank % 2 == 1) or false
@@ -484,23 +476,6 @@ local function is_even_odd_two_pair(cards)
     return false
 end
 
-local function current_flush_suit(cards)
-    if not cards or #cards < 5 then return nil end
-    local candidate = nil
-    for _, card in ipairs(cards) do
-        if not card_has_enhancement(card, "m_wild") and card.base and card.base.suit then
-            candidate = card.base.suit
-            break
-        end
-    end
-    candidate = candidate or (cards[1] and cards[1].base and cards[1].base.suit)
-    if not candidate then return nil end
-    for _, card in ipairs(cards) do
-        if not (card.is_suit and card:is_suit(candidate)) then return nil end
-    end
-    return candidate
-end
-
 local function deck_size()
     return #((G and G.playing_cards) or {})
 end
@@ -521,34 +496,34 @@ local function normalize_blind_slot(value)
     return nil
 end
 
-function HNDS.record_coffee_break_skip(ante, slot)
+function HNDS.record_cup_of_joe_skip(ante, slot)
     local state = run_state()
     ante = math.max(0, tonumber(ante) or current_ante())
     slot = normalize_blind_slot(slot)
     if not state or ante ~= 8 or (slot ~= "Small" and slot ~= "Big") then return false end
     local key = tostring(ante) .. ":" .. slot
-    if state.coffee_break_skips[key] then return false end
-    state.coffee_break_skips[key] = true
+    if state.cup_of_joe_skips[key] then return false end
+    state.cup_of_joe_skips[key] = true
     HNDS.request_unlock_check("hnds_ante8_skip")
     return true
 end
 
-local function record_coffee_break_skip(state, context)
+local function record_cup_of_joe_skip(state, context)
     local ante = current_ante()
     local slot = normalize_blind_slot(context and (context.blind_on_deck or context.blind or context.blind_type))
         or normalize_blind_slot(G and G.GAME and G.GAME.blind_on_deck)
-    return HNDS.record_coffee_break_skip(ante, slot)
+    return HNDS.record_cup_of_joe_skip(ante, slot)
 end
 
-local function coffee_break_complete(state)
-    return state and state.coffee_break_skips["8:Small"] and state.coffee_break_skips["8:Big"] or false
+local function cup_of_joe_complete(state)
+    return state and state.cup_of_joe_skips["8:Small"] and state.cup_of_joe_skips["8:Big"] or false
 end
 
 function HNDS.mark_jevil_unlock()
     local state = run_state()
-    if not state or state.jevil_wild_flush then return false end
+    if not state or state.jevil_flush then return false end
 
-    state.jevil_wild_flush = true
+    state.jevil_flush = true
 
     local center = G and G.P_CENTERS and G.P_CENTERS.j_hnds_jevil
     if center then
@@ -559,7 +534,7 @@ function HNDS.mark_jevil_unlock()
         end
     end
 
-    HNDS.request_unlock_check("hnds_jevil_wild_flush")
+    HNDS.request_unlock_check("hnds_jevil_flush")
     return true
 end
 
@@ -571,8 +546,8 @@ function HNDS.joker_unlock_progress(key)
     elseif key == "wolf" then return HNDS.unlock_career_stat(STAT_CLUB_CARDS_SCORED), TARGETS[key]
     elseif key == "chains" then return HNDS.unlock_career_stat(STAT_SPADE_CARDS_SCORED), TARGETS[key]
     elseif key == "wait_what" then return HNDS.unlock_career_stat(STAT_BASIC_JOKERS_BOUGHT), TARGETS[key]
-    elseif key == "jester_in_yellow" then return HNDS.unlock_career_stat(STAT_NEGATIVE_JOKERS), TARGETS[key]
-    elseif key == "demented" then return HNDS.unlock_career_stat(STAT_CARD_IDENTITY_CHANGES), TARGETS[key]
+    elseif key == "grim_jester" then return HNDS.unlock_career_stat(STAT_NEGATIVE_JOKERS), TARGETS[key]
+    elseif key == "demented_joker" then return HNDS.unlock_career_stat(STAT_CARD_IDENTITY_CHANGES), TARGETS[key]
     elseif key == "imposter" then return state and state.imposter_streak or 0, TARGETS[key]
     elseif key == "fregoli" then
         local best = 0
@@ -591,10 +566,10 @@ function HNDS.joker_unlock_progress(key)
     elseif key == "water_slide" then
         return HNDS.unlock_career_stat(STAT_WATER_SLIDE_EIGHTS), TARGETS[key]
     elseif key == "one_punchline_man" then return state and state.boss_one_hand_streak or 0, TARGETS[key]
-    elseif key == "dark_idol" then return HNDS.unlock_career_stat(STAT_CARDS_DESTROYED), TARGETS[key]
+    elseif key == "false_idol" then return HNDS.unlock_career_stat(STAT_CARDS_DESTROYED), TARGETS[key]
     elseif key == "deep_pockets" then return state and state.consumables_created_round or 0, TARGETS[key]
     elseif key == "ms_fortune" then return HNDS.unlock_career_stat(STAT_PROBABILITY_FAILURES), TARGETS[key]
-    elseif key == "clown_devil" or key == "balloons" then
+    elseif key == "the_clown_devil" or key == "balloons" then
         return HNDS.unlock_career_stat(STAT_TAGS_CREATED), TARGETS[key]
     elseif key == "seismic_activity" then return state and state.stone_scored or 0, TARGETS[key]
     elseif key == "angry_mob" then return state and state.no_joker_buy_streak or 0, TARGETS[key]
@@ -609,7 +584,7 @@ function HNDS.joker_unlock_progress(key)
         for _ in pairs(state and state.jodiac_ranks or {}) do count = count + 1 end
         return count, 13
     elseif key == "jack_in_the_box" then return state and state.jack_in_box_showdown_ready and 1 or 0, 1
-    elseif key == "jevil" then return state and state.jevil_wild_flush and 1 or 0, 1
+    elseif key == "jevil" then return state and state.jevil_flush and 1 or 0, 1
     elseif key == "spaghettified_joker" then return state and state.spaghettified_max_level or 0, TARGETS.spaghettified_joker
     end
 
@@ -637,14 +612,14 @@ function HNDS.joker_unlock_condition_met(key, args)
         return true
     end
 
-    if key == "coffee_break" then return coffee_break_complete(state)
+    if key == "cup_of_joe" then return cup_of_joe_complete(state)
     elseif key == "most_wanted" then return rare_joker_count() >= TARGETS[key]
     elseif key == "wait_what" then return HNDS.unlock_career_stat(STAT_BASIC_JOKERS_BOUGHT) >= TARGETS[key]
     elseif key == "dark_humor" then return state and state.has_selected_blind and deck_size() > 0 and deck_size() <= 25 or false
     elseif key == "public_nuisance" then return state and state.flags.public_nuisance or false
     elseif key == "pot_of_greed" then return state and state.flags.pot_of_greed or false
-    elseif key == "jester_in_yellow" then return HNDS.unlock_career_stat(STAT_NEGATIVE_JOKERS) >= TARGETS[key]
-    elseif key == "demented" then return HNDS.unlock_career_stat(STAT_CARD_IDENTITY_CHANGES) >= TARGETS[key]
+    elseif key == "grim_jester" then return HNDS.unlock_career_stat(STAT_NEGATIVE_JOKERS) >= TARGETS[key]
+    elseif key == "demented_joker" then return HNDS.unlock_career_stat(STAT_CARD_IDENTITY_CHANGES) >= TARGETS[key]
     elseif key == "imposter" then return state and state.imposter_streak >= TARGETS[key] or false
     elseif key == "contagion" then return deck_full_of_enhanced_cards()
     elseif key == "fregoli" then
@@ -656,15 +631,15 @@ function HNDS.joker_unlock_condition_met(key, args)
     elseif key == "meme" then return state and state.flags.meme or false
     elseif key == "one_punchline_man" then return state and state.boss_one_hand_streak >= TARGETS[key] or false
     elseif key == "digital_circus" then return distinct_joker_rarity_count() >= 4
-    elseif key == "handsome" then return distinct_joker_edition_count() >= 4
-    elseif key == "dark_idol" then return HNDS.unlock_career_stat(STAT_CARDS_DESTROYED) >= TARGETS[key]
+    elseif key == "handsome_devil" then return distinct_joker_edition_count() >= 4
+    elseif key == "false_idol" then return HNDS.unlock_career_stat(STAT_CARDS_DESTROYED) >= TARGETS[key]
     elseif key == "color_of_madness" then return deck_enhancement_count("m_wild") >= 10
     elseif key == "deep_pockets" then return state and state.consumables_created_round >= TARGETS[key] or false
     elseif key == "head_of_medusa" then return deck_enhancement_count("m_stone") >= 10
     elseif key == "ms_fortune" then return HNDS.unlock_career_stat(STAT_PROBABILITY_FAILURES) >= TARGETS[key]
-    elseif key == "clown_devil" or key == "balloons" then
+    elseif key == "the_clown_devil" or key == "balloons" then
         return HNDS.unlock_career_stat(STAT_TAGS_CREATED) >= TARGETS[key]
-    elseif key == "creepy" then return have_three_copies_of_same_joker()
+    elseif key == "creepy_joker" then return have_three_copies_of_same_joker()
     elseif key == "seismic_activity" then return state and state.stone_scored >= TARGETS[key] or false
     elseif key == "angry_mob" then return state and state.no_joker_buy_streak >= TARGETS[key] or false
     elseif key == "jokes_aside" then return state and state.jokers_sold >= TARGETS[key] or false
@@ -682,8 +657,8 @@ function HNDS.joker_unlock_condition_met(key, args)
         return finish_unlock("j_hnds_famine", state and state.famine_high_card_round_streak >= 3 or false)
     elseif key == "death" then
         return finish_unlock("j_hnds_death", state and state.death_unlock or false)
-    elseif key == "be_not_afraid" then
-        return finish_unlock("j_hnds_be_not_afraid", state and state.be_not_afraid_unlock or false)
+    elseif key == "trinity" then
+        return finish_unlock("j_hnds_trinity", state and state.trinity_unlock or false)
     elseif key == "spaghettified_joker" then
         if state and state.spaghettified_max_level >= TARGETS[key] then return true end
         for _, hand in pairs((G and G.GAME and G.GAME.hands) or {}) do
@@ -692,7 +667,7 @@ function HNDS.joker_unlock_condition_met(key, args)
         return false
     elseif key == "jodiac" then return state and state.jodiac_complete or false
     elseif key == "jack_in_the_box" then return args and args.type == "win" and state and state.jack_in_box_showdown_ready == true or false
-    elseif key == "jevil" then return state and state.jevil_wild_flush or false
+    elseif key == "jevil" then return state and state.jevil_flush or false
     elseif key == "headless_joker" then return HNDS.unlock_career_stat(STAT_HEADLESS_FACE_CARDS) >= TARGETS[key]
     elseif key == "time_fcked_joker" then return HNDS.unlock_career_stat(STAT_RUN_RESTARTS) >= TARGETS[key]
     elseif key == "dallas" then return HNDS.unlock_career_stat(STAT_HEART_CARDS_SCORED) >= TARGETS[key]
@@ -720,7 +695,6 @@ local function reset_round_tracking(state)
     state.money_gained_round = 0
     state.round_end_serial = nil
     state.boss_counted_serial = nil
-
 
     state.famine_round_high_card_only = true
 end
@@ -758,7 +732,6 @@ function HNDS.track_unlock_context(context)
     if not state then return end
     local changed = false
 
-
     if context.before and not context.blueprint and not context.retrigger_joker then
         local scoring = context.scoring_hand
 
@@ -784,8 +757,7 @@ function HNDS.track_unlock_context(context)
             end
         end
 
-
-        if not state.be_not_afraid_unlock
+        if not state.trinity_unlock
             and context.scoring_name == "Three of a Kind"
             and type(scoring) == "table"
         then
@@ -799,14 +771,13 @@ function HNDS.track_unlock_context(context)
             end
 
             if enhanced_aces >= 3 then
-                state.be_not_afraid_unlock = true
+                state.trinity_unlock = true
                 changed = true
-                HNDS.joker_unlock_condition_met("be_not_afraid", { type = "hnds_be_not_afraid" })
+                HNDS.joker_unlock_condition_met("trinity", { type = "hnds_trinity" })
             end
         end
 
     end
-
 
     if context.before and not context.blueprint and not context.retrigger_joker
         and state.round_serial > 0 and context.scoring_name
@@ -817,7 +788,6 @@ function HNDS.track_unlock_context(context)
             changed = true
         end
     end
-
 
     if context.discard and context.other_card and not context.repetition then
         local discarded = context.other_card
@@ -883,7 +853,6 @@ function HNDS.track_unlock_context(context)
 
     if context.setting_blind and not context.blueprint then
 
-
         if state.has_selected_blind then
             if state.joker_bought_round then state.no_joker_buy_streak = 0
             else state.no_joker_buy_streak = state.no_joker_buy_streak + 1 end
@@ -915,7 +884,6 @@ function HNDS.track_unlock_context(context)
                 card.hnds_wait_what_purchase_counted = true
             end
 
-
             changed = true
         end
     end
@@ -931,7 +899,6 @@ function HNDS.track_unlock_context(context)
 
     if context.skip_blind then
 
-
         increment_career_stat(STAT_BLINDS_SKIPPED, 1)
         changed = true
     end
@@ -942,7 +909,6 @@ function HNDS.track_unlock_context(context)
         increment_career_stat(STAT_ENHANCEMENT_CHANGES, 1)
         changed = true
     end
-
 
     if context.remove_playing_cards and type(context.removed) == "table" then
         for _, removed_card in ipairs(context.removed) do
@@ -963,9 +929,8 @@ function HNDS.track_unlock_context(context)
             changed = true
         end
 
-
         local played_hand = context.scoring_hand
-        if not state.jevil_wild_flush and type(played_hand) == "table" and #played_hand == 5 then
+        if not state.jevil_flush and type(played_hand) == "table" and #played_hand == 5 then
             local common_suit = nil
             local valid = true
 
@@ -990,7 +955,6 @@ function HNDS.track_unlock_context(context)
             end
         end
 
-
     end
 
     if context.individual and context.cardarea == G.play and context.other_card
@@ -1009,7 +973,6 @@ function HNDS.track_unlock_context(context)
         and state.round_serial > 0
         and G.deck and G.deck.cards and #G.deck.cards == 0
     then
-
 
         if not state.flags.pot_of_greed then
             state.flags.pot_of_greed = true
@@ -1035,7 +998,6 @@ function HNDS.track_unlock_context(context)
             else
                 state.famine_high_card_round_streak = 0
             end
-
 
             local held = (G and G.hand and G.hand.cards) or {}
             local death_valid = #held > 0
@@ -1064,10 +1026,8 @@ function HNDS.track_unlock_context(context)
             state.famine_high_card_round_streak = 0
         end
 
-
         local active_blind = G.GAME.blind
         local upgraded_slot = active_blind and active_blind.hnds_platinum_replacement_slot
-
 
         local is_boss = not upgraded_slot
             and ((context.beat_boss == true) or (active_blind and active_blind.boss == true))
@@ -1092,7 +1052,6 @@ function HNDS.track_unlock_context(context)
         changed = true
         HNDS.request_unlock_check("hnds_boss_defeated")
     end
-
 
     if context.setting_blind and not context.blueprint then
         local blind = G and G.GAME and G.GAME.blind
@@ -1176,7 +1135,6 @@ if CardArea and type(CardArea.draw_card_from) == "function" and not CardArea._hn
                     return true
                 end
 
-
                 if G.E_MANAGER and Event then
                     G.E_MANAGER:add_event(Event({
                         trigger = "after",
@@ -1220,7 +1178,7 @@ if G and G.FUNCS and type(G.FUNCS.skip_blind) == "function" and not HNDS._unlock
         local ante = current_ante()
         local slot = normalize_blind_slot(G and G.GAME and G.GAME.blind_on_deck)
             or normalize_blind_slot(e and e.config and e.config.id)
-        HNDS.record_coffee_break_skip(ante, slot)
+        HNDS.record_cup_of_joe_skip(ante, slot)
         return skip_blind_unlock_ref(e, ...)
     end
 end
@@ -1403,7 +1361,6 @@ if type(discover_card) == "function" and not HNDS._unlock_discover_card_wrapped 
     end
 end
 
-
 if Game and type(Game.start_run) == "function" and not HNDS._restart_unlock_wrapped then
     HNDS._restart_unlock_wrapped = true
     local start_run_unlock_ref = Game.start_run
@@ -1432,32 +1389,32 @@ local LOCK_SCHEMA = 7
 local DESTROY_STAT_SCHEMA = 1
 local CHAOS_UNLOCK_SCHEMA = 1
 local CONDITION_LOCK_KEYS = {
-    "b_hnds_premiumdeck", "b_hnds_crystal", "b_hnds_conjuring",
+    "b_hnds_premium_deck", "b_hnds_crystal", "b_hnds_conjuring",
     "b_hnds_cursed", "b_hnds_circus", "b_hnds_ol_reliable",
-    "v_hnds_top_shelf", "v_hnds_wholesale", "v_hnds_hashtag_skip", "v_hnds_beyond",
+    "v_hnds_top_shelf", "v_hnds_wholesale", "v_hnds_hashtag_skip", "v_hnds_go_beyond",
 }
 local JOKER_CONDITION_LOCK_KEYS = {
     "j_hnds_dallas", "j_hnds_hoxton", "j_hnds_wolf", "j_hnds_chains",
-    "j_hnds_jester_in_yellow", "j_hnds_demented", "j_hnds_imposter", "j_hnds_contagion",
+    "j_hnds_grim_jester", "j_hnds_demented_joker", "j_hnds_imposter", "j_hnds_contagion",
     "j_hnds_fregoli", "j_hnds_excommunicado", "j_hnds_meme", "j_hnds_one_punchline_man",
-    "j_hnds_digital_circus", "j_hnds_handsome", "j_hnds_dark_idol",
+    "j_hnds_digital_circus", "j_hnds_handsome_devil", "j_hnds_false_idol",
     "j_hnds_color_of_madness", "j_hnds_deep_pockets", "j_hnds_head_of_medusa", "j_hnds_ms_fortune",
-    "j_hnds_clown_devil", "j_hnds_balloons", "j_hnds_creepy",
+    "j_hnds_the_clown_devil", "j_hnds_balloons", "j_hnds_creepy_joker",
     "j_hnds_seismic_activity", "j_hnds_angry_mob", "j_hnds_jokes_aside",
     "j_hnds_dynamic_duos", "j_hnds_energized",
-    "j_hnds_last_laugh", 
-    
+    "j_hnds_last_laugh",
+
     "j_hnds_ecg", "j_hnds_spaghettified_joker", "j_jodiac",
     "j_hnds_jack_in_the_box", "j_hnds_jevil", "j_hnds_headless_joker",
     "j_hnds_time_fcked_joker",
     "j_hnds_most_wanted", "j_hnds_wait_what", "j_hnds_dark_humor",
-    "j_hnds_public_nuisance", "j_hnds_pot_of_greed", "j_hnds_ancestor",
-    "j_hnds_conquest", "j_hnds_war", "j_hnds_water_slide", "j_hnds_ecg",
-    "j_hnds_plague", "j_hnds_famine", "j_hnds_death", "j_hnds_be_not_afraid",
-    
+    "j_hnds_public_nuisance", "j_hnds_pot_of_greed", "j_hnds_the_ancestor",
+    "j_hnds_conquest", "j_hnds_war", "j_hnds_water_slide",
+    "j_hnds_plague", "j_hnds_famine", "j_hnds_death", "j_hnds_trinity",
+
 }
 local LEGENDARY_LOCK_KEYS = {
-    "j_hnds_pennywise", "j_hnds_art", "j_hnds_krusty", "j_billy", "j_hnds_arthur",
+    "j_hnds_pennywise", "j_hnds_art_the_clown", "j_hnds_clown_krusty", "j_billy", "j_hnds_arthur",
 }
 
 function HNDS.apply_unlock_state_migration()
@@ -1470,10 +1427,10 @@ function HNDS.apply_unlock_state_migration()
     if lock_schema_current and destroy_schema_current and chaos_unlock_schema_current then return end
 
     if not (G and G.P_CENTERS
-        and G.P_CENTERS.b_hnds_premiumdeck
+        and G.P_CENTERS.b_hnds_premium_deck
         and G.P_CENTERS.v_hnds_top_shelf
         and G.P_CENTERS.j_hnds_arthur
-        and G.P_CENTERS.j_hnds_jester_in_yellow)
+        and G.P_CENTERS.j_hnds_grim_jester)
     then
         return
     end
@@ -1496,14 +1453,13 @@ function HNDS.apply_unlock_state_migration()
 
     if not destroy_schema_current then
 
-
         profile.career_stats = profile.career_stats or {}
         profile.career_stats[STAT_CARDS_DESTROYED] = 0
         profile.hnds_destroy_stat_schema = DESTROY_STAT_SCHEMA
     end
 
     if not chaos_unlock_schema_current then
-        local chaos = G.P_CENTERS.b_hnds_abstract
+        local chaos = G.P_CENTERS.b_hnds_chaos
         if chaos then chaos.unlocked = false end
         profile.hnds_chaos_unlock_schema = CHAOS_UNLOCK_SCHEMA
     end

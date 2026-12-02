@@ -20,7 +20,7 @@ function HNDS.dark_humor_active()
                 local ability = card.ability
                 local key = card.config and card.config.center and card.config.center.key
                 if carries_effect(key, ability) then return true end
-                local puzzle = ability and ability.hnds_sarmenti_puzzle
+                local puzzle = ability and ability.hnds_billy_puzzle
                 if type(puzzle) == 'table' then
                     if carries_effect(puzzle.primary_center_key, ability) then return true end
                     for _, component in ipairs(puzzle.components or {}) do

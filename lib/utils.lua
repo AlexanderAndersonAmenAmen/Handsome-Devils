@@ -1,4 +1,3 @@
-
 SMODS.Tag:take_ownership('top_up', { min_ante = 3 }, true)
 
 function HNDS.count_drawn_suit(cards, suit)
@@ -26,9 +25,6 @@ function HNDS.threshold_remaining(extra)
     return progress == 0 and threshold or threshold - progress
 end
 
-
-
-
 function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 
 	local suits = {}
@@ -36,7 +32,6 @@ function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 	for k, _ in pairs(SMODS.Suits) do
 		suits[k] = 0
 	end
-
 
 	for _, card in ipairs(scoring_hand or {}) do
 		if not (HNDS.safe_has_any_suit and HNDS.safe_has_any_suit(card) or false) then
@@ -49,7 +44,6 @@ function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 		end
 	end
 
-
 	for _, card in ipairs(scoring_hand or {}) do
 		if HNDS.safe_has_any_suit and HNDS.safe_has_any_suit(card) then
 			for suit, count in pairs(suits) do
@@ -60,7 +54,6 @@ function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 			end
 		end
 	end
-
 
 	local num_suits = 0
 
@@ -73,16 +66,12 @@ function HNDS.get_unique_suits(scoring_hand, bypass_debuff, flush_calc)
 	return num_suits
 end
 
-
--- Challenge bans must apply to tags created by effects as well as the
--- ordinary skip rewards. Some generation paths bypass the game's pool checks.
 function HNDS.is_tag_banned(key)
     if not key or key == 'UNAVAILABLE' then return true end
     local game = G and G.GAME
     if not game then return false end
-    -- Older Baba Yaga saves still contain Extinction's former challenge ban.
-    -- Remove it once; leave other challenges and subsequent external bans alone.
-    if key == 'tag_hnds_extinction_tag' and game.challenge == 'c_hnds_dark_ritual'
+
+    if key == 'tag_hnds_chaos_tag' and game.challenge == 'c_hnds_baba_yaga'
         and game.banned_keys and not game.hnds_chaos_tag_ban_migrated
     then
         game.banned_keys[key] = nil
@@ -91,22 +80,18 @@ function HNDS.is_tag_banned(key)
     local ante = game.round_resets and game.round_resets.ante
     if key == 'tag_top_up' and ante and ante < 3 then return true end
     if game.banned_keys and game.banned_keys[key] then return true end
-    return game.challenge == 'c_hnds_dark_ritual'
-        and HNDS.art_gallery_banned_tags
-        and HNDS.art_gallery_banned_tags[key] == true or false
+    return game.challenge == 'c_hnds_baba_yaga'
+        and HNDS.baba_yaga_banned_tags
+        and HNDS.baba_yaga_banned_tags[key] == true or false
 end
 
--- Art Gallery removes the normal tag availability gates (including
--- min_ante and in_pool restrictions), but never its challenge bans. Build
--- the pool from registered tags only for this challenge; other runs retain
--- Steamodded's original get_current_pool logic and restrictions.
-if type(get_current_pool) == 'function' and not HNDS._art_gallery_tag_pool_wrapped then
-    HNDS._art_gallery_tag_pool_wrapped = true
+if type(get_current_pool) == 'function' and not HNDS._baba_yaga_tag_pool_wrapped then
+    HNDS._baba_yaga_tag_pool_wrapped = true
     local get_current_pool_ref = get_current_pool
     function get_current_pool(_type, ...)
         local pool, pool_key = get_current_pool_ref(_type, ...)
         if _type ~= 'Tag' or not (G and G.GAME
-            and G.GAME.challenge == 'c_hnds_dark_ritual' and G.P_TAGS)
+            and G.GAME.challenge == 'c_hnds_baba_yaga' and G.P_TAGS)
         then
             return pool, pool_key
         end
@@ -122,13 +107,10 @@ if type(get_current_pool) == 'function' and not HNDS._art_gallery_tag_pool_wrapp
             end
         end
 
-        -- Retain native ordering for tags that are normally available.
         for _, key in ipairs(type(pool) == 'table' and pool or {}) do
             add_tag_key(key)
         end
 
-        -- Append normally restricted tags in stable order. This deliberately
-        -- ignores min_ante and in_pool solely while playing Art Gallery.
         local extra = {}
         for key, tag in pairs(G.P_TAGS) do
             if type(key) == 'string' and type(tag) == 'table'
@@ -201,8 +183,10 @@ function HNDS.poll_allowed_tag(seed, exclusions, key_only)
 end
 
 function HNDS.poll_tag(seed, options, exclusions, key_only)
-	if not exclusions and not options then exclusions = { 'tag_boss', 'tag_top_up', 'tag_speed' } end
-
+	if not exclusions and not options then
+        exclusions = { 'tag_top_up', 'tag_speed' }
+        if not HNDS.vanilla_tweak_enabled('tag_boss') then exclusions[#exclusions + 1] = 'tag_boss' end
+    end
 
 	local source_pool = options or get_current_pool('Tag') or {}
 	local excluded = {}
@@ -217,12 +201,9 @@ function HNDS.poll_tag(seed, options, exclusions, key_only)
 		end
 	end
 
-
 	if #pool == 0 then
 		local fallback = G and G.P_TAGS and (G.P_TAGS.tag_handy and 'tag_handy' or G.P_TAGS.tag_double and 'tag_double')
 
-
-		-- A banned Handy Tag must not be used as a fallback in Art Gallery.
         if fallback and not HNDS.is_tag_banned(fallback) then
             if key_only then return fallback end
             return Tag(fallback)
@@ -235,7 +216,6 @@ function HNDS.poll_tag(seed, options, exclusions, key_only)
 	if key_only then return tag_key end
 	local tag = Tag(tag_key)
 	if not tag then return nil end
-
 
 	if tag_key == 'tag_orbital' then
 		local available_hands = {}
@@ -250,9 +230,6 @@ function HNDS.poll_tag(seed, options, exclusions, key_only)
 	return tag
 end
 
-
--- A challenge/other mod can ban every candidate, including fallbacks.
--- Never pass nil to the engine's add_tag().
 function HNDS.add_polled_tag(seed, options, exclusions)
     local tag = HNDS.poll_tag(seed, options, exclusions)
     if not tag then return false end
@@ -272,7 +249,6 @@ function HNDS.joker_slots_full_of_unmovables()
 	return true
 end
 
-
 function HNDS.get_shop_joker_tags()
 	local tag_list = {
 		"tag_foil",
@@ -284,9 +260,8 @@ function HNDS.get_shop_joker_tags()
 		"tag_uncommon",
 		"tag_buffoon",
 		"tag_hnds_cursed_tag",
-		"tag_hnds_extinction_tag", -- Chaos Tag is also an eligible Dream reward.
+		"tag_hnds_chaos_tag",
 	}
-
 
 	if HNDS.mod_loaded and HNDS.mod_loaded('paperback') then
 		table.insert(tag_list, "tag_paperback_dichrome")
@@ -378,8 +353,7 @@ function HNDS.get_shop_joker_tags()
 	return tag_list
 end
 
-
-function reset_dark_idol()
+function reset_false_idol()
 	local ranks = {
 		{ rank = '2', id = 2 }, { rank = '3', id = 3 }, { rank = '4', id = 4 },
 		{ rank = '5', id = 5 }, { rank = '6', id = 6 }, { rank = '7', id = 7 },
@@ -389,8 +363,8 @@ function reset_dark_idol()
 	}
 	local ante = G.GAME.round_resets and G.GAME.round_resets.ante or 0
 	local round = G.GAME.round or 0
-	local picked = pseudorandom_element(ranks, pseudoseed('dark_idol_' .. tostring(ante) .. ':' .. tostring(round))) or ranks[#ranks]
-	G.GAME.current_round.dark_idol = { rank = picked.rank, id = picked.id, suit = 'Spades' }
+	local picked = pseudorandom_element(ranks, pseudoseed('false_idol_' .. tostring(ante) .. ':' .. tostring(round))) or ranks[#ranks]
+	G.GAME.current_round.false_idol = { rank = picked.rank, id = picked.id, suit = 'Spades' }
 end
 
 HNDS.circus_joker_pool = {
@@ -407,17 +381,15 @@ HNDS.circus_joker_pool = {
 	'j_seance',
 	'j_hanging_chad',
 	'j_dusk',
-	'j_hnds_trump_suit',
+	'j_hnds_supersuit',
 	'j_hnds_pot_of_greed'
 }
-
 
 SMODS.current_mod.reset_game_globals = function(run_start)
 	if run_start then
 		G.GAME.ante_stones_scored = 0
-		G.GAME.art_queue = {}
+		G.GAME.art_the_clown_queue = {}
 	end
-
 
 	for _, card in ipairs((G and G.playing_cards) or {}) do
 		if card and card.ability and card.ability.hnds_void_draw then
@@ -428,15 +400,12 @@ SMODS.current_mod.reset_game_globals = function(run_start)
 		end
 	end
 
-
 	if G.GAME.current_round then
 		G.GAME.current_round.hnds_bound_cards_drawn = nil
 		G.GAME.current_round.hnds_bound_cards_prepared = nil
 	end
 
-
-	reset_dark_idol()
-
+	reset_false_idol()
 
 	if HNDS.DeckOrSleeve('circus') then
 		if (G.GAME and G.GAME.blind) or run_start then
@@ -445,7 +414,6 @@ SMODS.current_mod.reset_game_globals = function(run_start)
 				G.hnds_circus_joker.cards[1]:start_dissolve()
 				G.hnds_circus_joker.cards = {}
 			end
-
 
 			local poolcopy = SMODS.shallow_copy(HNDS.circus_joker_pool)
             if HNDS.mp_active and HNDS.mp_active() then
@@ -488,14 +456,12 @@ SMODS.current_mod.custom_card_areas = function (game)
 	end
 end
 
-
 function HNDS.get_key_for_value(t, value)
   for k,v in pairs(t) do
     if v==value then return k end
   end
   return nil
 end
-
 
 function HNDS.DeckOrSleeve(key)
 	local num = 0
@@ -511,13 +477,11 @@ function HNDS.DeckOrSleeve(key)
 	return num > 0 and num or nil
 end
 
-
 function HNDS.sleeve_loc(self, deck_key, vars)
 	local key = self.key
 	if self.get_current_deck_key() == deck_key then key = key .. "_alt" end
 	return { key = key, vars = vars }
 end
-
 
 function HNDS.grant_vouchers(vouchers)
 	for _, v in ipairs(vouchers) do
@@ -534,7 +498,6 @@ function HNDS.grant_vouchers(vouchers)
 	end
 end
 
-
 function HNDS.ban_non_magic_boosters()
 	for _, booster in pairs(G.P_CENTER_POOLS.Booster) do
 		if booster.kind ~= "hnds_magic" then
@@ -543,8 +506,6 @@ function HNDS.ban_non_magic_boosters()
 	end
 end
 
-
--- Remove both visible sticker flags and their hidden curse/copy state.
 function HNDS.clear_rerolled_stickers(card)
     card.ability = card.ability or {}
     local keys = { eternal = true, perishable = true, rental = true, pinned = true }
@@ -561,7 +522,7 @@ function HNDS.clear_rerolled_stickers(card)
     local clear = {}
     for key in pairs(card.ability) do
         if type(key) == 'string' and (key:match('^hnds_curse') or key:match('^hnds_soul')
-            or key:match('^hnds_ancestor_') or key:match('^hnds_jester_')
+            or key:match('^hnds_the_ancestor_') or key:match('^hnds_stressed_')
             or key == 'hnds_eternal_copy_created' or key == 'hnds_bizarre_owner'
             or key == 'hnds_copies_to_create') then clear[#clear + 1] = key end
     end
@@ -575,8 +536,7 @@ end
 
 local function clean_reroll_center(center, original)
     if not center or center.key == original.key or center.rarity ~= original.rarity then return false end
-    -- Ms. Fortune reapplies its intrinsic Curse every update: it cannot be a
-    -- sticker-free result. Do not grant permanent immunity to future stickers.
+
     if center.key == 'j_hnds_ms_fortune' then return false end
     if G.GAME.banned_keys and G.GAME.banned_keys[center.key] then return false end
     if center.in_pool and not center:in_pool({source = 'hnds_clean_reroll'}) then return false end
@@ -592,7 +552,7 @@ end
 function replace_jokers_keep_rarity(jokers)
     if not jokers or #jokers == 0 then return end
     local game, replacements = G.GAME, {}
-    -- Snapshot first: acquisition/removal hooks may modify the Joker area.
+
     for i, card in ipairs(jokers) do
         local original = card.config.center
         local pool = {}
@@ -611,7 +571,7 @@ function replace_jokers_keep_rarity(jokers)
                 if G.GAME ~= game or card.removed or card.REMOVED or card.getting_sliced then return true end
                 local owned = card.added_to_deck
                 if owned then card:remove_from_deck() end
-                -- Remove passive curse bonuses before erasing their bookkeeping.
+
                 if HNDS.sync_curse_bonuses then HNDS.sync_curse_bonuses(card, {remove_from_deck = true}) end
                 local prior = card.hnds_clean_reroll
                 card.hnds_clean_reroll = true

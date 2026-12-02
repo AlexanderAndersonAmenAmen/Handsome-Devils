@@ -19,7 +19,6 @@ function HNDS.cursed_booster_is_unskippable(booster)
     return true
 end
 
-
 function HNDS.open_cursed_pack(opts)
     opts = opts or {}
     if not (G and G.GAME and G.P_CENTERS and G.P_CENTERS.p_hnds_cursed_pack
@@ -28,7 +27,6 @@ function HNDS.open_cursed_pack(opts)
     then
         return false
     end
-
 
     local area = G.play or G.hand or G.jokers
     local booster = SMODS.create_card({
@@ -50,11 +48,9 @@ function HNDS.open_cursed_pack(opts)
     booster.from_tag = opts.from_tag == true
     booster.hnds_cursed_pack_source = opts.source or (booster.from_tag and 'tag' or 'direct')
 
-
     booster.hnds_forced_no_skip = opts.forced == true
         and not (HNDS.joker_slots_full_of_unmovables and HNDS.joker_slots_full_of_unmovables())
 
-    -- If another UI transition still owns card use, preserve the reward.
     if booster.check_use and booster:check_use() then
         if booster.remove then booster:remove() end
         return false
@@ -63,7 +59,6 @@ function HNDS.open_cursed_pack(opts)
     booster:start_materialize()
     return true
 end
-
 
 function HNDS.queue_cursed_pack(opts)
     if not (G and G.GAME) then return false end
@@ -88,7 +83,6 @@ function HNDS.open_pending_cursed_pack_at_shop()
     local pending = game.hnds_cursed_pack_pending
     if not pending or opening[game] then return false end
 
-
     opening[game] = true
     G.E_MANAGER:add_event(Event({
         trigger = 'immediate',
@@ -96,8 +90,7 @@ function HNDS.open_pending_cursed_pack_at_shop()
         func = function()
             opening[game] = nil
             if G.GAME ~= game then return true end
-            -- Retry from the next shop update rather than leave a blocking
-            -- event waiting on a pack that needs player input to close.
+
             if game.PACK_INTERRUPT or (G.STATES and G.STATE ~= G.STATES.SHOP) then return true end
             if HNDS.open_cursed_pack(pending) then
                 game.hnds_cursed_pack_pending = table.remove(game.hnds_cursed_pack_queue or {}, 1)

@@ -17,7 +17,6 @@ end
 
 local function apply_exchange(card, cards)
 
-
     local targets = {}
     for _, target in ipairs(cards or {}) do targets[#targets + 1] = target end
 
@@ -35,7 +34,6 @@ local function apply_exchange(card, cards)
             return true
         end,
     }))
-
 
     G.GAME.hnds_exchange_hand_penalty = (G.GAME.hnds_exchange_hand_penalty or 0) + 1
     G.GAME.round_resets.hands = math.max(1, (G.GAME.round_resets.hands or 1) - 1)
@@ -67,7 +65,6 @@ SMODS.Consumable({
     end,
     can_use = function(self, card)
 
-
         if not (G and G.GAME and G.hand) then return false end
         if not (G.GAME.current_round and G.GAME.current_round.hands_left > 1) then return false end
         if not (G.GAME.round_resets and (G.GAME.round_resets.hands or 0) > 1) then return false end
@@ -76,7 +73,6 @@ SMODS.Consumable({
         then
             return false
         end
-
 
         for _, target in ipairs(G.hand.highlighted) do
             if target and not is_negative(target) then return true end

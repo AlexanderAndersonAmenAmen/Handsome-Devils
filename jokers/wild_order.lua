@@ -6,7 +6,7 @@ end
 function HNDS.reset_wild_order_suit()
     local round = G.GAME.current_round
     local current = HNDS.wild_order_suit()
-    round.hnds_wild_order_suit = HNDS.poll_abstract_suit('hnds_wild_order', current) or current
+    round.hnds_wild_order_suit = HNDS.poll_chaos_suit('hnds_wild_order', current) or current
 end
 
 function HNDS.wild_order_active()

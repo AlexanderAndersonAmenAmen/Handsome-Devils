@@ -36,13 +36,12 @@ local function hnds_card_identity(card)
     return tostring(card.playing_card or card.sort_id or card.ID or card)
 end
 
-function HNDS.is_jevil_wild(card)
+function HNDS.is_jevil(card)
     if not card then return false end
-
 
     local suit = card.base and card.base.suit
     if suit ~= 'Spades' and suit ~= 'Clubs' then return false end
-    if card.ability and card.ability.hnds_jevil_wild then return true end
+    if card.ability and card.ability.hnds_jevil then return true end
     if not (G and G.GAME) then return false end
     local id = hnds_card_identity(card)
     if not id then return false end
@@ -50,8 +49,8 @@ function HNDS.is_jevil_wild(card)
         return true
     end
 
-    if type(G.GAME.hnds_jevil_wild_cards) == 'table' then
-        for _, marked in pairs(G.GAME.hnds_jevil_wild_cards) do
+    if type(G.GAME.hnds_jevil_cards) == 'table' then
+        for _, marked in pairs(G.GAME.hnds_jevil_cards) do
             if type(marked) == 'table' and marked[id] then return true end
         end
     end
@@ -59,7 +58,6 @@ function HNDS.is_jevil_wild(card)
 end
 
 local function hnds_no_suit(card)
-
 
     if HNDS.safe_has_no_suit then return HNDS.safe_has_no_suit(card) end
     return SMODS and SMODS.has_no_suit and SMODS.has_no_suit(card) or false
@@ -69,7 +67,6 @@ local function hnds_no_rank(card)
     if HNDS.safe_has_no_rank then return HNDS.safe_has_no_rank(card) end
     return SMODS and SMODS.has_no_rank and SMODS.has_no_rank(card) or false
 end
-
 
 if SMODS and SMODS.Suit and SMODS.Suits and not SMODS.Suits[JOL_SUIT_KEY] then
     SMODS.Suit {
@@ -84,7 +81,6 @@ if SMODS and SMODS.Suit and SMODS.Suits and not SMODS.Suits[JOL_SUIT_KEY] then
         in_pool = function(self, args) return false end,
     }
 end
-
 
 if SMODS and SMODS.Rank and SMODS.Ranks and not SMODS.Ranks[LEGACY_JOL_RANK_KEY] then
     SMODS.Rank {
@@ -115,7 +111,6 @@ local function hnds_jol_nope(card)
     end
 end
 
-
 if SMODS and type(SMODS.modify_rank) == 'function' and not HNDS._jol_modify_rank_guard then
     HNDS._jol_modify_rank_guard = true
     local modify_rank_ref = SMODS.modify_rank
@@ -139,7 +134,6 @@ if SMODS and type(SMODS.change_base) == 'function' and not HNDS._jol_change_base
             if rank_change or suit_change then
                 hnds_jol_nope(card)
 
-
                 return card
             end
         end
@@ -160,14 +154,12 @@ if Card and type(Card.set_base) == 'function' and not HNDS._jol_set_base_guard t
             if rank_change or suit_change then
                 hnds_jol_nope(self)
 
-
                 base_card = self.config and self.config.card or base_card
             end
         end
         return set_base_ref(self, base_card, ...)
     end
 end
-
 
 if Card and type(Card.get_id) == 'function' and not HNDS._jol_get_id_guard then
     HNDS._jol_get_id_guard = true
@@ -178,11 +170,10 @@ if Card and type(Card.get_id) == 'function' and not HNDS._jol_get_id_guard then
     end
 end
 
-
 if Card and Card.is_suit and not HNDS._special_any_suit_card_hook then
     local is_suit_ref = Card.is_suit
     function Card:is_suit(suit, ...)
-        if HNDS.is_jevil_wild(self) and not hnds_no_suit(self) then return true end
+        if HNDS.is_jevil(self) and not hnds_no_suit(self) then return true end
         return is_suit_ref(self, suit, ...)
     end
     HNDS._special_any_suit_card_hook = true
@@ -191,12 +182,11 @@ end
 if SMODS and SMODS.has_any_suit and not HNDS._special_any_suit_smods_hook then
     local has_any_suit_ref = SMODS.has_any_suit
     function SMODS.has_any_suit(card, ...)
-        if HNDS.is_jevil_wild(card) and not hnds_no_suit(card) then return true end
+        if HNDS.is_jevil(card) and not hnds_no_suit(card) then return true end
         return has_any_suit_ref(card, ...)
     end
     HNDS._special_any_suit_smods_hook = true
 end
-
 
 if Card and type(Card.get_chip_x_mult) == 'function' and not HNDS._jol_xmult_hook then
     HNDS._jol_xmult_hook = true
@@ -214,7 +204,6 @@ if Card and type(Card.get_chip_x_mult) == 'function' and not HNDS._jol_xmult_hoo
     end
 end
 
-
 if Card and type(Card.get_chip_bonus) == 'function' and not HNDS._jol_chip_bonus_hook then
     HNDS._jol_chip_bonus_hook = true
     local get_chip_bonus_ref = Card.get_chip_bonus
@@ -231,7 +220,6 @@ if Card and type(Card.get_chip_bonus) == 'function' and not HNDS._jol_chip_bonus
         return ((table and table.unpack) or unpack)(results, 2, results.n)
     end
 end
-
 
 if Card and type(Card.generate_UIBox_ability_table) == 'function' and not HNDS._jol_ui_hook then
     HNDS._jol_ui_hook = true
@@ -338,7 +326,6 @@ if Card and type(Card.generate_UIBox_ability_table) == 'function' and not HNDS._
     end
 end
 
-
 if Card and Card.set_ability and not HNDS._jol_set_ability_hook then
     local set_ability_ref = Card.set_ability
     function Card:set_ability(...)
@@ -349,7 +336,6 @@ if Card and Card.set_ability and not HNDS._jol_set_ability_hook then
     end
     HNDS._jol_set_ability_hook = true
 end
-
 
 if type(copy_card) == 'function' and not HNDS._jol_copy_card_hook then
     local copy_card_ref = copy_card
@@ -415,7 +401,6 @@ function HNDS.destroy_jack_of_lanterns(owner)
     end
 end
 
-
 if type(create_UIBox_customize_deck) == 'function' and not HNDS._jol_customize_deck_options_hook then
     HNDS._jol_customize_deck_options_hook = true
     local create_UIBox_customize_deck_ref = create_UIBox_customize_deck
@@ -432,8 +417,8 @@ if type(create_UIBox_customize_deck) == 'function' and not HNDS._jol_customize_d
                     local filtered = {}
                     for _, suit in ipairs(list) do
                         local suit_key = suit and suit.key
-                        local is_chaos_suit = suit_key and HNDS.is_abstract_suit_key
-                            and HNDS.is_abstract_suit_key(suit_key)
+                        local is_chaos_suit = suit_key and HNDS.is_chaos_suit_key
+                            and HNDS.is_chaos_suit_key(suit_key)
                         if not (suit_key == JOL_SUIT_KEY or is_chaos_suit) then
                             filtered[#filtered + 1] = suit
                         end
@@ -447,7 +432,6 @@ if type(create_UIBox_customize_deck) == 'function' and not HNDS._jol_customize_d
 
         local results = HNDS.pack(pcall(create_UIBox_customize_deck_ref, ...))
 
-
         if suit_class and scoped_obj_list and suit_class.obj_list == scoped_obj_list then
             suit_class.obj_list = obj_list_ref
         end
@@ -456,7 +440,6 @@ if type(create_UIBox_customize_deck) == 'function' and not HNDS._jol_customize_d
         return ((table and table.unpack) or unpack)(results, 2, results.n)
     end
 end
-
 
 function HNDS.prepare_jol_deck_preview(visible_suit)
     if type(visible_suit) ~= 'table' then return 4 end
@@ -480,7 +463,6 @@ function HNDS.hide_jol_suit_tally(hidden_suits)
         hidden_suits[JOL_SUIT_KEY] = true
     end
 end
-
 
 function HNDS.jol_preview_rank_key(card)
     if card and HNDS.is_jack_of_lanterns(card) then return 'Jack' end

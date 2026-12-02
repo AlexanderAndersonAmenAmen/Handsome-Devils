@@ -1,4 +1,3 @@
--- Retriggers are requests, not charges. Commit only after a useful result.
 local unpack_values = table.unpack or unpack
 local function key(c) return c and c.config and c.config.center and c.config.center.key end
 local function live(c) return c and not c.debuff and not c.removed and not c.REMOVED and not c.getting_sliced end
@@ -15,7 +14,7 @@ function HNDS.retrigger_neighbor(source, direction)
     for i, c in ipairs(cards) do
         if c == source then
             i = i + direction
-            while cards[i] and key(cards[i]) == 'j_hnds_handsome' and live(cards[i]) do i = i + direction end
+            while cards[i] and key(cards[i]) == 'j_hnds_handsome_devil' and live(cards[i]) do i = i + direction end
             return cards[i]
         end
     end
@@ -33,12 +32,12 @@ local function blocked(target, ctx)
     if k == 'j_invisible' and not ctx.selling_self then return true end
     if k == 'j_jodiac' and not (ctx.selling_self or ctx.selling_card and ctx.card == target) then return true end
     if ctx.hnds_acquisition then return ctx.hnds_acquisition ~= target end
-    if k == 'j_hnds_death' or k == 'j_hnds_demented' or k == 'j_hnds_time_fcked_joker'
-        or k == 'j_hnds_arthur' or k == 'j_hnds_handsome' or k == 'j_hnds_walking_joke'
-        or k == 'j_hnds_coffee_break' or k == 'j_hnds_jester_in_yellow' then return true end
+    if k == 'j_hnds_death' or k == 'j_hnds_demented_joker' or k == 'j_hnds_time_fcked_joker'
+        or k == 'j_hnds_arthur' or k == 'j_hnds_handsome_devil' or k == 'j_hnds_walking_joke'
+        or k == 'j_hnds_cup_of_joe' or k == 'j_hnds_grim_jester' then return true end
     if k == 'j_hnds_public_nuisance' then return not ctx.after end
-    if k == 'j_hnds_war' or k == 'j_hnds_color_of_madness' or k == 'j_hnds_krusty'
-        or k == 'j_hnds_creepy' then return true end
+    if k == 'j_hnds_war' or k == 'j_hnds_color_of_madness' or k == 'j_hnds_clown_krusty'
+        or k == 'j_hnds_creepy_joker' then return true end
     if k == 'j_hnds_fun_pilled' and (ctx.selling_self or ctx.selling_card) then return true end
     if k == 'j_hnds_big_d' and ctx.setting_blind then return true end
 end
@@ -46,13 +45,11 @@ end
 function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     local ctx, target = context.other_context, context.other_card
     if not ctx or SMODS.no_resolve or in_flight[resource] or not live(resource) or not live(target) or blocked(target, ctx) then return end
-    if kind == 'joke' and key(target) == 'j_hnds_art' then return end
+    if kind == 'joke' and key(target) == 'j_hnds_art_the_clown' then return end
     if ctx.hnds_acquisition and kind == 'joke' and key(target) ~= 'j_hnds_ms_fortune' then return end
     local effect = context.other_ret and context.other_ret.jokers
     if effect and effect.no_retrigger then return end
-    -- A repetition query must actually return playing-card repetitions.
-    -- Re-running scoring/probability effects here can feed invalid entries
-    -- back into Steamodded's red-seal repetition loop.
+
     if ctx.repetition and not (effect and type(effect.repetitions) == 'number'
         and effect.repetitions > 0) then return end
     count = math.max(0, math.floor(count or 0))
@@ -66,7 +63,8 @@ function HNDS.request_safe_retriggers(resource, source, context, count, kind)
     if not batch then batch = {}; pending[ctx] = batch end
     batch[target] = batch[target] or {}
     batch[target][source] = {resource = resource, kind = kind, remaining = count}
-    return {repetitions = count, card = source, message = localize('k_again_ex')}
+    local message_key = key(resource) == 'j_hnds_arthur' and 'k_hnds_quote_arthur' or 'k_again_ex'
+    return {repetitions = count, card = source, message = localize(message_key)}
 end
 
 local function charge(request)
@@ -186,9 +184,11 @@ local function calculate(card, ctx, ...)
     local repeat_call = ctx.retrigger_joker and true or false
     if ctx.hnds_acquisition then
         if ctx.hnds_acquisition ~= card or ctx.blueprint or not live(card) then return end
-        if not repeat_call then return message('k_upgrade_ex') end
-        if k == 'j_hnds_bizzare_joker' then
-            if HNDS.bizarre_extra_child(card) then return message('k_plus_joker') end
+        if not repeat_call then
+            return message(k == 'j_hnds_bizarre_joker' and 'k_hnds_quote_bizarre_joker' or 'k_upgrade_ex')
+        end
+        if k == 'j_hnds_bizarre_joker' then
+            if HNDS.bizarre_extra_child(card) then return message('k_hnds_quote_bizarre_joker') end
         elseif k == 'j_hnds_headless_joker' then
             if HNDS.add_jack_of_lanterns(card, extra.owner_id) then return message('k_hnds_head_added') end
         elseif k == 'j_hnds_ms_fortune' then
@@ -202,11 +202,11 @@ local function calculate(card, ctx, ...)
     if ctx.hnds_conquest_win then
         if k ~= 'j_hnds_conquest' or ctx.blueprint or not live(card) then return end
         if repeat_call then extra.hnds_retrigger_xmult = (extra.hnds_retrigger_xmult or 0) + (extra.xmult_gain or 0.25) end
-        return message('k_upgrade_ex', G.C.MULT)
+        return message('k_hnds_quote_conquest', G.C.MULT)
     end
     if ctx.hnds_energized_score then
         if k ~= 'j_hnds_energized' or ctx.blueprint or not live(card) then return end
-        if not repeat_call then return message('k_again_ex') end
+        if not repeat_call then return message('k_hnds_quote_energized') end
         local held, scoring = ctx.hnds_energized_score.card, ctx.hnds_energized_score.context
         if not live(held) or held.area ~= G.hand then return end
         local old = HNDS.energized_retrigger_scoring
@@ -215,7 +215,7 @@ local function calculate(card, ctx, ...)
         local ok, err = pcall(SMODS.score_card, held, clone)
         HNDS.energized_retrigger_scoring = old
         if not ok then error(err) end
-        return message('k_again_ex')
+        return message('k_hnds_quote_energized')
     end
     if k == 'j_invisible' and ctx.selling_self and not ctx.blueprint then
         if (card.ability.invis_rounds or 0) < card.ability.extra or not live(card) then return end
@@ -235,15 +235,15 @@ local function calculate(card, ctx, ...)
         copied:add_to_deck(); G.jokers:emplace(copied)
         return message('k_duplicated_ex')
     end
-    if k == 'j_hnds_art' and ctx.selling_self and not ctx.blueprint then
+    if k == 'j_hnds_art_the_clown' and ctx.selling_self and not ctx.blueprint then
         if repeat_call then
             if not s.tag or not G.P_TAGS[s.tag] or HNDS.is_tag_banned(s.tag) then return end
-            local tag = HNDS.poll_tag('hnds_art_repeat', {s.tag})
-            if tag then add_tag(tag); return message('k_hnds_plus_tag') end
+            local tag = HNDS.poll_tag('hnds_art_the_clown_repeat', {s.tag})
+            if tag then add_tag(tag); return message('k_hnds_quote_art_the_clown') end
             return
         end
         local result = HNDS.pack(calculate_ref(card, ctx, ...))
-        s.tag = card.ability.hnds_art_tag
+        s.tag = card.ability.hnds_art_the_clown_tag
         return unpack_values(result,1,result.n)
     end
     if k == 'j_jodiac' and (ctx.selling_self or ctx.selling_card and ctx.card == card) and not ctx.blueprint then
@@ -315,7 +315,7 @@ function Card:calculate_joker(ctx,...)
         if request.remaining<=0 or not live(resource) or not live(self) then return end
         local available=request.kind=='joke' and resource.ability.extra.jokes or resource.ability.extra.sips
         if request.kind~='free' and (available or 0) - (reserved[resource] or 0) <= 0 then return end
-        -- A held-card scoring retrigger can cause nested Joker evaluation.
+
         if in_flight[resource] then return end
         in_flight[resource]=true
     end

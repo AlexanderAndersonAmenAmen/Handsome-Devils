@@ -36,7 +36,7 @@ local function probability_text(value, seen)
     seen = seen or {}
     if seen[value] then return false end
     seen[value] = true
-    -- Steamodded also supports multiple description boxes (nested arrays).
+
     for _, part in ipairs(value) do
         if probability_text(part, seen) then return true end
     end

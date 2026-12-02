@@ -13,7 +13,6 @@ SMODS.Tag {
             G.CONTROLLER.locks[lock] = true
             tag:yep('+', G.C.SECONDARY_SET.Planet, function()
 
-
                 local magic_keys = {}
                 for i = 1, 6 do
                     local candidate = 'p_hnds_magic_' .. i

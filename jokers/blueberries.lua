@@ -34,7 +34,7 @@ SMODS.Joker({
             if card.ability.extra.berries == 0 then
                 SMODS.destroy_cards({ card }, { pinch_anim = true })
             end
-            return { message = localize("k_hnds_destroyed"), colour = G.C.CHIPS }
+            return { message = localize('k_hnds_quote_blueberries'), colour = G.C.CHIPS }
         end
     end,
     attributes = { "chips", "food" },

@@ -1,7 +1,7 @@
 HNDS = HNDS or {}
 
 local unpack_values = (table and table.unpack) or unpack
-local PUZZLE_KEY = 'hnds_sarmenti_puzzle'
+local PUZZLE_KEY = 'hnds_billy_puzzle'
 local MASK_KEYS = {
     [1] = 'hnds_billy_mask_tl',
     [2] = 'hnds_billy_mask_tr',
@@ -52,7 +52,7 @@ local function hnds_puzzle(card)
     return card and card.ability and card.ability[PUZZLE_KEY]
 end
 
-function HNDS.is_sarmenti_piece(card)
+function HNDS.is_billy_piece(card)
     return type(hnds_puzzle(card)) == 'table'
 end
 
@@ -81,8 +81,8 @@ end
 
 local function hnds_next_piece_order()
     if not (G and G.GAME) then return 1 end
-    G.GAME.hnds_sarmenti_piece_order = (tonumber(G.GAME.hnds_sarmenti_piece_order) or 0) + 1
-    return G.GAME.hnds_sarmenti_piece_order
+    G.GAME.hnds_billy_piece_order = (tonumber(G.GAME.hnds_billy_piece_order) or 0) + 1
+    return G.GAME.hnds_billy_piece_order
 end
 
 local function hnds_is_runtime_atlas_name(name)
@@ -164,24 +164,6 @@ local function hnds_snapshot_primary(card)
     }
 end
 
-local function hnds_snapshot_component(card, piece, order)
-    local ability = hnds_copy(card and card.ability or {})
-    ability[PUZZLE_KEY] = nil
-    return {
-        piece = piece,
-        order = order,
-        center_key = hnds_center_key(card),
-        ability = ability,
-        edition = hnds_copy(card and card.edition),
-        art = hnds_snapshot_art(card),
-        base_cost = card and card.base_cost,
-        extra_cost = card and card.extra_cost,
-        cost = card and card.cost,
-        sell_cost = card and card.sell_cost,
-        sell_cost_label = card and card.sell_cost_label,
-    }
-end
-
 local function hnds_piece_set(card)
     local set = {}
     local puzzle = hnds_puzzle(card)
@@ -193,24 +175,14 @@ local function hnds_piece_set(card)
     return set
 end
 
-function HNDS.sarmenti_piece_count(card)
+function HNDS.billy_piece_count(card)
     local n = 0
     for _ in pairs(hnds_piece_set(card)) do n = n + 1 end
     return n
 end
 
-function HNDS.sarmenti_current_progress()
-    local best = 0
-    for _, joker in ipairs((G and G.jokers and G.jokers.cards) or {}) do
-        if HNDS.is_sarmenti_piece(joker) and not joker.hnds_sarmenti_removed then
-            best = math.max(best, HNDS.sarmenti_piece_count(joker))
-        end
-    end
-    return math.min(4, best)
-end
-
 local function hnds_compatible_groups(a, b)
-    if not (HNDS.is_sarmenti_piece(a) and HNDS.is_sarmenti_piece(b)) or a == b then return false end
+    if not (HNDS.is_billy_piece(a) and HNDS.is_billy_piece(b)) or a == b then return false end
     local pa, pb = hnds_piece_set(a), hnds_piece_set(b)
     for piece in pairs(pa) do
         if pb[piece] then return false end
@@ -223,10 +195,10 @@ local function hnds_compatible_groups(a, b)
     return false
 end
 
-function HNDS.sarmenti_piece_can_attach(card)
-    if not (HNDS.is_sarmenti_piece(card) and G and G.jokers and G.jokers.cards) then return false end
+function HNDS.billy_piece_can_attach(card)
+    if not (HNDS.is_billy_piece(card) and G and G.jokers and G.jokers.cards) then return false end
     for _, joker in ipairs(G.jokers.cards) do
-        if joker ~= card and not joker.hnds_sarmenti_removed and hnds_compatible_groups(card, joker) then
+        if joker ~= card and not joker.hnds_billy_removed and hnds_compatible_groups(card, joker) then
             return true
         end
     end
@@ -289,7 +261,6 @@ local function hnds_collection_preview(card)
     return config and config.collection == true
 end
 
-
 local function hnds_release_graphics_object(object)
     if not object or type(object.release) ~= 'function' then return end
     local ok, released = pcall(function()
@@ -298,9 +269,9 @@ local function hnds_release_graphics_object(object)
     if not ok or not released then pcall(object.release, object) end
 end
 
-function HNDS.sarmenti_release_composite(card)
+function HNDS.billy_release_composite(card)
     if not card then return end
-    local canvas = card.hnds_sarmenti_composite_canvas
+    local canvas = card.hnds_billy_composite_canvas
     local atlas_name = hnds_runtime_atlas_name(card)
     local atlas = G and G.ASSET_ATLAS and G.ASSET_ATLAS[atlas_name]
 
@@ -322,14 +293,14 @@ function HNDS.sarmenti_release_composite(card)
         G.ASSET_ATLAS[atlas_name] = nil
     end
     hnds_release_graphics_object(canvas)
-    card.hnds_sarmenti_composite_canvas = nil
+    card.hnds_billy_composite_canvas = nil
     hnds_composite_cards[card] = nil
     if hnds_composite_owners[atlas_name] == card then
         hnds_composite_owners[atlas_name] = nil
     end
 end
 
-function HNDS.sarmenti_cleanup_orphaned_runtime_atlases()
+function HNDS.billy_cleanup_orphaned_runtime_atlases()
     if not (G and G.ASSET_ATLAS) then return end
     for key, atlas in pairs(G.ASSET_ATLAS) do
         if hnds_is_runtime_atlas_name(key) and not hnds_composite_owners[key] then
@@ -339,10 +310,10 @@ function HNDS.sarmenti_cleanup_orphaned_runtime_atlases()
     end
 end
 
-function HNDS.sarmenti_cleanup_runtime_atlases()
+function HNDS.billy_cleanup_runtime_atlases()
     if not (G and G.ASSET_ATLAS) then return end
     for card in pairs(hnds_composite_cards) do
-        HNDS.sarmenti_release_composite(card)
+        HNDS.billy_release_composite(card)
     end
     for key, atlas in pairs(G.ASSET_ATLAS) do
         if hnds_is_runtime_atlas_name(key) then
@@ -353,7 +324,7 @@ function HNDS.sarmenti_cleanup_runtime_atlases()
     end
 end
 
-function HNDS.sarmenti_rebuild_composite(card)
+function HNDS.billy_rebuild_composite(card)
     local puzzle = hnds_puzzle(card)
     if not (puzzle and card and card.children and card.children.center and love and love.graphics) then return false end
     if hnds_collection_preview(card) then return false end
@@ -440,9 +411,9 @@ function HNDS.sarmenti_rebuild_composite(card)
         px = w,
         py = h,
     }
-    local old_canvas = card.hnds_sarmenti_composite_canvas
+    local old_canvas = card.hnds_billy_composite_canvas
     G.ASSET_ATLAS[atlas_name] = runtime_atlas
-    card.hnds_sarmenti_composite_canvas = final
+    card.hnds_billy_composite_canvas = final
     hnds_composite_cards[card] = true
     hnds_composite_owners[atlas_name] = card
     card.children.center.atlas = runtime_atlas
@@ -454,7 +425,7 @@ function HNDS.sarmenti_rebuild_composite(card)
     if old_canvas and old_canvas ~= final then
         hnds_release_graphics_object(old_canvas)
     end
-    card.hnds_sarmenti_composite_dirty = nil
+    card.hnds_billy_composite_dirty = nil
     return true
 end
 
@@ -495,7 +466,7 @@ local function hnds_strip_piece_spawn_modifiers(card)
 end
 
 local function hnds_mark_piece(card, piece)
-    if not (card and hnds_can_be_puzzle_piece(card) and not HNDS.is_sarmenti_piece(card)) then return false end
+    if not (card and hnds_can_be_puzzle_piece(card) and not HNDS.is_billy_piece(card)) then return false end
     hnds_strip_piece_spawn_modifiers(card)
     card.ability = card.ability or {}
     card.ability[PUZZLE_KEY] = {
@@ -511,16 +482,16 @@ local function hnds_mark_piece(card, piece)
         expired = false,
         completed = false,
     }
-    if HNDS.sarmenti_clear_piece_stickers then HNDS.sarmenti_clear_piece_stickers(card) end
-    HNDS.sarmenti_refresh_blueprint_compat(card)
-    card.hnds_sarmenti_composite_dirty = true
-    HNDS.sarmenti_rebuild_composite(card)
+    if HNDS.billy_clear_piece_stickers then HNDS.billy_clear_piece_stickers(card) end
+    HNDS.billy_refresh_blueprint_compat(card)
+    card.hnds_billy_composite_dirty = true
+    HNDS.billy_rebuild_composite(card)
     if type(card.set_cost) == 'function' then card:set_cost() end
     return true
 end
 
 local function hnds_random_piece(card)
-    local seed = 'hnds_sarmenti_piece_' .. tostring(G and G.GAME and (G.GAME.hnds_sarmenti_piece_order or 0) or 0)
+    local seed = 'hnds_billy_piece_' .. tostring(G and G.GAME and (G.GAME.hnds_billy_piece_order or 0) or 0)
         .. '_' .. tostring(card and (card.sort_id or card.ID) or 0)
     if pseudorandom_element and pseudoseed then
         local piece = pseudorandom_element({ 1, 2, 3, 4 }, pseudoseed(seed))
@@ -529,19 +500,19 @@ local function hnds_random_piece(card)
     return math.max(1, math.min(4, math.floor((pseudorandom and pseudorandom(seed) or math.random()) * 4) + 1))
 end
 
-local SARMENTI_SHOP_PIECE_ODDS = 2
+local BILLY_SHOP_PIECE_ODDS = 2
 
 function HNDS.billy_try_roll_shop_card(target, source_billy)
     if not (G and G.GAME and target and hnds_can_be_puzzle_piece(target)) then return false end
     if G.shop_jokers and target.area and target.area ~= G.shop_jokers then return false end
-    if HNDS.is_sarmenti_piece(target) then return false end
+    if HNDS.is_billy_piece(target) then return false end
 
     target.ability = target.ability or {}
-    if target.ability.hnds_sarmenti_shop_piece_roll_checked then return false end
-    target.ability.hnds_sarmenti_shop_piece_roll_checked = true
+    if target.ability.hnds_billy_shop_piece_roll_checked then return false end
+    target.ability.hnds_billy_shop_piece_roll_checked = true
 
-    local roll = pseudorandom and pseudorandom('hnds_sarmenti_shop_piece') or math.random()
-    if roll >= (1 / SARMENTI_SHOP_PIECE_ODDS) then return false end
+    local roll = pseudorandom and pseudorandom('hnds_billy_shop_piece') or math.random()
+    if roll >= (1 / BILLY_SHOP_PIECE_ODDS) then return false end
     local marked = hnds_mark_piece(target, hnds_random_piece(target))
     if marked then
         local puzzle = hnds_puzzle(target)
@@ -587,13 +558,13 @@ local function hnds_piece_blueprint_compatible(center, ability)
     return true
 end
 
-function HNDS.sarmenti_blueprint_compatible(card)
+function HNDS.billy_blueprint_compatible(card)
     local puzzle = hnds_puzzle(card)
     local center = card and card.config and card.config.center
     if not puzzle then return hnds_piece_blueprint_compatible(center, card and card.ability) end
 
     center = G.P_CENTERS[puzzle.primary_center_key or hnds_center_key(card)]
-        or card.hnds_sarmenti_blueprint_base or center
+        or card.hnds_billy_blueprint_base or center
     if not hnds_piece_blueprint_compatible(center, card.ability) then return false end
     for _, snap in ipairs(puzzle.components or {}) do
         if not hnds_piece_blueprint_compatible(hnds_component_center(snap), snap.ability) then return false end
@@ -601,29 +572,29 @@ function HNDS.sarmenti_blueprint_compatible(card)
     return true
 end
 
-function HNDS.sarmenti_refresh_blueprint_compat(card)
-    if not (card and card.config) or card.hnds_sarmenti_component_guard then return end
+function HNDS.billy_refresh_blueprint_compat(card)
+    if not (card and card.config) or card.hnds_billy_component_guard then return end
     local puzzle = hnds_puzzle(card)
-    local proxy = card.hnds_sarmenti_blueprint_center
+    local proxy = card.hnds_billy_blueprint_center
     if not puzzle then
-        if proxy and card.config.center == proxy then card.config.center = card.hnds_sarmenti_blueprint_base end
-        card.hnds_sarmenti_blueprint_center = nil
-        card.hnds_sarmenti_blueprint_base = nil
+        if proxy and card.config.center == proxy then card.config.center = card.hnds_billy_blueprint_base end
+        card.hnds_billy_blueprint_center = nil
+        card.hnds_billy_blueprint_base = nil
         return
     end
 
     local center = G.P_CENTERS[puzzle.primary_center_key or hnds_center_key(card)]
-        or card.hnds_sarmenti_blueprint_base or card.config.center
-    local compatible = HNDS.sarmenti_blueprint_compatible(card)
+        or card.hnds_billy_blueprint_base or card.config.center
+    local compatible = HNDS.billy_blueprint_compatible(card)
     if compatible then
         card.config.center = center
-        card.hnds_sarmenti_blueprint_center = nil
-        card.hnds_sarmenti_blueprint_base = nil
+        card.hnds_billy_blueprint_center = nil
+        card.hnds_billy_blueprint_base = nil
     else
-        if not proxy or card.hnds_sarmenti_blueprint_base ~= center then
+        if not proxy or card.hnds_billy_blueprint_base ~= center then
             proxy = setmetatable({blueprint_compat = false}, {__index = center})
-            card.hnds_sarmenti_blueprint_center = proxy
-            card.hnds_sarmenti_blueprint_base = center
+            card.hnds_billy_blueprint_center = proxy
+            card.hnds_billy_blueprint_base = center
         end
         card.config.center = proxy
     end
@@ -673,8 +644,8 @@ local function hnds_with_component(card, snap, callback)
     card.cost = snap.cost
     card.sell_cost = snap.sell_cost
     card.sell_cost_label = snap.sell_cost_label
-    card.hnds_sarmenti_component_guard = true
-    card.hnds_sarmenti_component_snapshot = snap
+    card.hnds_billy_component_guard = true
+    card.hnds_billy_component_snapshot = snap
 
     local packed = HNDS.pack(pcall(callback))
     local n = packed.n
@@ -697,14 +668,14 @@ local function hnds_with_component(card, snap, callback)
     card.sell_cost = saved.sell_cost
     card.sell_cost_label = saved.sell_cost_label
     card.added_to_deck = saved.added_to_deck
-    card.hnds_sarmenti_component_guard = nil
-    card.hnds_sarmenti_component_snapshot = nil
+    card.hnds_billy_component_guard = nil
+    card.hnds_billy_component_snapshot = nil
 
     if not packed[1] then error(packed[2], 0) end
     return unpack_values(packed, 2, n)
 end
 
-HNDS.sarmenti_with_component = hnds_with_component
+HNDS.billy_with_component = hnds_with_component
 
 local function hnds_edition_center(edition)
     if type(edition) ~= 'table' or not (G and G.P_CENTERS) then return nil end
@@ -777,8 +748,8 @@ local function hnds_visual_edition(card)
     return hnds_copy(best)
 end
 
-function HNDS.sarmenti_refresh_visual_edition(card)
-    if not HNDS.is_sarmenti_piece(card) then return end
+function HNDS.billy_refresh_visual_edition(card)
+    if not HNDS.is_billy_piece(card) then return end
     card.edition = hnds_visual_edition(card)
 end
 
@@ -800,8 +771,8 @@ local function hnds_component_list_from_card(card)
 end
 
 hnds_destroy = function(card)
-    if not card or card.hnds_sarmenti_removed then return end
-    card.hnds_sarmenti_removed = true
+    if not card or card.hnds_billy_removed then return end
+    card.hnds_billy_removed = true
 
     if card.added_to_deck and type(card.remove_from_deck) == 'function' then
         pcall(card.remove_from_deck, card)
@@ -819,7 +790,7 @@ hnds_destroy = function(card)
     end
 end
 
-local HNDS_SARMENTI_EFFECT_REFERENCE_KEYS = {
+local HNDS_BILLY_EFFECT_REFERENCE_KEYS = {
     card = true,
     juice_card = true,
     message_card = true,
@@ -843,7 +814,7 @@ end
 local function hnds_merge_effect_value(dst, src, key)
     if src == nil then return dst end
     if dst == nil then
-        if HNDS_SARMENTI_EFFECT_REFERENCE_KEYS[key] then return src end
+        if HNDS_BILLY_EFFECT_REFERENCE_KEYS[key] then return src end
         if type(src) == 'table' then
             if getmetatable(src) ~= nil and key ~= nil then return src end
             local out = {}
@@ -867,7 +838,7 @@ local function hnds_merge_effect_value(dst, src, key)
         end
     end
     if td == 'table' and ts == 'table' then
-        if key == 'colour' or key == 'color' or HNDS_SARMENTI_EFFECT_REFERENCE_KEYS[key] then return dst end
+        if key == 'colour' or key == 'color' or HNDS_BILLY_EFFECT_REFERENCE_KEYS[key] then return dst end
         if getmetatable(dst) ~= nil or getmetatable(src) ~= nil then
             local ok, combined
             if hnds_is_x_effect_key(key) then
@@ -906,7 +877,7 @@ local function hnds_merge_packed_results(base, extra)
 end
 
 local function hnds_status(card, count)
-    if not card or card.hnds_sarmenti_removed then return end
+    if not card or card.hnds_billy_removed then return end
     local message = count >= 4 and 'Completed!' or (tostring(count) .. '/4')
     if card_eval_status_text then
         card_eval_status_text(card, 'extra', nil, nil, nil, {
@@ -917,8 +888,8 @@ local function hnds_status(card, count)
 end
 
 local function hnds_snap_remove(card, survivor)
-    if not card or card.hnds_sarmenti_removed then return end
-    card.hnds_sarmenti_removed = true
+    if not card or card.hnds_billy_removed then return end
+    card.hnds_billy_removed = true
     if survivor and card.T and survivor.T then
         card.T.x, card.T.y = survivor.T.x, survivor.T.y
         if card.VT and survivor.VT then
@@ -948,8 +919,8 @@ local function hnds_fuse_two(a, b)
     survivor_puzzle.components = survivor_puzzle.components or {}
     for _, snap in ipairs(incoming) do
         survivor_puzzle.components[#survivor_puzzle.components + 1] = snap
-        if survivor.added_to_deck and HNDS._sarmenti_apply_component_add then
-            HNDS._sarmenti_apply_component_add(survivor, snap)
+        if survivor.added_to_deck and HNDS._billy_apply_component_add then
+            HNDS._billy_apply_component_add(survivor, snap)
         end
     end
 
@@ -958,12 +929,12 @@ local function hnds_fuse_two(a, b)
     end)
     survivor_puzzle.rounds_remaining = 2
     survivor_puzzle.expired = false
-    HNDS.sarmenti_refresh_blueprint_compat(survivor)
-    HNDS.sarmenti_refresh_visual_edition(survivor)
-    if HNDS.sarmenti_refresh_sell_cost then HNDS.sarmenti_refresh_sell_cost(survivor) end
+    HNDS.billy_refresh_blueprint_compat(survivor)
+    HNDS.billy_refresh_visual_edition(survivor)
+    if HNDS.billy_refresh_sell_cost then HNDS.billy_refresh_sell_cost(survivor) end
     if SMODS and type(SMODS.recalc_debuff) == 'function' then pcall(SMODS.recalc_debuff, survivor) end
-    survivor.hnds_sarmenti_composite_dirty = true
-    HNDS.sarmenti_rebuild_composite(survivor)
+    survivor.hnds_billy_composite_dirty = true
+    HNDS.billy_rebuild_composite(survivor)
     if survivor.juice_up then survivor:juice_up(0.4, 0.4) end
     return survivor
 end
@@ -971,10 +942,10 @@ end
 local function hnds_fuse_all(card)
     local current = card
     local changed = true
-    while changed and current and not current.hnds_sarmenti_removed do
+    while changed and current and not current.hnds_billy_removed do
         changed = false
         for _, other in ipairs((G and G.jokers and G.jokers.cards) or {}) do
-            if other ~= current and not other.hnds_sarmenti_removed and hnds_compatible_groups(current, other) then
+            if other ~= current and not other.hnds_billy_removed and hnds_compatible_groups(current, other) then
                 current = hnds_fuse_two(current, other)
                 changed = true
                 break
@@ -984,12 +955,12 @@ local function hnds_fuse_all(card)
     return current
 end
 
-function HNDS.sarmenti_handle_bought_piece(card)
-    if not (card and HNDS.is_sarmenti_piece(card) and not card.hnds_sarmenti_removed) then return end
+function HNDS.billy_handle_bought_piece(card)
+    if not (card and HNDS.is_billy_piece(card) and not card.hnds_billy_removed) then return end
     hnds_sync_single_primary_sell(card)
     local result = hnds_fuse_all(card)
-    if not result or result.hnds_sarmenti_removed then return end
-    local count = HNDS.sarmenti_piece_count(result)
+    if not result or result.hnds_billy_removed then return end
+    local count = HNDS.billy_piece_count(result)
     hnds_status(result, count)
     if count >= 4 then
         local puzzle = hnds_puzzle(result)
@@ -1040,35 +1011,35 @@ local function hnds_append_edition_tooltips(full_UI_table, card)
 end
 
 if Card then
-    if type(Card.load) == 'function' and not Card._hnds_sarmenti_load_wrapped then
-        Card._hnds_sarmenti_load_wrapped = true
+    if type(Card.load) == 'function' and not Card._hnds_billy_load_wrapped then
+        Card._hnds_billy_load_wrapped = true
         local load_ref = Card.load
         function Card:load(...)
             local results = HNDS.pack(load_ref(self, ...))
-            HNDS.sarmenti_refresh_blueprint_compat(self)
+            HNDS.billy_refresh_blueprint_compat(self)
             return unpack_values(results, 1, results.n)
         end
     end
 
-    if type(Card.remove) == 'function' and not Card._hnds_sarmenti_remove_wrapped then
-        Card._hnds_sarmenti_remove_wrapped = true
+    if type(Card.remove) == 'function' and not Card._hnds_billy_remove_wrapped then
+        Card._hnds_billy_remove_wrapped = true
         local remove_ref = Card.remove
         function Card:remove(...)
-            HNDS.sarmenti_release_composite(self)
+            HNDS.billy_release_composite(self)
             return remove_ref(self, ...)
         end
     end
 
-    if type(Card.draw) == 'function' and not Card._hnds_sarmenti_draw_wrapped then
-        Card._hnds_sarmenti_draw_wrapped = true
+    if type(Card.draw) == 'function' and not Card._hnds_billy_draw_wrapped then
+        Card._hnds_billy_draw_wrapped = true
         local draw_ref = Card.draw
         function Card:draw(...)
             if hnds_collection_preview(self) then return draw_ref(self, ...) end
-            if HNDS.is_sarmenti_piece(self) then
-                if self.hnds_sarmenti_composite_dirty or not self.hnds_sarmenti_composite_canvas then
-                    HNDS.sarmenti_rebuild_composite(self)
+            if HNDS.is_billy_piece(self) then
+                if self.hnds_billy_composite_dirty or not self.hnds_billy_composite_canvas then
+                    HNDS.billy_rebuild_composite(self)
                 end
-                local has_composite = self.hnds_sarmenti_composite_canvas ~= nil
+                local has_composite = self.hnds_billy_composite_canvas ~= nil
                     and self.children and self.children.center and self.children.center.atlas
                     and hnds_is_runtime_atlas_name(self.children.center.atlas.name)
                 local floating = self.children and self.children.floating_sprite
@@ -1083,53 +1054,53 @@ if Card then
         end
     end
 
-    if type(Card.set_sprites) == 'function' and not Card._hnds_sarmenti_sprites_wrapped then
-        Card._hnds_sarmenti_sprites_wrapped = true
+    if type(Card.set_sprites) == 'function' and not Card._hnds_billy_sprites_wrapped then
+        Card._hnds_billy_sprites_wrapped = true
         local set_sprites_ref = Card.set_sprites
         function Card:set_sprites(...)
             local packed = HNDS.pack(set_sprites_ref(self, ...))
-            HNDS.sarmenti_refresh_blueprint_compat(self)
+            HNDS.billy_refresh_blueprint_compat(self)
 
-            if self.hnds_sarmenti_component_guard then
-                local snap = self.hnds_sarmenti_component_snapshot
+            if self.hnds_billy_component_guard then
+                local snap = self.hnds_billy_component_snapshot
                 local art = hnds_snapshot_art(self)
                 if snap and type(art) == 'table' and #art > 0 then snap.art = art end
-                self.hnds_sarmenti_component_visual_dirty = true
-            elseif HNDS.is_sarmenti_piece(self) and not hnds_collection_preview(self) then
+                self.hnds_billy_component_visual_dirty = true
+            elseif HNDS.is_billy_piece(self) and not hnds_collection_preview(self) then
                 local puzzle = hnds_puzzle(self)
                 local art = hnds_snapshot_art(self)
                 if puzzle and type(art) == 'table' and #art > 0 then puzzle.primary_art = art end
-                self.hnds_sarmenti_composite_dirty = true
-                HNDS.sarmenti_rebuild_composite(self)
+                self.hnds_billy_composite_dirty = true
+                HNDS.billy_rebuild_composite(self)
             end
 
             return unpack_values(packed, 1, packed.n)
         end
     end
 
-    if type(Card.update) == 'function' and not Card._hnds_sarmenti_update_wrapped then
-        Card._hnds_sarmenti_update_wrapped = true
+    if type(Card.update) == 'function' and not Card._hnds_billy_update_wrapped then
+        Card._hnds_billy_update_wrapped = true
         local update_ref = Card.update
         function Card:update(dt, ...)
-            if hnds_collection_preview(self) or self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if hnds_collection_preview(self) or self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return update_ref(self, dt, ...)
             end
-            HNDS.sarmenti_refresh_blueprint_compat(self)
+            HNDS.billy_refresh_blueprint_compat(self)
 
             local before_sell = self.sell_cost
             local before_label = self.sell_cost_label
-            self.hnds_sarmenti_set_cost_during_update = nil
+            self.hnds_billy_set_cost_during_update = nil
             local result = HNDS.pack(update_ref(self, dt, ...))
             local puzzle = hnds_puzzle(self)
             if not puzzle then return unpack_values(result, 1, result.n) end
 
-            if not self.hnds_sarmenti_set_cost_during_update
+            if not self.hnds_billy_set_cost_during_update
                 and (self.sell_cost ~= before_sell or self.sell_cost_label ~= before_label)
             then
                 puzzle.primary_sell_cost = self.sell_cost
                 puzzle.primary_sell_cost_label = self.sell_cost_label
             end
-            self.hnds_sarmenti_set_cost_during_update = nil
+            self.hnds_billy_set_cost_during_update = nil
 
             for _, snap in ipairs(puzzle.components or {}) do
                 local center = hnds_component_center(snap)
@@ -1139,30 +1110,30 @@ if Card then
                     end)
                 end
             end
-            HNDS.sarmenti_refresh_blueprint_compat(self)
+            HNDS.billy_refresh_blueprint_compat(self)
 
-            if self.hnds_sarmenti_component_visual_dirty then
-                self.hnds_sarmenti_component_visual_dirty = nil
-                self.hnds_sarmenti_composite_dirty = true
+            if self.hnds_billy_component_visual_dirty then
+                self.hnds_billy_component_visual_dirty = nil
+                self.hnds_billy_composite_dirty = true
             end
-            if self.hnds_sarmenti_composite_dirty or not self.hnds_sarmenti_composite_canvas then
-                HNDS.sarmenti_rebuild_composite(self)
+            if self.hnds_billy_composite_dirty or not self.hnds_billy_composite_canvas then
+                HNDS.billy_rebuild_composite(self)
             end
-            if HNDS.sarmenti_refresh_sell_cost then
-                HNDS.sarmenti_refresh_sell_cost(self)
+            if HNDS.billy_refresh_sell_cost then
+                HNDS.billy_refresh_sell_cost(self)
             end
             return unpack_values(result, 1, result.n)
         end
     end
 
-    if type(Card.calculate_joker) == 'function' and not Card._hnds_sarmenti_calculate_wrapped then
-        Card._hnds_sarmenti_calculate_wrapped = true
+    if type(Card.calculate_joker) == 'function' and not Card._hnds_billy_calculate_wrapped then
+        Card._hnds_billy_calculate_wrapped = true
         local calculate_ref = Card.calculate_joker
         function Card:calculate_joker(context, ...)
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return calculate_ref(self, context, ...)
             end
-            local compatible = HNDS.sarmenti_refresh_blueprint_compat(self)
+            local compatible = HNDS.billy_refresh_blueprint_compat(self)
             if context and context.blueprint and not compatible then return end
             local args = HNDS.pack(...)
             local result = HNDS.pack(calculate_ref(self, context, unpack_values(args, 1, args.n)))
@@ -1185,7 +1156,7 @@ if Card then
                         G.E_MANAGER:add_event(Event({
                             trigger = 'after', delay = 0, blockable = false,
                             func = function()
-                                if puzzle_card and HNDS.is_sarmenti_piece(puzzle_card) then
+                                if puzzle_card and HNDS.is_billy_piece(puzzle_card) then
                                     pcall(SMODS.recalc_debuff, puzzle_card)
                                 end
                                 return true
@@ -1197,17 +1168,17 @@ if Card then
                 end
             end
 
-            if self.hnds_sarmenti_cost_dirty and HNDS.sarmenti_refresh_sell_cost then
-                self.hnds_sarmenti_cost_dirty = nil
-                HNDS.sarmenti_refresh_sell_cost(self)
+            if self.hnds_billy_cost_dirty and HNDS.billy_refresh_sell_cost then
+                self.hnds_billy_cost_dirty = nil
+                HNDS.billy_refresh_sell_cost(self)
             end
-            HNDS.sarmenti_refresh_blueprint_compat(self)
+            HNDS.billy_refresh_blueprint_compat(self)
             return unpack_values(result, 1, result.n)
         end
     end
 
-    if type(Card.add_to_deck) == 'function' and not Card._hnds_sarmenti_add_wrapped then
-        Card._hnds_sarmenti_add_wrapped = true
+    if type(Card.add_to_deck) == 'function' and not Card._hnds_billy_add_wrapped then
+        Card._hnds_billy_add_wrapped = true
         local add_ref = Card.add_to_deck
 
         local function apply_component_add(card, snap, from_debuff)
@@ -1219,10 +1190,10 @@ if Card then
                 card.added_to_deck = old_added
             end)
         end
-        HNDS._sarmenti_apply_component_add = apply_component_add
+        HNDS._billy_apply_component_add = apply_component_add
 
         function Card:add_to_deck(from_debuff, ...)
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return add_ref(self, from_debuff, ...)
             end
             local puzzle = hnds_puzzle(self)
@@ -1233,24 +1204,24 @@ if Card then
             self.edition = visual
 
             for _, snap in ipairs(puzzle.components or {}) do apply_component_add(self, snap, from_debuff) end
-            HNDS.sarmenti_refresh_visual_edition(self)
-            self.hnds_sarmenti_composite_dirty = true
+            HNDS.billy_refresh_visual_edition(self)
+            self.hnds_billy_composite_dirty = true
 
             if not from_debuff and G and G.STATE and G.STATES and G.STATE == G.STATES.SHOP
-                and not self.hnds_sarmenti_purchase_queued and G.E_MANAGER and Event
+                and not self.hnds_billy_purchase_queued and G.E_MANAGER and Event
             then
-                self.hnds_sarmenti_purchase_queued = true
+                self.hnds_billy_purchase_queued = true
                 local purchased = self
                 G.E_MANAGER:add_event(Event({
                     trigger = 'after',
                     delay = 0.18,
                     func = function()
-                        purchased.hnds_sarmenti_purchase_queued = nil
-                        if purchased and not purchased.hnds_sarmenti_removed
-                            and HNDS.is_sarmenti_piece(purchased)
+                        purchased.hnds_billy_purchase_queued = nil
+                        if purchased and not purchased.hnds_billy_removed
+                            and HNDS.is_billy_piece(purchased)
                             and G.jokers and purchased.area == G.jokers
                         then
-                            HNDS.sarmenti_handle_bought_piece(purchased)
+                            HNDS.billy_handle_bought_piece(purchased)
                         end
                         return true
                     end,
@@ -1260,11 +1231,11 @@ if Card then
         end
     end
 
-    if type(Card.remove_from_deck) == 'function' and not Card._hnds_sarmenti_remove_wrapped then
-        Card._hnds_sarmenti_remove_wrapped = true
+    if type(Card.remove_from_deck) == 'function' and not Card._hnds_billy_remove_wrapped then
+        Card._hnds_billy_remove_wrapped = true
         local remove_ref = Card.remove_from_deck
         function Card:remove_from_deck(from_debuff, ...)
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return remove_ref(self, from_debuff, ...)
             end
             local puzzle = hnds_puzzle(self)
@@ -1286,8 +1257,8 @@ if Card then
         end
     end
 
-    if type(Card.set_cost) == 'function' and not Card._hnds_sarmenti_cost_wrapped then
-        Card._hnds_sarmenti_cost_wrapped = true
+    if type(Card.set_cost) == 'function' and not Card._hnds_billy_cost_wrapped then
+        Card._hnds_billy_cost_wrapped = true
         local set_cost_ref = Card.set_cost
 
         local function hnds_apply_piece_discount(card)
@@ -1298,7 +1269,7 @@ if Card then
             card.sell_cost_label = card.facing == 'back' and '?' or card.sell_cost
         end
 
-        function HNDS.sarmenti_refresh_sell_cost(card)
+        function HNDS.billy_refresh_sell_cost(card)
             local puzzle = hnds_puzzle(card)
             if not (card and puzzle) then return end
 
@@ -1323,73 +1294,73 @@ if Card then
 
             card.sell_cost = total_sell
             card.sell_cost_label = total_label
-            HNDS.sarmenti_refresh_visual_edition(card)
+            HNDS.billy_refresh_visual_edition(card)
         end
 
         function Card:set_cost(...)
-            if self.hnds_sarmenti_primary_edition_guard then
+            if self.hnds_billy_primary_edition_guard then
                 return set_cost_ref(self, ...)
             end
 
-            if self.hnds_sarmenti_component_guard then
+            if self.hnds_billy_component_guard then
                 local result = HNDS.pack(set_cost_ref(self, ...))
                 hnds_apply_piece_discount(self)
-                self.hnds_sarmenti_cost_dirty = true
-                self.hnds_sarmenti_set_cost_during_update = true
+                self.hnds_billy_cost_dirty = true
+                self.hnds_billy_set_cost_during_update = true
                 return unpack_values(result, 1, result.n)
             end
 
-            if not HNDS.is_sarmenti_piece(self) then return set_cost_ref(self, ...) end
+            if not HNDS.is_billy_piece(self) then return set_cost_ref(self, ...) end
             local puzzle = hnds_puzzle(self)
             local visual = self.edition
             self.edition = hnds_copy(puzzle.primary_edition)
-            self.hnds_sarmenti_primary_edition_guard = true
+            self.hnds_billy_primary_edition_guard = true
             local result = HNDS.pack(set_cost_ref(self, ...))
-            self.hnds_sarmenti_primary_edition_guard = nil
+            self.hnds_billy_primary_edition_guard = nil
             hnds_apply_piece_discount(self)
 
             puzzle.primary_edition = hnds_copy(self.edition)
             puzzle.primary_sell_cost = self.sell_cost
             puzzle.primary_sell_cost_label = self.sell_cost_label
             self.edition = visual
-            self.hnds_sarmenti_set_cost_during_update = true
-            HNDS.sarmenti_refresh_visual_edition(self)
-            HNDS.sarmenti_refresh_sell_cost(self)
+            self.hnds_billy_set_cost_during_update = true
+            HNDS.billy_refresh_visual_edition(self)
+            HNDS.billy_refresh_sell_cost(self)
             return unpack_values(result, 1, result.n)
         end
     end
 
-    if type(Card.set_edition) == 'function' and not Card._hnds_sarmenti_edition_wrapped then
-        Card._hnds_sarmenti_edition_wrapped = true
+    if type(Card.set_edition) == 'function' and not Card._hnds_billy_edition_wrapped then
+        Card._hnds_billy_edition_wrapped = true
         local set_edition_ref = Card.set_edition
         function Card:set_edition(edition, immediate, silent, ...)
-            if HNDS.is_sarmenti_piece(self) and edition ~= nil
+            if HNDS.is_billy_piece(self) and edition ~= nil
                 and ((G and G.shop_jokers and self.area == G.shop_jokers) or not self.added_to_deck)
             then
                 return
             end
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return set_edition_ref(self, edition, immediate, silent, ...)
             end
             local puzzle = hnds_puzzle(self)
             self.edition = hnds_copy(puzzle.primary_edition)
-            self.hnds_sarmenti_primary_edition_guard = true
+            self.hnds_billy_primary_edition_guard = true
             local result = HNDS.pack(set_edition_ref(self, edition, immediate, silent, ...))
-            self.hnds_sarmenti_primary_edition_guard = nil
+            self.hnds_billy_primary_edition_guard = nil
             puzzle.primary_edition = hnds_copy(self.edition)
             puzzle.primary_sell_cost = self.sell_cost
             puzzle.primary_sell_cost_label = self.sell_cost_label
-            HNDS.sarmenti_refresh_visual_edition(self)
-            if HNDS.sarmenti_refresh_sell_cost then HNDS.sarmenti_refresh_sell_cost(self) end
+            HNDS.billy_refresh_visual_edition(self)
+            if HNDS.billy_refresh_sell_cost then HNDS.billy_refresh_sell_cost(self) end
             return unpack_values(result, 1, result.n)
         end
     end
 
-    if type(Card.calculate_edition) == 'function' and not Card._hnds_sarmenti_calculate_edition_wrapped then
-        Card._hnds_sarmenti_calculate_edition_wrapped = true
+    if type(Card.calculate_edition) == 'function' and not Card._hnds_billy_calculate_edition_wrapped then
+        Card._hnds_billy_calculate_edition_wrapped = true
         local calculate_edition_ref = Card.calculate_edition
         function Card:calculate_edition(context, ...)
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return calculate_edition_ref(self, context, ...)
             end
 
@@ -1413,16 +1384,16 @@ if Card then
                 hnds_merge_packed_results(result, extra)
             end
 
-            HNDS.sarmenti_refresh_visual_edition(self)
+            HNDS.billy_refresh_visual_edition(self)
             return unpack_values(result, 1, result.n)
         end
     end
 
-    if type(Card.calc_dollar_bonus) == 'function' and not Card._hnds_sarmenti_dollar_wrapped then
-        Card._hnds_sarmenti_dollar_wrapped = true
+    if type(Card.calc_dollar_bonus) == 'function' and not Card._hnds_billy_dollar_wrapped then
+        Card._hnds_billy_dollar_wrapped = true
         local dollar_ref = Card.calc_dollar_bonus
         function Card:calc_dollar_bonus(...)
-            if self.hnds_sarmenti_component_guard or not HNDS.is_sarmenti_piece(self) then
+            if self.hnds_billy_component_guard or not HNDS.is_billy_piece(self) then
                 return dollar_ref(self, ...)
             end
 
@@ -1439,23 +1410,23 @@ if Card then
         end
     end
 
-    if type(Card.generate_UIBox_ability_table) == 'function' and not Card._hnds_sarmenti_ui_wrapped then
-        Card._hnds_sarmenti_ui_wrapped = true
+    if type(Card.generate_UIBox_ability_table) == 'function' and not Card._hnds_billy_ui_wrapped then
+        Card._hnds_billy_ui_wrapped = true
         local generate_ui_ref = Card.generate_UIBox_ability_table
         function Card:generate_UIBox_ability_table(...)
             local args = HNDS.pack(...)
-            if self.hnds_sarmenti_component_guard or args[1] == true then
+            if self.hnds_billy_component_guard or args[1] == true then
                 return generate_ui_ref(self, unpack_values(args, 1, args.n))
             end
             local results = HNDS.pack(generate_ui_ref(self, unpack_values(args, 1, args.n)))
             local full_UI_table = results[1]
-            if not (full_UI_table and HNDS.is_sarmenti_piece(self)) then
+            if not (full_UI_table and HNDS.is_billy_piece(self)) then
                 return unpack_values(results, 1, results.n)
             end
-            if full_UI_table.hnds_sarmenti_components_added then
+            if full_UI_table.hnds_billy_components_added then
                 return unpack_values(results, 1, results.n)
             end
-            full_UI_table.hnds_sarmenti_components_added = true
+            full_UI_table.hnds_billy_components_added = true
             local puzzle = hnds_puzzle(self)
             if type(generate_card_ui) == 'function' and not puzzle.completed then
                 generate_card_ui({
@@ -1477,27 +1448,26 @@ if SMODS and type(SMODS.blueprint_effect) == 'function' and not HNDS._billy_blue
     HNDS._billy_blueprint_hook = true
     local blueprint_ref = SMODS.blueprint_effect
     function SMODS.blueprint_effect(copier, copied_card, context, ...)
-        if HNDS.is_sarmenti_piece(copied_card) and not HNDS.sarmenti_refresh_blueprint_compat(copied_card) then return end
+        if HNDS.is_billy_piece(copied_card) and not HNDS.billy_refresh_blueprint_compat(copied_card) then return end
         return blueprint_ref(copier, copied_card, context, ...)
     end
 end
 
-if Game and type(Game.main_menu) == 'function' and not Game._hnds_sarmenti_menu_cleanup_wrapped then
-    Game._hnds_sarmenti_menu_cleanup_wrapped = true
+if Game and type(Game.main_menu) == 'function' and not Game._hnds_billy_menu_cleanup_wrapped then
+    Game._hnds_billy_menu_cleanup_wrapped = true
     local main_menu_ref = Game.main_menu
     function Game:main_menu(...)
         local results = HNDS.pack(main_menu_ref(self, ...))
-        HNDS.sarmenti_cleanup_runtime_atlases()
+        HNDS.billy_cleanup_runtime_atlases()
         return unpack_values(results, 1, results.n)
     end
 end
-
 
 if SMODS and SMODS.current_mod and not HNDS._billy_puzzle_debuff_hook then
     HNDS._billy_puzzle_debuff_hook = true
     local previous_set_debuff = SMODS.current_mod.set_debuff
     SMODS.current_mod.set_debuff = function(card)
-        if HNDS.is_sarmenti_piece(card) then
+        if HNDS.is_billy_piece(card) then
             local puzzle = hnds_puzzle(card)
             if puzzle and puzzle.expired and not puzzle.completed then return true end
         end
@@ -1509,7 +1479,7 @@ if Card and type(Card.add_sticker) == 'function' and not Card._hnds_billy_piece_
     Card._hnds_billy_piece_sticker_wrapped = true
     local add_sticker_ref = Card.add_sticker
     function Card:add_sticker(key, ...)
-        if HNDS.is_sarmenti_piece(self)
+        if HNDS.is_billy_piece(self)
             and ((G and G.shop_jokers and self.area == G.shop_jokers) or not self.added_to_deck)
         then
             return
@@ -1524,7 +1494,7 @@ then
     HNDS._billy_piece_buy_space_wrapped = true
     local check_for_buy_space_ref = G.FUNCS.check_for_buy_space
     function G.FUNCS.check_for_buy_space(card, ...)
-        if HNDS.sarmenti_piece_can_attach(card) then return true end
+        if HNDS.billy_piece_can_attach(card) then return true end
         return check_for_buy_space_ref(card, ...)
     end
 end

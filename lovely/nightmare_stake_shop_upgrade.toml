@@ -8,8 +8,7 @@ priority = 10
 target = "functions/button_callbacks.lua"
 pattern = "G.FUNCS.toggle_shop = function(e)"
 position = "after"
-payload = '''
-    if HNDS and HNDS.handle_nightmare_cursed_shop_exit then
+payload = '''if HNDS and HNDS.handle_nightmare_cursed_shop_exit then
         HNDS.handle_nightmare_cursed_shop_exit()
     end
 '''

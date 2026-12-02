@@ -1,6 +1,3 @@
-
-
-
 HNDS = HNDS or {}
 
 local pack = HNDS.pack
@@ -21,7 +18,6 @@ local function parse_upgrade_key(key)
     local ante, slot = key:match('^(%-?%d+):(%a+)$')
     return tonumber(ante), normalize_slot(slot)
 end
-
 
 local function migrate_existing_run_count()
     if not (G and G.GAME) then return 0 end
@@ -72,7 +68,6 @@ local function is_real_boss_blind(blind)
     if not blind then return false end
     if is_upgraded_boss_blind(blind) then return false end
 
-
     local slot = normalize_slot(blind.hnds_investment_physical_slot)
         or normalize_slot(G and G.GAME and G.GAME.blind_on_deck)
     return slot == 'Boss'
@@ -82,7 +77,6 @@ function HNDS.conquest_blind_counts(blind)
     if HNDS.mp_is_pvp and HNDS.mp_is_pvp(blind) then return HNDS.mp_boss_reward_allowed() end
     return is_real_boss_blind(blind) or is_upgraded_boss_blind(blind)
 end
-
 
 function HNDS.install_conquest_set_blind_hook()
     if not (Blind and type(Blind.set_blind) == 'function') then return false end
@@ -107,7 +101,6 @@ function HNDS.install_conquest_defeat_hook()
 
     local defeat_ref = Blind.defeat
     local wrapper = function(self, ...)
-
 
         local qualifies = HNDS.conquest_blind_counts(self)
         local already_counted = self and self.hnds_conquest_defeat_counted == true

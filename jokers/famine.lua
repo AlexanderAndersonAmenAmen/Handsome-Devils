@@ -8,7 +8,6 @@ local function hnds_famine_xmult(card, context)
         full_hand = context.full_hand
     elseif G and G.hand and G.hand.highlighted then
 
-
         full_hand = G.hand.highlighted
     elseif G and G.play and G.play.cards then
         full_hand = G.play.cards

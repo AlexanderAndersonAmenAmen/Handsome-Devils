@@ -1,12 +1,8 @@
-
-
-
 local function hnds_public_nuisance_score_met()
     if not (G and G.GAME and G.GAME.blind) then return false end
     local chips = G.GAME.chips
     local blind_chips = G.GAME.blind.chips
     if chips == nil or blind_chips == nil then return false end
-
 
     if type(to_big) == 'function' then
         local ok, result = pcall(function()
@@ -39,7 +35,6 @@ local function hnds_public_nuisance_is_active()
 end
 
 HNDS.public_nuisance_is_active = hnds_public_nuisance_is_active
-
 
 function HNDS.public_nuisance_should_continue()
     if not (G and G.GAME and G.GAME.current_round and G.GAME.blind) then return false end
@@ -80,7 +75,6 @@ SMODS.Joker({
     end,
     calculate = function(self, card, context)
 
-
         if context.before and not context.blueprint then
             card.ability.extra.reward_this_hand = hnds_public_nuisance_score_met()
         end
@@ -92,7 +86,6 @@ SMODS.Joker({
                 return { dollars = card.ability.extra.dollars }
             end
         end
-
 
         if (context.setting_blind or context.end_of_round) and not context.blueprint then
             card.ability.extra.reward_this_hand = false

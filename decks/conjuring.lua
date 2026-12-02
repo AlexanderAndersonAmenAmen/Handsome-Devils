@@ -31,7 +31,6 @@ local magic_diha_compat = {
     end
 }
 
-
 local magic_pack_positions = {
     { x = 4, y = 0 }, { x = 5, y = 0 },
     { x = 4, y = 1 }, { x = 5, y = 1 },
@@ -41,7 +40,7 @@ local magic_pack_positions = {
 for pack_index, pack_pos in ipairs(magic_pack_positions) do
     local chaos_pack = pack_index == 3
     SMODS.Booster {
-        key = "magic_" .. pack_index,
+        key = chaos_pack and "chaos_pack" or "magic_" .. pack_index,
         weight = HNDS.vanilla_spectral_pack_weight / (chaos_pack and 1 or (#magic_pack_positions - 1)),
         kind = chaos_pack and "hnds_chaos" or "hnds_magic",
         cost = chaos_pack and 6 or 8,
@@ -53,7 +52,7 @@ for pack_index, pack_pos in ipairs(magic_pack_positions) do
         get_weight = function(self)
             if chaos_pack then
                 local game = G and G.GAME
-                local chaos_deck = game and game.modifiers and game.modifiers.hnds_abstract_deck
+                local chaos_deck = game and game.modifiers and game.modifiers.hnds_chaos_deck
                 if chaos_deck or hnds_config.enableChaosSuits then return self.weight * 2 end
             end
             return self.weight
@@ -62,8 +61,7 @@ for pack_index, pack_pos in ipairs(magic_pack_positions) do
             local cfg = (card and card.ability) or self.config or {}
             local size, choose = cfg.extra, cfg.choose
             if chaos_pack then
-                -- Match the live counts used when opening the pack, including
-                -- Stuffed and other size/choice modifiers, without mutating it.
+
                 local modifiers = G and G.GAME and G.GAME.modifiers or {}
                 size = math.max(1, (size or self.config.extra) + (modifiers.booster_size_mod or 0))
                 choose = math.min((choose or self.config.choose) + (modifiers.booster_choice_mod or 0), size)
@@ -111,7 +109,7 @@ for pack_index, pack_pos in ipairs(magic_pack_positions) do
             if chaos_pack then
                 local ante = game and game.round_resets and tonumber(game.round_resets.ante) or 0
                 return ante >= 2 and (hnds_config.enableChaosPackSpawning
-                    or (HNDS.is_abstract_run_active and HNDS.is_abstract_run_active())) or false
+                    or (HNDS.is_chaos_run_active and HNDS.is_chaos_run_active())) or false
             end
             local hasConjuringDeck = game and game.selected_back
                 and game.selected_back.effect and game.selected_back.effect.center
@@ -119,7 +117,6 @@ for pack_index, pack_pos in ipairs(magic_pack_positions) do
             local hasConjuringSleeve = CardSleeves and game
                 and game.selected_sleeve == "sleeve_hnds_conjuring_sleeve"
             local ante = game and game.round_resets and tonumber(game.round_resets.ante) or 0
-
 
             return hasConjuringDeck or hasConjuringSleeve
                 or (hnds_config.enableMagicPackSpawning and ante >= 2)

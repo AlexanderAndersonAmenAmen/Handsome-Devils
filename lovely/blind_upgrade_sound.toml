@@ -9,8 +9,7 @@ target = "engine/sound_manager.lua"
 pattern = "function PLAY_SOUND(args)"
 position = "at"
 match_indent = true
-payload = '''
-local hnds_blind_upgrade_source
+payload = '''local hnds_blind_upgrade_source
 local function hnds_new_blind_upgrade_source()
     if not hnds_blind_upgrade_source then
         local data = love.sound.newSoundData('resources/sounds/negative.ogg')
@@ -40,7 +39,6 @@ target = "engine/sound_manager.lua"
 pattern = '''{sound = love.audio.newSource("resources/sounds/"..args.sound_code..'.ogg', should_stream and "stream" or 'static')}'''
 position = "at"
 match_indent = true
-payload = '''
-{sound = args.sound_code == 'hnds_blind_upgrade_negative' and hnds_new_blind_upgrade_source()
+payload = '''{sound = args.sound_code == 'hnds_blind_upgrade_negative' and hnds_new_blind_upgrade_source()
     or love.audio.newSource("resources/sounds/"..args.sound_code..'.ogg', should_stream and "stream" or 'static')}
 '''

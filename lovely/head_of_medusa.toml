@@ -13,8 +13,7 @@ pattern = '''
                 end
 '''
 position = "at"
-payload = '''
-                if self.children.front and (self.ability.effect ~= 'Stone Card' or (self.ability.effect == 'Stone Card' and self.hnds_petrifying)) then
+payload = '''if self.children.front and (self.ability.effect ~= 'Stone Card' or (self.ability.effect == 'Stone Card' and self.hnds_petrifying)) then
                     self.children.front:draw_shader('dissolve')
                 end
 '''

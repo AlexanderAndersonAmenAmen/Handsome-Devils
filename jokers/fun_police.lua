@@ -103,26 +103,21 @@ local function fp_refresh()
     if type(blind) ~= 'table' or type(blind.debuff_card) ~= 'function' then return end
     if HNDS._fp_refreshing then return end
     HNDS._fp_refreshing = true
-    -- Snapshot the remaining resources before *all* debuffs are recalculated.
-    -- In particular, a Joker leaving a debuffed slot must not instantly refund
-    -- hands/discards that were already unavailable during the current round.
+
     local round = G.GAME and G.GAME.current_round
     local hands_before = round and tonumber(round.hands_left)
     local discards_before = round and tonumber(round.discards_left)
     local ok, err = pcall(function()
         local safe_slots = fp_safe_slots(G.jokers)
         for index, joker in ipairs(G.jokers.cards) do
-            -- Only refresh cards whose Fun Police slot status actually changed.
-            -- Blindly recalculating all debuffs each move replays add/remove
-            -- aura hooks (hands, discards, etc.), causing exploits and stutter.
+
             local reserved = index > safe_slots
             if fp_previous_membership[joker] == nil
                 or fp_previous_membership[joker] ~= reserved then
                 fp_previous_membership[joker] = reserved
                 SMODS.recalc_debuff(joker)
             end
-            -- Defend against debuff hooks that grant resources immediately,
-            -- including chained hooks from third-party aura Jokers.
+
             if round then
                 if hands_before and tonumber(round.hands_left)
                     and round.hands_left > hands_before then
@@ -209,7 +204,7 @@ SMODS.Joker {
     config = { extra = {} },
     loc_vars = function(self, info_queue, card) return { vars = { FP_SLOTS } } end,
     load = function(self, card, card_table)
-        -- Save state carries the existing card_limit; restore the applied flag.
+
         local ability = card_table and card_table.ability or card.ability
         ability.hnds_fun_police_slots_applied = tonumber(ability.hnds_fun_police_slots_applied) or 0
         ability.perishable = nil
@@ -219,8 +214,7 @@ SMODS.Joker {
         fp_sync_slots(card)
     end,
     remove_from_deck = function(self, card, from_debuff)
-        -- Debuff transitions are not loss of the source Joker: keep its slots
-        -- reserved until it actually leaves the Joker area.
+
         if from_debuff then return end
         fp_destroy_reserve(card)
         local applied = card.ability and tonumber(card.ability.hnds_fun_police_slots_applied) or 0

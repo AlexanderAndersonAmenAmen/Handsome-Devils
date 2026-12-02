@@ -7,7 +7,7 @@ local MS_FORTUNE_SHOP_ODDS = 6
 function HNDS.can_copy_joker(card)
     local center = card and card.config and card.config.center
     if center and center.key == MS_FORTUNE_KEY then return false end
-    local puzzle = card and card.ability and card.ability.hnds_sarmenti_puzzle
+    local puzzle = card and card.ability and card.ability.hnds_billy_puzzle
     if type(puzzle) == 'table' then
         if puzzle.primary_center_key == MS_FORTUNE_KEY then return false end
         for _, component in ipairs(puzzle.components or {}) do
@@ -36,7 +36,6 @@ local function hnds_ms_fortune_is_card(card)
         and card.config.center.key == MS_FORTUNE_KEY
 end
 
-
 function HNDS.ms_fortune_ensure_cursed(card)
     if not hnds_ms_fortune_is_card(card) then return false end
     if not (G and G.STAGES and G.STAGE == G.STAGES.RUN) then return false end
@@ -53,7 +52,6 @@ function HNDS.ms_fortune_ensure_cursed(card)
         and HNDS.assign_curse_data
     then
 
-
         HNDS.assign_curse_data(card)
     end
     return true
@@ -68,7 +66,6 @@ function HNDS.ms_fortune_sync_sell_value(card)
     local delta = target - applied
 
     if delta ~= 0 then
-
 
         card.ability.extra_value = (tonumber(card.ability.extra_value) or 0) + delta
         card.ability.hnds_ms_fortune_sell_applied = target
@@ -121,11 +118,9 @@ function HNDS.ms_fortune_obtained(card, from_debuff)
     return not already_claimed
 end
 
-
 function HNDS.ms_fortune_shop_create_flags(context)
     if not (context and context.create_shop_card and context.set == 'Joker') then return nil end
     if not (G and G.GAME and G.GAME.hnds_ms_fortune_shop_active) then return nil end
-
 
     if pseudorandom('hnds_ms_fortune_shop_replace') < (1 / MS_FORTUNE_SHOP_ODDS) then
         return {
@@ -153,11 +148,9 @@ SMODS.Joker({
     config = { extra = { sell_gain = MS_FORTUNE_SELL_GAIN } },
     loc_vars = function(self, info_queue, card)
 
-
         local in_collection = card and card.area and card.area.config
             and card.area.config.collection
         if in_collection and info_queue then
-
 
             _G.HNDS_CURRENT_CURSE_DATA = nil
             info_queue[#info_queue + 1] = { set = 'Other', key = 'hnds_cursed' }

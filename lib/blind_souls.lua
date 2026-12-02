@@ -1,6 +1,3 @@
-
-
-
 HNDS.blind_souls = {
 
     bl_hook = { "j_drunkard" },
@@ -35,7 +32,7 @@ HNDS.blind_souls = {
 
     bl_plant = { "j_flower_pot", "j_flower_pot", "j_flower_pot", "j_flower_pot", "j_flower_pot", "j_flower_pot", "j_faceless", "j_green_joker" },
 
-    bl_serpent = { "j_hnds_miner_joker" },
+    bl_serpent = { "j_hnds_miner" },
 
     bl_pillar = { "j_obelisk" },
 
@@ -49,7 +46,6 @@ HNDS.blind_souls = {
 
     bl_mark = { "j_smiley", "j_scary_face", "j_photograph", "j_pareidolia", "j_sock_and_buskin" },
 
-
     bl_final_acorn = { "j_half", "j_wee", "j_wee", "j_wee", "j_wee", "j_wee", "j_wee", "j_square" },
 
     bl_final_leaf = { "j_luchador", "j_diet_cola", "j_invisible", "j_invisible", "j_invisible", "j_invisible", "j_invisible", "j_invisible" },
@@ -60,48 +56,6 @@ HNDS.blind_souls = {
 
     bl_final_bell = { "j_sixth_sense", "j_sixth_sense", "j_dna", "j_dna", "j_dna", "j_idol", "j_idol", "j_idol" },
 }
-
---[[
-if next(SMODS.find_mod("GrabBag")) then
-    local gb_souls = {
-        bl_hook    = "j_gb_hook",
-        bl_ox      = "j_gb_ox",
-        bl_house   = "j_gb_house",
-        bl_wall    = "j_gb_wall",
-        bl_wheel   = "j_gb_wheel",
-        bl_arm     = "j_gb_arm",
-        bl_club    = "j_gb_club",
-        bl_fish    = "j_gb_fish",
-        bl_psychic = "j_gb_psychic",
-        bl_goad    = "j_gb_goad",
-        bl_water   = "j_gb_water",
-        bl_window  = "j_gb_window",
-        bl_manacle = "j_gb_manacle",
-        bl_eye     = "j_gb_eye",
-        bl_mouth   = "j_gb_mouth",
-        bl_plant   = "j_gb_plant",
-        bl_serpent = "j_gb_serpent",
-        bl_pillar  = "j_gb_pillar",
-        bl_needle  = "j_gb_needle",
-        bl_head    = "j_gb_head",
-        bl_tooth   = "j_gb_tooth",
-        bl_flint   = "j_gb_flint",
-        bl_mark    = "j_gb_mark",
-    }
-    for blind_key, joker_key in pairs(gb_souls) do
-        if HNDS.blind_souls[blind_key] then
-            HNDS.blind_souls[blind_key][#HNDS.blind_souls[blind_key] + 1] = joker_key
-        end
-    end
-end
-
-if next(SMODS.find_mod("Entropy")) then
-    for _ = 1, 4 do
-        HNDS.blind_souls.bl_wheel[#HNDS.blind_souls.bl_wheel + 1] = "Dice"
-    end
-end
-]]
-
 
 HNDS.get_blind_soul = function (blind, seed)
 	local blind_obj = blind and blind.config and blind.config.blind
@@ -114,9 +68,9 @@ HNDS.get_blind_soul = function (blind, seed)
     end
 
     if k == "bl_hnds_wasted_wish" or k == "wasted_wish" then
-        return { key = "j_hnds_krusty" }
+        return { key = "j_hnds_clown_krusty" }
     elseif k == "bl_hnds_forbidden_fruit" or k == "forbidden_fruit" then
-        return { key = "j_hnds_art" }
+        return { key = "j_hnds_art_the_clown" }
     elseif k == "bl_hnds_perilous_pact" or k == "perilous_pact" then
         return { key = "j_mr_bones" }
     elseif k == "bl_hnds_sinful_soul" or k == "sinful_soul" then
@@ -132,7 +86,6 @@ HNDS.get_blind_soul = function (blind, seed)
         table.sort(legendary)
         return { key = pseudorandom_element(legendary, pseudoseed(tostring(seed) .. "_sinful_legendary")) or "j_caino" }
     end
-
 
     if k == "bl_hook" then return { key = "j_drunkard", }
     elseif k == "bl_ox" then return { key = "j_matador" }
@@ -188,7 +141,7 @@ HNDS.get_blind_soul = function (blind, seed)
         else
             return { key = pseudorandom_element({"j_green_joker","j_faceless"}, seed.."_2")}
         end
-    elseif k == "bl_serpent" then return { key = "j_hnds_miner_joker" }
+    elseif k == "bl_serpent" then return { key = "j_hnds_miner" }
     elseif k == "bl_pillar" then return { key = "j_obelisk" }
     elseif k == "bl_needle" then return { key = pseudorandom_element({"j_sixth_sense","j_dna"}, seed)}
     elseif k == "bl_head" then
@@ -242,7 +195,6 @@ HNDS.get_blind_soul = function (blind, seed)
 	return { set = "Joker", key = "j_joker" }
 end
 
-
 local hnds_devil_soul_key_map = {
     bl_hook_the_house = "bl_house",
     bl_hook_the_wall = "bl_wall",
@@ -270,7 +222,7 @@ function HNDS.get_blind_souls(blind, seed)
     local key = blind_obj and blind_obj.key
     seed = seed or ("hnds_pennywise_multi_" .. tostring(key or "unknown"))
 
-    if key == "bl_hnds_blind_devil" or key == "blind_devil" then
+    if key == "bl_hnds_the_devil" or key == "the_devil" then
         local out = {}
         local rolled = G and G.GAME and (G.GAME.hnds_devil_bosses or G.GAME.hnds_devil_soul_bosses) or {}
         for i = 1, 3 do
@@ -286,4 +238,3 @@ function HNDS.get_blind_souls(blind, seed)
     local one = HNDS.get_blind_soul(blind, seed)
     return one and { one } or {}
 end
-

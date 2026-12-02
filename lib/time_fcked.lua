@@ -31,7 +31,6 @@ function HNDS.capture_time_fcked_blind()
     local ante = tonumber(resets.ante) or 0
     if not blind_key then return false end
 
-
     local slot = G.GAME.blind.hnds_platinum_replacement_slot
     local choices = resets.blind_choices or {}
     local on_deck = G.GAME.blind_on_deck
@@ -87,12 +86,10 @@ local function should_replay(candidate)
     G.GAME.hnds_time_fcked_rolled = G.GAME.hnds_time_fcked_rolled or {}
     if G.GAME.hnds_time_fcked_rolled[candidate.token] then return false end
 
-
     G.GAME.hnds_time_fcked_rolled[candidate.token] = true
 
     local jokers = eligible_time_jokers()
     if #jokers == 0 then return false end
-
 
     local card = jokers[1]
     local odds = tonumber(card.ability.extra.odds) or 2
@@ -113,7 +110,6 @@ local function restore_replay_state(candidate)
     local slot = candidate.slot
     if slot then
         resets.blind_choices[slot] = candidate.blind_key
-
 
         if slot == 'Small' then
             resets.blind_states.Small = 'Select'
@@ -137,7 +133,6 @@ local function restore_replay_state(candidate)
     if blind_center then resets.blind = blind_center end
 
     G.GAME.hnds_time_fcked_replay_chips = candidate.chips
-
 
     G.GAME.hnds_time_fcked_candidate = nil
 end
@@ -168,7 +163,6 @@ local function cash_out_to_replay(e, candidate)
     stop_use()
     if not G.round_eval then return false end
 
-
     play_sound('negative', 1, 0.7)
 
     if e and e.config then e.config.button = nil end
@@ -198,7 +192,6 @@ local function cash_out_to_replay(e, candidate)
                 1, G.GAME.round_resets.hands + G.GAME.round_bonus.next_hands
             )
 
-
             G.STATE = G.STATES.BLIND_SELECT
             G.STATE_COMPLETE = false
             return true
@@ -217,7 +210,6 @@ local function cash_out_to_replay(e, candidate)
     return true
 end
 
-
 if G and G.FUNCS and type(G.FUNCS.cash_out) == 'function'
     and not G.FUNCS._hnds_time_fcked_cash_out_wrapped
 then
@@ -231,7 +223,6 @@ then
                 return
             end
         end
-
 
         if G and G.GAME then G.GAME.hnds_time_fcked_candidate = nil end
         return cash_out_ref(e, delay_seconds, ...)

@@ -1,8 +1,6 @@
 HNDS = {}
 
--- Two normal Spectral packs (0.3 each), one Jumbo (0.3), and one Mega (0.07).
 HNDS.vanilla_spectral_pack_weight = 0.97
-
 
 function HNDS.draw_flat_sticker(sticker, card, layer)
     local key = sticker and sticker.key
@@ -20,7 +18,6 @@ function HNDS.draw_flat_sticker(sticker, card, layer)
     if role then role.draw_major = previous end
 end
 
-
 function HNDS.card_has_stone(card, allow_quantum)
     if not card then return false end
     local center = card.config and card.config.center
@@ -32,7 +29,6 @@ function HNDS.card_has_stone(card, allow_quantum)
             if key == 'm_stone' then return true end
         end
     end
-
 
     if allow_quantum and SMODS and type(SMODS.has_enhancement) == 'function' then
         local ok, result = pcall(SMODS.has_enhancement, card, 'm_stone')
@@ -48,7 +44,6 @@ function HNDS.deck_has_stone()
     return false
 end
 
-
 function HNDS.stone_joker_in_pool(args)
     if args and args.source == 'sho' then
         return HNDS.deck_has_stone()
@@ -60,8 +55,8 @@ function HNDS.pack(...)
     return { n = select('#', ...), ... }
 end
 
--- Unlike G.GAME.round, this serial changes for each actual blind, including
--- PvP rounds whose HUD round number is reused. It survives saving/loading.
+assert(SMODS.load_file("lib/entity_migration.lua"))()
+
 function HNDS.round_effect_token()
     local game = G and G.GAME or {}
     if (tonumber(game.hnds_aura_blind_serial) or 0) > 0 then
@@ -71,7 +66,6 @@ function HNDS.round_effect_token()
         tostring(game.round_resets and game.round_resets.ante or 0) .. ':' ..
         tostring(game.blind_on_deck or '')
 end
-
 
 local hnds_query_guards = {
     no_rank = setmetatable({}, { __mode = 'k' }),
@@ -133,11 +127,10 @@ end
 if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
     local hnds_card_collection_UIBox = SMODS.card_collection_UIBox
 
-
     local hnds_legendary_collection_order = {
         'j_hnds_pennywise',
-        'j_hnds_art',
-        'j_hnds_krusty',
+        'j_hnds_art_the_clown',
+        'j_hnds_clown_krusty',
         'j_billy',
         'j_hnds_arthur',
     }
@@ -145,7 +138,6 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
     for _, key in ipairs(hnds_legendary_collection_order) do
         hnds_legendary_collection_lookup[key] = true
     end
-
 
     local hnds_collection_blank = {}
 
@@ -155,7 +147,6 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
         args.h_mod = args.h_mod or 1
         args.card_scale = args.card_scale or 1
 
-
         local rows = { 5, 5, 5 }
         local cards_per_page = 15
         local source_pool = SMODS.collection_pool(_pool)
@@ -163,17 +154,14 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
         local pool = {}
         local legendary_by_key = {}
 
-
         for _, center in ipairs(source_pool) do
             if center and hnds_legendary_collection_lookup[center.key] then
                 legendary_by_key[center.key] = center
             else
-                -- Only Handsome Devils' own Legendary Jokers are moved.
-                -- Vanilla and other mods' Legendaries remain in normal pages.
+
                 pool[#pool + 1] = center
             end
         end
-
 
         local remainder = #pool % cards_per_page
         if remainder ~= 0 then
@@ -182,7 +170,6 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
             end
         end
 
-
         local legendaries = {}
         for _, key in ipairs(hnds_legendary_collection_order) do
             local center = legendary_by_key[key]
@@ -190,13 +177,10 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
                 legendaries[#legendaries + 1] = center
             end
         end
-        -- Filtered collections with no Handsome Devils Legendaries get no extra page.
-        if #legendaries == 0 then return nil end
-        -- `pool` is padded to a complete page above.  Keep the legendary
-        -- collection on one additional, final page and use an integer page
-        -- count for Steamodded's option cycle.
-        local total_pages = math.max(1, math.floor(#pool / cards_per_page) + 1)
 
+        if #legendaries == 0 then return nil end
+
+        local total_pages = math.max(1, math.floor(#pool / cards_per_page) + 1)
 
         if type(G.your_collection) == 'table' then
             for _, old_area in ipairs(G.your_collection) do
@@ -226,8 +210,7 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
                 G.ROOM.T.h,
                 (args.w_mod * rows[j] + 0.25) * G.CARD_W,
                 args.h_mod * G.CARD_H,
-                -- CardArea uses this limit to space cards, even on ordinary pages.
-                -- The five Handsome Devils Legendaries fit the same five slots.
+
                 { card_limit = rows[j],
                     type = args.area_type or 'title', highlight_limit = 0, collection = true }
             )
@@ -264,7 +247,6 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
                     local index = i + row_totals[j] + (cards_per_page * (page - 1))
                     local center = legendary_page and legendaries[i] or pool[index]
                     if not center then break end
-
 
                     if center ~= hnds_collection_blank then
                         local card = Card(
@@ -316,16 +298,13 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
         })
     end
 
-
     SMODS.card_collection_UIBox = function(pool, rows, args)
         local pools = G and G.P_CENTER_POOLS
-
 
         if not (G and G.FUNCS and G.ROOM and G.UIT and CardArea and Card
             and SMODS and type(SMODS.collection_pool) == 'function') then
             return hnds_card_collection_UIBox(pool, rows, args)
         end
-
 
         if SMODS and SMODS.Stickers and pool == SMODS.Stickers then
             rows = { 4, 4 }
@@ -340,7 +319,7 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
                 rows = { 3, 3, 3 }
             elseif pool == pools.Enhanced then
                 rows = { 4, 5 }
-                -- Reorder only the visible collection, never the gameplay pool.
+
                 local display_pool = {}
                 for _, center in ipairs(SMODS.collection_pool(pool)) do
                     display_pool[#display_pool + 1] = center
@@ -361,7 +340,6 @@ if SMODS.card_collection_UIBox and not HNDS._collection_layout_wrapper then
     end
     HNDS._collection_layout_wrapper = true
 end
-
 
 function HNDS.poll_non_vintage_edition(...)
 	local args = { ... }
@@ -388,7 +366,6 @@ function HNDS.poll_non_vintage_edition(...)
 	return unpack_fn(result)
 end
 
-
 local HNDS_FEATURED_EDITION_WEIGHTS = {
 	{ key = 'e_foil',         weight = 20 },
 	{ key = 'e_holo',         weight = 14 },
@@ -402,7 +379,6 @@ function HNDS.poll_featured_edition(seed)
 	local total_weight = 0
 
 	for _, entry in ipairs(HNDS_FEATURED_EDITION_WEIGHTS) do
-
 
 		if G and G.P_CENTERS and G.P_CENTERS[entry.key] then
 			available[#available + 1] = entry
@@ -422,11 +398,9 @@ function HNDS.poll_featured_edition(seed)
 	return available[#available] and available[#available].key or nil
 end
 
-
 HD = SMODS.current_mod
 hnds_config = SMODS.current_mod.config
 assert(SMODS.load_file("lib/vanilla_tweak_settings.lua"))()
-
 
 local function config_toggle_row(label, config_key, subtitle)
 	local label_lines = { label }
@@ -476,7 +450,6 @@ local function config_toggle_row(label, config_key, subtitle)
 	}
 end
 
-
 function HNDS.choose_title_joker()
     if hnds_config.enableCustomMenu == false then return end
     local choices = {}
@@ -487,33 +460,6 @@ function HNDS.choose_title_joker()
     end
     if #choices > 0 then return choices[math.random(#choices)] end
 end
-
---[[
-function Game:main_menu(change_context)
-    local ret = hnds_game_main_menu_ref(self, change_context)
-
-    if G and G.C then
-        G.C.HNDS_MENU_COLOUR_1 = G.C.HNDS_MENU_COLOUR_1 or HEX(HNDS_MENU_COLOUR_1_HEX)
-        G.C.HNDS_MENU_COLOUR_2 = G.C.HNDS_MENU_COLOUR_2 or HEX(HNDS_MENU_COLOUR_2_HEX)
-    end
-
-    if G and G.SPLASH_BACK then
-        G.SPLASH_BACK:define_draw_steps({
-            {
-                shader = 'splash',
-                send = {
-                    { name = 'time', ref_table = G.TIMERS, ref_value = 'REAL_SHADER' },
-                    { name = 'vort_speed', val = 0.4 },
-                    { name = 'colour_1', ref_table = G.C, ref_value = 'HNDS_MENU_COLOUR_1' },
-                    { name = 'colour_2', ref_table = G.C, ref_value = 'HNDS_MENU_COLOUR_2' },
-                }
-            }
-        })
-    end
-
-    return ret
-end
-]]
 
 SMODS.current_mod.config_tab = function()
 	return {
@@ -540,13 +486,11 @@ SMODS.current_mod.config_tab = function()
 	}
 end
 
-
 local hnds_card_open = Card.open
 function Card:open(...)
-	HNDS.prepare_art_booster(self)
+	HNDS.prepare_art_the_clown_booster(self)
 	return hnds_card_open(self, ...)
 end
-
 
 function HNDS.open_crystal_pack(pre_open_func)
 	if not (G and G.GAME and G.E_MANAGER and G.play and G.FUNCS and G.FUNCS.use_card
@@ -558,7 +502,7 @@ function HNDS.open_crystal_pack(pre_open_func)
 			if G.GAME ~= game then return true end
 			if game.PACK_INTERRUPT then return false end
 			if pre_open_func then pre_open_func() end
-			local booster = SMODS.create_card { key = 'p_hnds_spectral_ultra', area = G.play }
+			local booster = SMODS.create_card { key = 'p_hnds_ultra_spectral_pack', area = G.play }
 			if not booster then return true end
 			booster.T.x = G.play.T.x + G.play.T.w / 2 - G.CARD_W * 1.27 / 2
 			booster.T.y = G.play.T.y + G.play.T.h / 2 - G.CARD_H * 1.27 / 2
@@ -574,7 +518,6 @@ function HNDS.open_crystal_pack(pre_open_func)
 	return true
 end
 
-
 SMODS.current_mod.calculate = function(self, context)
 	if type(context) ~= 'table' then return end
 	if HNDS.process_stressed_round then HNDS.process_stressed_round(context) end
@@ -587,7 +530,7 @@ SMODS.current_mod.calculate = function(self, context)
         and HNDS.capture_pvp_soul_round then HNDS.capture_pvp_soul_round(context) end
     if context.end_of_round and context.main_eval and not context.individual and not context.repetition and not context.game_over then
         HNDS.reset_wild_order_suit()
-        HNDS.reset_trump_suit()
+        HNDS.reset_supersuit()
         HNDS.reset_arthur_suit()
     end
 	if HNDS.install_pluck_refill_hook then HNDS.install_pluck_refill_hook() end
@@ -609,7 +552,6 @@ SMODS.current_mod.calculate = function(self, context)
     end
 	if HNDS.calculate_aberrant then HNDS.calculate_aberrant(context) end
 
-
 	if context.create_shop_card and HNDS.ms_fortune_shop_create_flags then
 		local flags = HNDS.ms_fortune_shop_create_flags(context)
 		if flags then return { shop_create_flags = flags } end
@@ -622,8 +564,6 @@ SMODS.current_mod.calculate = function(self, context)
 		HNDS.joker_mld_obtained(context.card)
 	end
 
-
-
 	if (context.modify_shop_card or context.modify_booster_card) and context.card
 		and HNDS.ms_fortune_ensure_cursed
 	then
@@ -633,7 +573,6 @@ SMODS.current_mod.calculate = function(self, context)
 		end
 	end
 
-
 	if context.modify_booster_card and context.card
 		and context.card.config and context.card.config.center
 		and context.card.config.center.key == "c_hnds_spectrum"
@@ -641,7 +580,6 @@ SMODS.current_mod.calculate = function(self, context)
 		local spectrum = context.card
 		if spectrum.set_edition then spectrum:set_edition(nil, true, true) end
 		if spectrum.set_seal then spectrum:set_seal(nil, true, true) end
-
 
 		if spectrum.children and spectrum.children.front then
 			local old_front = spectrum.children.front
@@ -670,24 +608,20 @@ SMODS.current_mod.calculate = function(self, context)
 
 	if HNDS.track_unlock_context then HNDS.track_unlock_context(context) end
 
-
 	if context.individual and context.cardarea == G.play and context.other_card and G and G.GAME
 		and HNDS.card_has_stone(context.other_card, true)
 	then
 		G.GAME.ante_stones_scored = (tonumber(G.GAME.ante_stones_scored) or 0) + 1
 	end
 
-
-
 	if context.ante_change and context.ante_end and G and G.GAME then
 		G.GAME.ante_stones_scored = 0
 	end
 
-
 	if context.starting_shop then
-		if HNDS.ancestor_starting_shop then HNDS.ancestor_starting_shop() end
-		if HNDS.abstract_force_first_shop_standard then
-			HNDS.abstract_force_first_shop_standard()
+		if HNDS.the_ancestor_starting_shop then HNDS.the_ancestor_starting_shop() end
+		if HNDS.chaos_force_first_shop_standard then
+			HNDS.chaos_force_first_shop_standard()
 		end
 		if G.GAME.hnds_crystal_queued and HNDS.open_crystal_pack() then
 			G.GAME.hnds_crystal_queued = nil
@@ -697,9 +631,8 @@ SMODS.current_mod.calculate = function(self, context)
 		end
 	end
 
-
 	if context.create_booster_card or context.modify_booster_card then
-		local result = HNDS.art_booster_card(context)
+		local result = HNDS.art_the_clown_booster_card(context)
 		if result then return result end
 	end
 
@@ -711,23 +644,18 @@ SMODS.current_mod.calculate = function(self, context)
 		G.GAME.hnds_dna_tag_copy = context.card.sort_id
 	end
 
-
 	if context.first_hand_drawn and HNDS.jevil_schedule_starting_hand then
 		HNDS.jevil_schedule_starting_hand()
 	end
-
 
 	if context.end_of_round and context.main_eval and HNDS.jevil_clear_round then
 		HNDS.jevil_clear_round()
 	end
 
-
 	if context.setting_blind and HNDS.restore_stone_mask_cards then
-
 
 		HNDS.restore_stone_mask_cards()
 	elseif context.end_of_round and context.main_eval and HNDS.restore_stone_mask_cards then
-
 
 		if G and G.E_MANAGER and Event then
 			G.E_MANAGER:add_event(Event({
@@ -742,18 +670,15 @@ SMODS.current_mod.calculate = function(self, context)
 		end
 	end
 
-
 	if context.first_hand_drawn and HNDS.draw_bound_cards then
 		HNDS.draw_bound_cards()
 	end
 
-
-
-	local abstract_result = HNDS.calculate_abstract_suits and HNDS.calculate_abstract_suits(context) or nil
-	if abstract_result and boss_stack_result and type(abstract_result) == 'table' and type(boss_stack_result) == 'table' then
+	local chaos_result = HNDS.calculate_chaos_suits and HNDS.calculate_chaos_suits(context) or nil
+	if chaos_result and boss_stack_result and type(chaos_result) == 'table' and type(boss_stack_result) == 'table' then
 		local merged = {}
 		for key, value in pairs(boss_stack_result) do merged[key] = value end
-		for key, value in pairs(abstract_result) do
+		for key, value in pairs(chaos_result) do
 			if type(value) == 'number' and type(merged[key]) == 'number'
 				and (key == 'mult' or key == 'chips' or key == 'dollars' or key == 'repetitions')
 			then
@@ -764,7 +689,7 @@ SMODS.current_mod.calculate = function(self, context)
 		end
 		return merged
 	end
-	return abstract_result or boss_stack_result
+	return chaos_result or boss_stack_result
 end
 
 SMODS.current_mod.optional_features = {
@@ -773,13 +698,11 @@ SMODS.current_mod.optional_features = {
 	quantum_enhancements = true,
 }
 
-
 local files = {
 	jokers = {
 		list = {
 
-
-			"coffee_break",
+			"cup_of_joe",
 			"jevil",
 			"most_wanted",
 			"pot_of_greed",
@@ -789,31 +712,31 @@ local files = {
 			"wait_what",
 			"ecg",
 			"jokestone",
-			"dark_idol",
+			"false_idol",
 
 			"jack_in_the_box",
 			"survey",
 			"blueberries",
 			"sunny_side",
 			"one_punchline_man",
-			
+
 			"angry_mob",
-			"joker_recycler",
+			"joke_recycler",
 			"handicap_placard",
 			"public_nuisance",
-			"error",
-			
+			"joker_mld",
+
 			"dallas",
             "wolf",
 			"fun_police",
             "chains",
             "hoxton",
-			
-			"humor_clash",
+
+			"jester_in_yellow",
 			"meme",
 			"jokes_aside",
             "energized",
-			"clown_devil",
+			"the_clown_devil",
 
 			"laugh_preserver",
 			"pluck_of_the_draw",
@@ -834,18 +757,18 @@ local files = {
 			"death",
 
 			"water_slide",
-			"be_not_afraid",
-			"trump_suit",
+			"trinity",
+			"supersuit",
 			"color_of_madness",
 			"digital_circus",
-		    
+
 			"fun_pilled",
 			"imposter",
 			"dark_pact",
 			"time_fcked_joker",
-			"miner_joker",
+			"miner",
 
-			"demented",
+			"demented_joker",
 			"head_of_medusa",
 	        "deep_pockets",
 			"spaghettified_joker",
@@ -853,25 +776,25 @@ local files = {
 
 			"wild_order",
 			"walking_joke",
-			"handsome",
+			"handsome_devil",
 			"artistic_joker",
             "contagion",
 
 			"ms_fortune",
-			"ancestor",
-			"bizzare_joker",
+			"the_ancestor",
+			"bizarre_joker",
 			"last_laugh",
 			"big_d",
 
 			"dark_humor",
 			"excommunicado",
-			"creepy",
+			"creepy_joker",
 		    "superstition",
-			"jester_in_yellow",
+			"grim_jester",
 
 			"pennywise",
-			"art",
-			"krusty",
+			"art_the_clown",
+			"clown_krusty",
 			"billy",
 			"arthur",
 
@@ -907,8 +830,8 @@ local files = {
 			"top_shelf",
 			"stuffed",
 			"wholesale",
-			"soaked",
-			"beyond",
+			"soaked_and_wet",
+			"go_beyond",
 		},
 		directory = "vouchers/",
 	},
@@ -935,9 +858,9 @@ local files = {
 			"cursed",
 			"circus",
 			"ol_reliable",
-			"premiumdeck",
+			"premium_deck",
 			"conjuring",
-			"abstract",
+			"chaos",
 		},
 		directory = "decks/",
 	},
@@ -952,7 +875,7 @@ local files = {
 			"magic_tag",
 			"dna_tag",
 			"cursed_tag",
-			"extinction_tag"
+			"chaos_tag"
 		 },
 		directory = "tags/",
 	},
@@ -967,18 +890,18 @@ local files = {
 		list = {
 			"devils_round",
 			"draw_2_cards",
-			"dark_ritual",
+			"baba_yaga",
 			"the_circus",
 		},
 		directory = "challenges/"
 	},
 	blinds = {
 		list = {
-			"blind_wasted_wish",
-			"blind_forbidden_fruit",
-			"blind_sinful_soul",
-			"blind_devil",
-			"blind_perilous_pact",
+			"wasted_wish",
+			"forbidden_fruit",
+			"sinful_soul",
+			"the_devil",
+			"perilous_pact",
 		},
 		directory = "blinds/"
 	},
@@ -988,11 +911,9 @@ if hnds_config.enableStoneOcean then
 	table.insert(files.poker_hands.list, "stone_ocean")
 end
 
-
 if hnds_config.enableBlindUpgradeButton then
 	table.insert(files.stakes.list, "nightmare")
 end
-
 
 SMODS.Gradient({key = "SEAL_EDITION", colours = { G.C.RED, G.C.BLUE, G.C.GOLD, G.C.PURPLE }, cycle = 7.5,})
 G.C.HNDS_SEAL_EDITION = SMODS.Gradients.hnds_SEAL_EDITION
@@ -1015,8 +936,6 @@ G.C.HNDS_CHAOS_ABILITIES = SMODS.Gradients.hnds_chaos_abilities
 G.C.HNDS_CARCOSA = HEX('C9A227')
 G.C.hnds_carcosa = G.C.HNDS_CARCOSA
 
--- Use Steamodded's streamed music system so this loops, obeys the music
--- volume slider and fades back to the usual soundtrack outside the menu.
 SMODS.Sound({
     key = "music_peak_main_menu",
     path = "peak_main_menu_music.ogg",
@@ -1026,7 +945,7 @@ SMODS.Sound({
     select_music_track = function(self)
         if hnds_config.enablePeakMainMenuOST == false then return nil end
         if not (G and G.STAGES and G.STATES) then return nil end
-        -- Exclude gameplay and the splash screen; keep music in menu options.
+
         if G.STAGE == G.STAGES.MAIN_MENU and G.STATE == G.STATES.MENU then
             return 1000
         end
@@ -1037,17 +956,17 @@ SMODS.Sound({ key = "madnesscolor", path = "madnesscolor.ogg", })
 SMODS.Sound({ key = "vintage", path = "vintage.ogg", })
 SMODS.Sound({ key = "jokestone", path = "Jokestone_sfx.ogg", })
 SMODS.Sound({ key = "stressed", path = "Stressed.ogg", })
-SMODS.Sound({ key = "krusty_laugh", path = "krusty-the-clown-laughing-faded-in-0-5-out-1_a7FQtVJx.ogg", })
+SMODS.Sound({ key = "clown_krusty_laugh", path = "krusty-the-clown-laughing-faded-in-0-5-out-1_a7FQtVJx.ogg", })
 SMODS.Sound({ key = "billy_common_tune1", path = "Billy_common_tune1.ogg", })
 SMODS.Sound({ key = "billy_common_tune2", path = "Billy_common_tune2.ogg", })
 SMODS.Sound({ key = "billy_rare_tune1", path = "Billy_rare_tune1.ogg", })
 SMODS.Sound({ key = "billy_rare_tune2", path = "Billy_rare_tune2.ogg", })
 SMODS.Sound({ key = "one_punchline_man", path = "voicy-one-punch-man_Eznpw2Sl-faded-in-0-5-out-1.ogg", })
 SMODS.Sound({ key = "wp_buy_inshop", path = "WP_buy_inshop.ogg", })
-SMODS.Sound({ key = "creepy_1", path = "Creepy_1.ogg", })
-SMODS.Sound({ key = "creepy_2", path = "Creepy_2.ogg", })
-SMODS.Sound({ key = "creepy_3", path = "Creepy_3.ogg", })
-SMODS.Sound({ key = "creepy_4", path = "Creepy_4.ogg", })
+SMODS.Sound({ key = "creepy_joker_1", path = "Creepy_1.ogg", })
+SMODS.Sound({ key = "creepy_joker_2", path = "Creepy_2.ogg", })
+SMODS.Sound({ key = "creepy_joker_3", path = "Creepy_3.ogg", })
+SMODS.Sound({ key = "creepy_joker_4", path = "Creepy_4.ogg", })
 
 SMODS.Atlas({ key = "HDtags", path = "HDtags.png", px = 34, py = 34, })
 SMODS.Atlas({ key = "Jokers",      path = "Jokers.png", px = 71, py = 95 })
@@ -1065,12 +984,10 @@ SMODS.Atlas({ key = "Stickers", path = "HDstickers.png", px = 71, py = 95 })
 SMODS.Atlas({ key = "PuzzleUnderlay", path = "PuzzleUnderlay.png", px = 71, py = 95 })
 SMODS.Atlas({ key = "hnds_sleeves", path = "HDS.png", px = 73, py = 95 })
 
-
 if hnds_config.enableCustomMenu ~= false then
 SMODS.Atlas({
     key = "balatro",
     path = "balatro.png",
-
 
     px = 499,
     py = 232,
@@ -1089,7 +1006,6 @@ SMODS.Atlas {
     atlas_table = 'ANIMATION_ATLAS'
 }
 
-
 SMODS.ObjectType({
 	key = "Food",
 	default = "j_ice_cream",
@@ -1106,21 +1022,17 @@ SMODS.ObjectType({
 	},
 })
 
-
 local _init_game_object = Game.init_game_object
 function Game:init_game_object(...)
 	local ret = _init_game_object(self, ...)
 
-
 	if type(ret) ~= 'table' then return ret end
 	ret.hnds_booster_choice_mod = ret.hnds_booster_choice_mod or 0
-
 
 	ret.hnds_tags_popped = ret.hnds_tags_popped or 0
 
 	ret.hnds_boosters_bought_run = ret.hnds_boosters_bought_run or 0
 	ret.hnds_juggle_bonuses = ret.hnds_juggle_bonuses or {}
-
 
 	ret.hnds_conquest_bosses_defeated = ret.hnds_conquest_bosses_defeated or 0
 	ret.hnds_ms_fortune_sell_bonus = ret.hnds_ms_fortune_sell_bonus or 0
@@ -1131,12 +1043,10 @@ function Game:init_game_object(...)
 	return ret
 end
 
-
 assert(SMODS.load_file("lib/devil_bosses.lua"))()
 assert(SMODS.load_file("lib/unlocks.lua"))()
 assert(SMODS.load_file("lib/remaining_joker_unlocks.lua"))()
 assert(SMODS.load_file("lib/collection_visuals.lua"))()
-
 
 assert(SMODS.load_file('lib/chaos_pack.lua'))()
 
@@ -1171,7 +1081,6 @@ assert(SMODS.load_file("lib/conjuring_replacements.lua"))()
 assert(SMODS.load_file("lib/headless_jack.lua"))()
 assert(SMODS.load_file("lib/cursed_pack.lua"))()
 
-
 if CardSleeves then
     assert(SMODS.load_file("sleeves/premium_sleeve.lua"))()
     assert(SMODS.load_file("sleeves/circus_sleeve.lua"))()
@@ -1185,7 +1094,6 @@ assert(SMODS.load_file("lib/curse_vouchers.lua"))()
 assert(SMODS.load_file("lib/voucher_debuffs.lua"))()
 assert(SMODS.load_file("lib/curses.lua"))()
 assert(SMODS.load_file("lib/challenge_rules.lua"))()
-
 
 assert(SMODS.load_file("lib/time_fcked.lua"))()
 assert(SMODS.load_file("lib/billy_puzzle.lua"))()
