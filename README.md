@@ -1,5 +1,18 @@
 <img width="960" height="540" alt="2026-11-29 17-01-26" src="https://github.com/user-attachments/assets/8f6c62e5-069e-4ee5-9f3f-96f843b6753b" /><img width="1749" height="1166" alt="Jokers-export" src="https://github.com/user-attachments/assets/531f031e-cc08-45a3-9fa1-b24a174bf5b5" />
 
+## Features
+
+- **80 new Jokers**, including 5 Legendaries.
+- **7 decks** and **6 sleeves** with CardSleeves support.
+- **9 Spectral cards** and a **Secret Planet card** - **Makemake**.
+- **8 new Vouchers** and **6 new Tags**.
+- **4 Booster Pack types:** Magic, Chaos, Cursed, and Ultra Spectral.
+- **5 Boss Blinds**, and a Blind Upgrade mechanic.
+- **3 new Stakes:** Platinum, Blood, and Nightmare.
+- **4 new Challenges!**
+- **Vintage edition**, **Aberrant enhancement**, **Black and Green seals**
+- Optional configurable vanilla reworks, custom sounds, and multiplayer support.
+
 ## Risk - Reward! Upgrade Blinds and face consequences...🗡️
 <img width="960" height="540" alt="2026-11-29 16-34-37" src="https://github.com/user-attachments/assets/860fc687-faa8-4b14-bef6-9a810d099ffb" />
 
