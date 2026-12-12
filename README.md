@@ -44,4 +44,4 @@
 ## Uncover new Secrets \🗿/
 <img width="960" height="540" alt="2026-11-29 16-59-30" src="https://github.com/user-attachments/assets/c7eba003-66a6-440c-8638-be6b53993444" />
 <img width="960" height="540" alt="2026-11-29 16-59-52" src="https://github.com/user-attachments/assets/adbdebd0-f84c-4d38-ab0d-129967d47f9b" />
-
+<img width="960" height="540" alt="15-12-11" src="https://github.com/user-attachments/assets/f551c9b8-beb1-46a2-8bb4-55b119827914" />
