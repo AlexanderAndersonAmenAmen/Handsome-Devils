@@ -909,9 +909,6 @@ local localization = {
 				name = "Wait, what?",
 				text = {
 					"{X:mult,C:white}X#1#{} Mult?",
-					"At end of round, {C:green}#2# in #3#{}",
-					"chance to replace all your {C:attention}Jokers{}",
-					"with new ones of the {C:attention}same rarity{}",
 				},
 				unlock = {
 					"?????",
