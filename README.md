@@ -27,11 +27,19 @@
 ## Dream Big!🐐
 <img width="960" height="540" alt="2026-11-29 22-09-51" src="https://github.com/user-attachments/assets/ad78819e-b7e3-436b-8cb8-5d94bd788b0f" />
 
-## Seal the Deal!🟢
+## Explore the whole Spectrum!🌈
+<img width="960" height="540" alt="14-32-16" src="https://github.com/user-attachments/assets/b5abbd65-3371-4202-be4b-bb1e3f879b52" />
+
+## Seal the Deal!🟢⚫
 <img width="960" height="540" alt="2026-11-29 16-33-13" src="https://github.com/user-attachments/assets/3d7ef5e3-7cc2-46c5-85a4-96dea1dd4841" />
+<img width="960" height="540" alt="14-33-48" src="https://github.com/user-attachments/assets/af019d6e-5a67-4469-bcd9-7c2458c115ad" />
+
 
 ## Enjoy Vanilla+ experience!🍦 (Vanilla Tweaks: fully customizable and optional feature)
 <img width="960" height="540" alt="2026-11-29 16-38-19" src="https://github.com/user-attachments/assets/0a57e708-9774-4f85-991c-5dfaee7aba4a" />
+<img width="960" height="540" alt="14-42-43" src="https://github.com/user-attachments/assets/2a968a49-c071-40b9-b718-df4faf4a299f" />
+<img width="960" height="540" alt="14-44-42" src="https://github.com/user-attachments/assets/2514b4ed-c75a-4caf-8c5c-77665d0ebb69" />
+<img width="960" height="540" alt="14-39-56" src="https://github.com/user-attachments/assets/06185432-f911-4cc8-858e-3ee19ca7318a" />
 
 ## Uncover new Secrets \🗿/
 <img width="960" height="540" alt="2026-11-29 16-59-30" src="https://github.com/user-attachments/assets/c7eba003-66a6-440c-8638-be6b53993444" />
