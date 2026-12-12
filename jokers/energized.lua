@@ -21,7 +21,7 @@ end
 
 SMODS.Joker {
     key = 'energized', atlas = 'Jokers', pos = { x = 2, y = 2 },
-    rarity = 1, cost = 6,
+    rarity = 2, cost = 6,
     config = {},
     unlocked = false, discovered = false,
     unlock_condition = { type = 'hnds_joker_unlock', key = 'energized' },

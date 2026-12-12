@@ -192,10 +192,10 @@ local localization = {
                 },
                 name = "Miner",
                 text = {
-                    "Each played {C:attention}Stone card{}",
-                    "gets destroyed and creates",
-                    "a {C:attention}Joker{} with random {C:dark_edition}Edition{}",
-                    "{C:inactive}(Must have room)",
+                    "When you draw a card",
+                    "from the {C:attention}bottom half{} of",
+                    "your deck, gain {C:chips}+3{} Chips",
+                    "{C:inactive}(Currently {C:chips}+#1#{C:inactive} Chips)",
                 },
             },
             j_hnds_formosana = {
@@ -287,9 +287,9 @@ local localization = {
                 },
                 name = "Laugh Preserver",
                 text = {
-                    "Each {C:attention}Enhanced{}",
-                    "card held in hand",
-                    "gives {C:attention}+1{} hand size",
+                    "Each {C:attention}2{} held",
+                    "in hand gives",
+                    "{C:attention}+1{} hand size",
                 },
             },
 
@@ -499,8 +499,8 @@ local localization = {
 			j_hnds_seismic_activity = {
 				name = "Seismic Activity",
 				text = {
-					"Retrigger all",
-					"{C:attention}Stone cards",
+                    "{C:attention}Stone Cards{} retrigger",
+                    "adjacent cards",
 				},
 				unlock = {
 					"Score {C:attention}30 Stone",
@@ -524,9 +524,9 @@ local localization = {
 			j_hnds_jokestone = {
 				name = "Jokestone",
 				text = {
-					"At the start of round,",
-					"draw up to {C:attention}#1#{} Enhanced",
-					"cards from your deck",
+                    "Up to {C:attention}3{} {C:attention}Enhanced{} cards",
+                    "are drawn to starting",
+                    "hand each round",
 				},
 				unlock = {
 					"Play a hand with {C:attention}3{}",
@@ -852,7 +852,7 @@ local localization = {
             j_hnds_jevil = {
                 name = "Jevil",
                 text = {
-                    "{C:spades}Spade{} and {C:clubs}Club{} cards",
+                    "{C:spades}Spade{} and {C:hearts}Heart{} cards",
                     "drawn to starting hand",
                     "count as {C:attention}Wild cards{}",
                 },
@@ -1177,8 +1177,7 @@ local localization = {
 				name = "Walking Joke",
 				text = {
 					"Retrigger adjacent",
-					"{C:blue}Common{} Jokers and",
-					"{C:attention}Bizarre Joker{}",
+					"{C:blue}Common{} Jokers"
 				},
 				unlock = {
 					"Own only {C:blue}Common{}",
@@ -1188,10 +1187,10 @@ local localization = {
 			j_hnds_demented_joker = {
 				name = "Demented Joker",
 				text = {
-					"After you play your {C:attention}first{}",
-					"hand of round, randomize",
-					"{C:attention}properties{} of scored cards",
-					"{C:inactive}(ex: Ranks, Suits, Seals, etc.)",
+                    "Gains an ability of a",
+                    "random {C:attention}Joker{} after",
+                    "each hand played",
+                    "{C:inactive}(Currently {C:attention}#1#{C:inactive})",
 				},
 				unlock = {
 					"Change {C:attention}Ranks{} or",

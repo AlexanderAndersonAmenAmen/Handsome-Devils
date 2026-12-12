@@ -131,17 +131,21 @@ function HNDS.note_black_seal_card_drawn(drawn_card)
             playing_card.ability.hnds_black_drawn = updated
             if updated >= BLACK_DRAW_THRESHOLD then
                 playing_card.ability.hnds_black_used = true
+                local copies = 1 + HNDS.seal_repeats(playing_card)
+                local function reward()
+                    for i = 1, copies do create_temporary_black_seal_joker() end
+                end
                 if G.E_MANAGER and Event then
                     G.E_MANAGER:add_event(Event({
                         trigger = 'after',
                         delay = 0.05,
                         func = function()
-                            create_temporary_black_seal_joker()
+                            reward()
                             return true
                         end,
                     }))
                 else
-                    create_temporary_black_seal_joker()
+                    reward()
                 end
                 if playing_card.juice_up then playing_card:juice_up(0.3, 0.5) end
             end

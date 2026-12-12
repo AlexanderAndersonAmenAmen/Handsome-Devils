@@ -543,8 +543,15 @@ SMODS.current_mod.calculate = function(self, context)
         G.GAME.hnds_pluck_refill_queued = nil
     end
 	if context.end_of_round and G and G.GAME then G.GAME.hnds_green_seal_pending = 0 end
-	if context.before and context.full_hand and HNDS.queue_green_seal_cards then HNDS.queue_green_seal_cards(context.full_hand, false) end
-	if context.pre_discard and context.full_hand and HNDS.queue_green_seal_cards then HNDS.queue_green_seal_cards(context.full_hand, false) end
+    if context.before and context.full_hand and HNDS.queue_green_seal_cards then
+        HNDS.queue_green_seal_cards(context.full_hand, false, 'play')
+    end
+    if context.pre_discard then
+        HNDS.snapshot_seismic_discard()
+        if context.full_hand and HNDS.queue_green_seal_cards then
+            HNDS.queue_green_seal_cards(context.full_hand, false, 'discard')
+        end
+    end
 	if HNDS.process_black_seal_context then HNDS.process_black_seal_context(context) end
 	if HNDS.calculate_vanilla_tweaks then
         local effect = HNDS.calculate_vanilla_tweaks(context)
@@ -644,10 +651,6 @@ SMODS.current_mod.calculate = function(self, context)
 		G.GAME.hnds_dna_tag_copy = context.card.sort_id
 	end
 
-	if context.first_hand_drawn and HNDS.jevil_schedule_starting_hand then
-		HNDS.jevil_schedule_starting_hand()
-	end
-
 	if context.end_of_round and context.main_eval and HNDS.jevil_clear_round then
 		HNDS.jevil_clear_round()
 	end
@@ -723,7 +726,7 @@ local files = {
 			"angry_mob",
 			"joke_recycler",
 			"handicap_placard",
-			"public_nuisance",
+			"meme",
 			"joker_mld",
 
 			"dallas",
@@ -733,7 +736,7 @@ local files = {
             "hoxton",
 
 			"jester_in_yellow",
-			"meme",
+			"public_nuisance",
 			"jokes_aside",
             "energized",
 			"the_clown_devil",
@@ -766,11 +769,11 @@ local files = {
 			"imposter",
 			"dark_pact",
 			"time_fcked_joker",
-			"miner",
+	        "deep_pockets",
 
 			"demented_joker",
 			"head_of_medusa",
-	        "deep_pockets",
+			"miner",
 			"spaghettified_joker",
 			"formosana",
 

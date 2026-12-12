@@ -11,7 +11,7 @@ local function hnds_jevil_is_target_suit(card)
     if not card then return false end
 
     local suit = card.base and card.base.suit
-    return suit == 'Spades' or suit == 'Clubs'
+    return suit == 'Spades' or suit == 'Hearts'
 end
 
 local function hnds_jevil_is_stone(card)
@@ -63,7 +63,7 @@ function HNDS.jevil_mark_starting_hand(cards)
     local drawn = type(cards) == 'table' and cards or ((G.hand and G.hand.cards) or {})
     if #drawn == 0 then return false end
 
-    local marked = {}
+    local marked = G.GAME.hnds_jevil_round_cards or {}
     local visible_cards = {}
     for _, playing_card in ipairs(drawn) do
         if playing_card and not playing_card.removed
@@ -71,14 +71,14 @@ function HNDS.jevil_mark_starting_hand(cards)
             and not hnds_jevil_is_stone(playing_card)
         then
             local id = hnds_jevil_card_id(playing_card)
-            if id then
+            if id and not marked[id] then
                 marked[id] = true
                 visible_cards[#visible_cards + 1] = playing_card
                 hnds_jevil_apply_tooltip(playing_card)
             end
         end
     end
-    if not next(marked) then return false end
+    if #visible_cards == 0 then return false end
 
     G.GAME.hnds_jevil_round_cards = marked
 
@@ -100,64 +100,22 @@ function HNDS.jevil_mark_starting_hand(cards)
         end
     end
 
-    if type(save_run) == 'function' then save_run() end
-
     return true
 end
 
-local function hnds_jevil_any_pending_draws()
-    if not (G and G.playing_cards) then return false end
-    for _, playing_card in ipairs(G.playing_cards) do
-        if playing_card and playing_card.ability and playing_card.ability.hnds_drawing then
-            return true
+-- Resolve before any Joker receives the draw, regardless of Joker order.
+local calculate_context_ref = SMODS.calculate_context
+function SMODS.calculate_context(context, ...)
+    local game = G and G.GAME
+    if game and context and not context.hnds_booster_pack_drawn and not game.PACK_INTERRUPT then
+        if context.setting_blind then
+            game.hnds_jevil_opening = true
+        elseif context.first_hand_drawn or (game.hnds_jevil_opening and type(context.hand_drawn) == 'table') then
+            game.hnds_jevil_opening = nil
+            HNDS.jevil_mark_starting_hand(context.hand_drawn)
         end
     end
-    return false
-end
-
-function HNDS.jevil_schedule_starting_hand()
-    if not (G and G.GAME and G.E_MANAGER and Event) then
-        return HNDS.jevil_mark_starting_hand((G and G.hand and G.hand.cards) or {})
-    end
-    if G.GAME.hnds_jevil_round_cards or G.GAME.hnds_jevil_pending_start then return false end
-
-    local owned = SMODS and SMODS.find_card and SMODS.find_card('j_hnds_jevil') or {}
-    if type(owned) ~= 'table' or #owned == 0 then return false end
-    G.GAME.hnds_jevil_pending_start = true
-
-    local pending_draw_waits = 0
-    G.E_MANAGER:add_event(Event({
-        blocking = false,
-        blockable = true,
-        func = function()
-            G.E_MANAGER:add_event(Event({
-                blocking = false,
-                blockable = true,
-                func = function()
-                    G.E_MANAGER:add_event(Event({
-                        trigger = 'after',
-                        delay = 0.08,
-                        blocking = false,
-                        blockable = true,
-                        func = function()
-                            if hnds_jevil_any_pending_draws() then
-                                pending_draw_waits = pending_draw_waits + 1
-
-                                if pending_draw_waits < 240 then return false end
-                            end
-                            if not (G and G.GAME) then return true end
-                            G.GAME.hnds_jevil_pending_start = nil
-                            HNDS.jevil_mark_starting_hand((G.hand and G.hand.cards) or {})
-                            return true
-                        end,
-                    }))
-                    return true
-                end,
-            }))
-            return true
-        end,
-    }))
-    return true
+    return calculate_context_ref(context, ...)
 end
 
 function HNDS.jevil_clear_round()
@@ -169,7 +127,7 @@ function HNDS.jevil_clear_round()
     if G and G.GAME then
         G.GAME.hnds_jevil_round_cards = nil
         G.GAME.hnds_jevil_cards = nil
-        G.GAME.hnds_jevil_pending_start = nil
+        G.GAME.hnds_jevil_opening = nil
     end
 end
 

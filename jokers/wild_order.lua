@@ -46,7 +46,7 @@ end
 
 local has_enhancement_ref = SMODS.has_enhancement
 function SMODS.has_enhancement(card, key, ...)
-    if key == 'm_wild' and HNDS.wild_order_matches(card) then return true end
+    if key == 'm_wild' and (HNDS.wild_order_matches(card) or (HNDS.is_jevil and HNDS.is_jevil(card) and not HNDS.safe_has_no_suit(card))) then return true end
     return has_enhancement_ref(card, key, ...)
 end
 

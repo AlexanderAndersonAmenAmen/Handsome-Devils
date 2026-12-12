@@ -40,7 +40,7 @@ function HNDS.is_jevil(card)
     if not card then return false end
 
     local suit = card.base and card.base.suit
-    if suit ~= 'Spades' and suit ~= 'Clubs' then return false end
+    if suit ~= 'Spades' and suit ~= 'Hearts' then return false end
     if card.ability and card.ability.hnds_jevil then return true end
     if not (G and G.GAME) then return false end
     local id = hnds_card_identity(card)
@@ -174,6 +174,8 @@ if Card and Card.is_suit and not HNDS._special_any_suit_card_hook then
     local is_suit_ref = Card.is_suit
     function Card:is_suit(suit, ...)
         if HNDS.is_jevil(self) and not hnds_no_suit(self) then return true end
+        if HNDS.wild_order_matches and (not self.debuff or select(1, ...) or select(2, ...))
+            and HNDS.wild_order_matches(self) then return true end
         return is_suit_ref(self, suit, ...)
     end
     HNDS._special_any_suit_card_hook = true

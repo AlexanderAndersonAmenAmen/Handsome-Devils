@@ -1486,6 +1486,46 @@ function SMODS.calculate_destroying_cards(context, cards_destroyed, scoring_hand
 end
 
 local score_card_ref = SMODS.score_card
+-- Some scoring cards (notably zero-chip cards) produce no timed effect.
+-- Keep their visual beat without evaluating them twice or changing score.
+local function score_with_feedback(card, context, ...)
+    -- Miner stores its deduction in perma_bonus, including in existing saves.
+    if not (card and card.ability and (card.ability.perma_bonus or 0) < 0) then
+        return score_card_ref(card, context, ...)
+    end
+    local manager = G and G.E_MANAGER
+    local queue = manager and manager.queues and manager.queues.base
+    if not (queue and card and context.cardarea == G.play and card.area == G.play
+        and not card.debuff and not context.check and not SMODS.no_resolve
+        and not context.repetition_only and not context.hnds_hand_trigger) then
+        return score_card_ref(card, context, ...)
+    end
+    local start = #queue
+    local results = HNDS.pack(score_card_ref(card, context, ...))
+    local timed = false
+    for i = start + 1, #queue do
+        local event = queue[i]
+        if event and event.blocking ~= false and (event.delay or 0) > 0 then
+            timed = true
+            break
+        end
+    end
+    if not timed and not card.debuff and (card:get_chip_bonus() or 0) <= 0 then
+        local game = G.GAME
+        manager:add_event(Event({
+            trigger = 'before', delay = 0.3,
+            func = function()
+                if G.GAME == game and card.area == G.play and not (card.removed or card.REMOVED) then
+                    card:juice_up(0.3, 0.3)
+                    play_sound('chips1', 1, 0.45)
+                end
+                return true
+            end,
+        }))
+    end
+    return (table.unpack or unpack)(results, 1, results.n)
+end
+
 function SMODS.score_card(card, context, ...)
 	if type(context) ~= 'table' then return score_card_ref(card, context, ...) end
 	if (not (G and G.scorehand)) and HNDS.should_hand_destroy(card) and G and context.cardarea == G.hand then
@@ -1503,7 +1543,7 @@ function SMODS.score_card(card, context, ...)
             HNDS.emit_energized_retriggers(card, scoring_context)
         end
 	end
-	return score_card_ref(card, context, ...)
+	return score_with_feedback(card, context, ...)
 end
 
 local set_cost_ref = Card.set_cost

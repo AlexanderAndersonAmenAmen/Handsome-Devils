@@ -1,102 +1,108 @@
-local function has_demented_joker_edition(card)
-    local edition = card.edition
-    if type(edition) == 'string' then return edition ~= 'e_base' end
-    if type(edition) ~= 'table' then return false end
-    if edition.key then return edition.key ~= 'e_base' end
-    if edition.type then return edition.type ~= 'base' end
-    for key, value in pairs(edition) do
-        if value and key ~= 'base' then return true end
-    end
-    return false
+-- The mask is sampled in normalized UVs at both texture scales.
+SMODS.Atlas({key = 'DementedFrame', path = 'DementedFrame.png', px = 71, py = 95})
+SMODS.Shader({key = 'demented_patch', path = 'demented_patch.fs'})
+
+local function draw_piece(sprite, shader, name, pos)
+    if type(name) ~= 'string' or type(pos) ~= 'table' then return end
+    local atlas = G.ASSET_ATLAS[name] or G.ASSET_ATLAS['hnds_' .. name]
+    if not (atlas and atlas.image and pos) then return end
+    local w, h = atlas.image:getDimensions()
+    local u, v = (atlas.px or 71) / w, (atlas.py or 95) / h
+    local x, y = (pos.x or 0) * u, (pos.y or 0) * v
+    if x + u > 1.00001 or y + v > 1.00001 then return end
+    shader:send('borrowed_art', atlas.image)
+    shader:send('borrowed_rect', {x, y, u, v})
+    sprite:draw_shader('hnds_demented_patch')
 end
 
-local function live_demented_joker_state(state, game)
-    local card = state.card
-    return card.hnds_demented_joker_flip == state and G.GAME == game
-        and not (card.removed or card.REMOVED or card.destroyed or card.getting_sliced)
-        and card.area == state.area
+-- Visual state stays out of saves and begins on the first visible frame.
+local fades = setmetatable({}, {__mode = 'k'})
+local function draw_art(sprite, shader, source, alpha)
+    if not source or alpha <= 0 then return end
+    shader:send('patch_alpha', alpha)
+    local atlas = type(source.atlas) == 'string' and source.atlas or 'Joker'
+    draw_piece(sprite, shader, atlas, source.pos)
+    if type(source.soul_pos) == 'table' then
+        draw_piece(sprite, shader, source.soul_atlas or atlas, source.soul_pos)
+    end
 end
 
-local function apply_demented_joker_changes(card, changes)
-    for _, change in ipairs(changes) do
-        if change.enhancement then card:set_ability(change.enhancement, nil, true) end
-        if change.front then SMODS.change_base(card, change.front.suit, change.front.value, true) end
-        if change.seal then card:set_seal(change.seal, true, true) end
-        if change.edition then card:set_edition(change.edition, true, true) end
+SMODS.DrawStep({
+    key = 'demented_patch',
+    order = 21,
+    conditions = {vortex = false, facing = 'front'},
+    func = function(card)
+        local center = card.config and card.config.center
+        if not center or center.key ~= 'j_hnds_demented_joker' then return end
+        local extra = card.ability and card.ability.extra
+        local source = type(extra) == 'table' and G.P_CENTERS[extra.rare_key]
+        local mask = G.ASSET_ATLAS.hnds_DementedFrame
+        local shader = G.SHADERS.hnds_demented_patch
+        local sprite = card.children and card.children.center
+        if not (source and sprite and mask and shader and HNDS.joker_art_visible(card)) then return end
+        shader:send('frame_mask', mask.image)
+        local fade = fades[card]
+        local alpha = 1
+        if fade and fade.target == extra.rare_key then
+            local now = G.TIMERS.REAL
+            fade.start = fade.start or now
+            local t = math.min(1, math.max(0, (now - fade.start) / 0.4))
+            alpha = t * t * (3 - 2 * t)
+            if t >= 1 then
+                fades[card] = nil
+            elseif fade.previous then
+                draw_art(sprite, shader, G.P_CENTERS[fade.previous], 1 - alpha)
+            end
+        end
+        draw_art(sprite, shader, source, alpha)
+    end,
+})
+
+-- Only abilities that can run on a temporary card without deck ownership.
+local excluded = {
+    j_hnds_demented_joker=true, j_hnds_jack_in_the_box=true, j_hnds_miner=true,
+    j_hnds_stone_mask=true, j_hnds_excommunicado=true, j_hnds_imposter=true,
+    j_hnds_fregoli=true, j_hnds_time_fcked_joker=true, j_hnds_death=true,
+    j_hnds_arthur=true, j_hnds_cup_of_joe=true, j_hnds_blueberries=true,
+    j_ice_cream=true, j_popcorn=true, j_gros_michel=true, j_cavendish=true,
+    j_ramen=true, j_seltzer=true, j_turtle_bean=true, j_diet_cola=true,
+    j_ceremonial=true, j_madness=true, j_dagger=true, j_egg=true,
+    j_stuntman=true, j_luchador=true, j_mr_bones=true, j_burglar=true,
+    j_sixth_sense=true, j_credit_card=true, j_invisible=true,
+}
+local function eligible(center)
+    local key = center.key
+    if not key or excluded[key] or center.unlocked == false or center.set ~= 'Joker'
+        or (G.GAME.banned_keys or {})[key] or not center.blueprint_compat
+        or center.add_to_deck or center.remove_from_deck then return false end
+    if center.rarity == 3 then return HNDS.borrowed_joker.supported_rare(key, center) end
+    for _, attr in pairs(center.attributes or {}) do
+        if attr == 'scaling' or attr == 'passive' then return false end
     end
-    card:set_sprites(card.config.center, card.config.card)
+    return true
 end
 
-local function animate_demented_joker_cards(cards, game, joker)
-    G.E_MANAGER:add_event(Event({
-        trigger = 'after', delay = 0.4,
-        func = function()
-            if G.GAME == game and not (joker.removed or joker.REMOVED) then
-                play_sound('tarot1')
-                joker:juice_up(0.3, 0.5)
-            end
-            return true
-        end,
-    }))
-    for i, state in ipairs(cards) do
-        local pitch = 1.15 - (i - 0.999) / (#cards - 0.998) * 0.3
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after', delay = 0.15,
-            func = function()
-                local card = state.card
-                if live_demented_joker_state(state, game) and card.facing == 'front' then
-                    card:flip()
-                    card:juice_up(0.3, 0.3)
-                    play_sound('card1', pitch)
-                    state.turned = true
-                end
-                return true
-            end,
-        }))
+local function roll(card, extra)
+    local pool = {}
+    for _, center in ipairs(G.P_CENTER_POOLS.Joker) do
+        if center.key ~= extra.rare_key and eligible(center) then pool[#pool+1] = center.key end
     end
-    delay(0.2)
-    G.E_MANAGER:add_event(Event({
-        func = function()
-            for _, state in ipairs(cards) do
-                if live_demented_joker_state(state, game) and state.card.facing == 'back'
-                    and state.card.sprite_facing ~= 'back' then return false end
-            end
-            for _, state in ipairs(cards) do
-                local card = state.card
-                if live_demented_joker_state(state, game) and card.facing == 'back' then
-                    apply_demented_joker_changes(card, state.changes)
-                elseif card.hnds_demented_joker_flip == state then
-                    card.hnds_demented_joker_flip = nil
-                end
-            end
-            return true
-        end,
-    }))
-    for i, state in ipairs(cards) do
-        local pitch = 0.85 + (i - 0.999) / (#cards - 0.998) * 0.3
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after', delay = 0.15,
-            func = function()
-                local card = state.card
-                if card.hnds_demented_joker_flip == state then
-                    if live_demented_joker_state(state, game) and state.turned and card.facing == 'back' then
-                        card:flip()
-                        card:juice_up(0.3, 0.3)
-                        play_sound('tarot2', pitch, 0.6)
-                    end
-                    card.hnds_demented_joker_flip = nil
-                end
-                return true
-            end,
-        }))
-    end
-    delay(0.5)
+    if #pool == 0 then return end
+    table.sort(pool)
+    HNDS.borrowed_joker.clear(card)
+    extra.rare_state = nil
+    local previous = extra.rare_key
+    extra.rare_key = pseudorandom_element(pool, pseudoseed('hnds_demented_ability'))
+    fades[card] = {previous = previous, target = extra.rare_key}
+    card_eval_status_text(card, 'extra', nil, nil, nil, {
+        message = HNDS.borrowed_joker.name(extra.rare_key), colour = G.C.PURPLE
+    })
 end
 
 SMODS.Joker {
     key = 'demented_joker',
     rarity = 2,
-    cost = 6,
+    cost = 5,
     blueprint_compat = false,
     atlas = 'Jokers',
     pos = { x = 6, y = 3 },
@@ -109,83 +115,35 @@ SMODS.Joker {
     check_for_unlock = function(self, args)
         return HNDS.joker_unlock_condition_met('demented_joker', args)
     end,
-    calculate = function(self, card, context)
-        local scoring_hand = context.scoring_hand
-        if not (context.after and context.cardarea == G.jokers
-            and G.STATE == G.STATES.HAND_PLAYED and type(scoring_hand) == 'table' and #scoring_hand > 0
-            and G.play and #G.play.cards > 0 and context.full_hand == G.play.cards
-            and G.GAME.current_round.hands_played == 0 and not SMODS.no_resolve
-            and not context.blueprint and not context.retrigger_joker)
-        then
-            return
-        end
-
-        local fronts = {}
-        for _, suit in ipairs(HNDS.get_pollable_suit_keys('hnds_demented_joker')) do
-            for _, key in ipairs(SMODS.Rank.obj_buffer) do
-                local rank = SMODS.Ranks[key]
-                local front = HNDS.get_front_for_suit_rank(suit, rank.card_key)
-                if front and SMODS.add_to_pool(rank, { suit = suit, source = 'hnds_demented_joker' }) then
-                    fronts[#fronts + 1] = front
-                end
-            end
-        end
-        local targets, seen = {}, {}
-        for _, playing_card in ipairs(scoring_hand) do
-            if playing_card and not seen[playing_card] and playing_card.base
-                and not (playing_card.removed or playing_card.REMOVED or playing_card.destroyed or playing_card.getting_sliced)
-                and playing_card.area then
-                targets[#targets + 1] = playing_card
-                seen[playing_card] = true
-            end
-        end
-        local changed, animated = false, {}
-        for _, playing_card in ipairs(targets) do
-            local has_rank = not HNDS.safe_has_no_rank(playing_card)
-            local has_suit = not HNDS.safe_has_no_suit(playing_card)
-            local has_enhancement = playing_card.config.center and playing_card.config.center.set == 'Enhanced'
-            local has_seal = playing_card.seal ~= nil and playing_card.seal ~= false
-            local has_edition = has_demented_joker_edition(playing_card)
-            local candidates = fronts
-            if not has_rank or not has_suit then
-                candidates = {}
-                for _, front in ipairs(fronts) do
-                    if (has_rank or front.value == playing_card.base.value)
-                        and (has_suit or front.suit == playing_card.base.suit)
-                    then
-                        candidates[#candidates + 1] = front
-                    end
-                end
-            end
-            local front = (has_rank or has_suit) and #candidates > 0
-                and pseudorandom_element(candidates, pseudoseed('hnds_demented_joker'))
-            local change = {front = front or nil}
-            if has_enhancement then
-                local enhancement = SMODS.poll_enhancement({key = 'hnds_demented_joker_enhancement', guaranteed = true})
-                local center = type(enhancement) == 'string' and G.P_CENTERS[enhancement] or enhancement
-                if center and center.set == 'Enhanced' then change.enhancement = center end
-            end
-            if has_seal then change.seal = SMODS.poll_seal({key = 'hnds_demented_joker_seal', guaranteed = true}) end
-            if has_edition then change.edition = SMODS.poll_edition({key = 'hnds_demented_joker_edition', guaranteed = true}) end
-            if next(change) then
-                changed = true
-                if G.E_MANAGER then
-                    local state = playing_card.hnds_demented_joker_flip
-                    if not state then
-                        state = {card = playing_card, area = playing_card.area, changes = {}}
-                        playing_card.hnds_demented_joker_flip = state
-                        animated[#animated + 1] = state
-                    end
-                    state.changes[#state.changes + 1] = change
-                else
-                    apply_demented_joker_changes(playing_card, {change})
-                end
-            end
-        end
-        if #animated > 0 then animate_demented_joker_cards(animated, G.GAME, card) end
-        if changed then
-            return { message = localize('k_hnds_quote_demented_joker'), colour = G.C.FILTER }
-        end
+    config = {extra = {}},
+    loc_vars = function(self, queue, card)
+        local key = type(card.ability.extra) == 'table' and card.ability.extra.rare_key or nil
+        if key and G.P_CENTERS[key] then queue[#queue+1] = G.P_CENTERS[key] end
+        return {vars = {HNDS.borrowed_joker.name(key)}}
     end,
-    attributes = { 'rank', 'suit', 'enhancements', 'seals', 'editions', 'modify_card' },
+    remove_from_deck = function(self, card)
+        HNDS.borrowed_joker.clear(card)
+    end,
+    calculate = function(self, card, context)
+        if context.blueprint or context.retrigger_joker or context.retrigger_joker_check
+            or SMODS.no_resolve or card.debuff or context.check then return end
+        if type(card.ability.extra) ~= 'table' then card.ability.extra = {} end
+        local extra = card.ability.extra
+        local center = extra.rare_key and G.P_CENTERS[extra.rare_key]
+        local ret, post
+        if center and not card.hnds_borrowing then
+            card.hnds_borrowing = true
+            if center.rarity == 3 then
+                ret, post = HNDS.borrowed_joker.rare(card, extra, context)
+            else
+                ret, post = HNDS.borrowed_joker.dispatch(card, extra, center, context)
+            end
+            card.hnds_borrowing = nil
+        end
+        if context.after and context.cardarea == G.jokers and not context.individual
+            and not context.repetition and not card.hnds_borrowing then
+            roll(card, extra)
+        end
+        return ret, post
+    end,
 }

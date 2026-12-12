@@ -24,6 +24,7 @@ function HNDS.prepare_bound_cards_for_first_draw()
     if current_round.hnds_bound_cards_prepared or current_round.hnds_bound_cards_drawn then return end
     current_round.hnds_bound_cards_prepared = true
     local deck = G.deck.cards
+    if HNDS.prioritize_enhanced then HNDS.prioritize_enhanced(deck) end
     local bound = {}
     for i = #deck, 1, -1 do
         local card = deck[i]
@@ -70,6 +71,8 @@ function HNDS.draw_bound_cards()
     G.E_MANAGER:add_event(Event({
         trigger = 'before',
         func = function()
+            -- These extra cards also belong to the opening hand.
+            if HNDS.jevil_mark_starting_hand then HNDS.jevil_mark_starting_hand(cards_to_draw) end
             for _, target in ipairs(cards_to_draw) do
                 if target.area == G.deck and G.hand then
                     draw_card(G.deck, G.hand, nil, 'up', false, target)

@@ -1,3 +1,60 @@
+-- Older saves also store the stolen Chips as a negative permanent bonus.
+-- Fold it into the displayed values while building the tooltip only.
+local tooltip = Card.generate_UIBox_ability_table
+function Card:generate_UIBox_ability_table(...)
+    local a, base = self.ability, self.base
+    if not (a and base and (a.perma_bonus or 0) < 0
+        and (self.playing_card or a.set == 'Default' or a.set == 'Enhanced')) then
+        return tooltip(self, ...)
+    end
+    local nominal, bonus, permanent = base.nominal, a.bonus, a.perma_bonus
+    local remaining = (bonus or 0) + permanent
+    base.nominal = math.max(0, (nominal or 0) + math.min(0, remaining))
+    a.bonus, a.perma_bonus = math.max(0, remaining), 0
+    local result = HNDS.pack(pcall(tooltip, self, ...))
+    base.nominal, a.bonus, a.perma_bonus = nominal, bonus, permanent
+    if not result[1] then error(result[2], 0) end
+    return (table.unpack or unpack)(result, 2, result.n)
+end
+
+-- Deck index 1 is the bottom. Capture the position before each removal,
+-- including draws crossing the halfway point in a single batch.
+local positions = setmetatable({}, {__mode = 'k'})
+local remove = CardArea.remove_card
+function CardArea:remove_card(card, ...)
+    if not G or self ~= G.deck or not G.playing_cards then return remove(self, card, ...) end
+    local i = #self.cards
+    if card and i <= #G.playing_cards / 2 then
+        -- Every remaining card is already in the bottom half.
+        i = 1
+    elseif card then
+        while i > 0 and self.cards[i] ~= card do i = i - 1 end
+    end
+    local results = HNDS.pack(remove(self, card, ...))
+    local drawn = results[1] or card
+    if drawn then positions[drawn] = i > 0 and 2 * i <= #G.playing_cards end
+    return (table.unpack or unpack)(results, 1, results.n)
+end
+
+local emplace = CardArea.emplace
+function CardArea:emplace(c, ...)
+    local bottom = c and positions[c]
+    if c then positions[c] = nil end
+    local results = HNDS.pack(emplace(self, c, ...))
+    if bottom and self == G.hand and c.area == self and G.jokers
+        and G.GAME and not G.GAME.PACK_INTERRUPT and c.playing_card then
+        for _, miner in ipairs(SMODS.find_card('j_hnds_miner')) do
+            if not miner.debuff and not miner.getting_sliced then
+                local chips = 3
+                miner.ability.hnds_mined = (miner.ability.hnds_mined or 0) + chips
+                card_eval_status_text(miner, 'extra', nil, nil, nil,
+                    {message = '+' .. number_format(chips), colour = G.C.CHIPS})
+            end
+        end
+    end
+    return (table.unpack or unpack)(results, 1, results.n)
+end
+
 SMODS.Joker({
     unlock_condition = { type = 'hnds_joker_unlock', key = 'miner' },
     locked_loc_vars = function(self)
@@ -9,61 +66,18 @@ SMODS.Joker({
     key = "miner",
     atlas = "Jokers",
     pos = { x = 3, y = 0 },
-    rarity = 2,
+    rarity = 1,
     cost = 6,
     unlocked = false,
     discovered = false,
     blueprint_compat = true,
     eternal_compat = true,
     perishable_compat = true,
-    loc_vars = function(self, info_queue, card)
-        info_queue[#info_queue + 1] = G.P_CENTERS.m_stone
-    end,
-    in_pool = function(self)
-        for _, card in ipairs(G.playing_cards or {}) do
-            if SMODS.has_enhancement(card, "m_stone") then return true end
-        end
-        return false
+    loc_vars = function(self, queue, card)
+        return {vars = {card.ability.hnds_mined or 0}}
     end,
     calculate = function(self, card, context)
-        local target = context.destroy_card
-        if target and (context.cardarea == G.play or context.cardarea == "unscored")
-            and SMODS.has_enhancement(target, "m_stone") then
-            if #G.jokers.cards + (G.GAME.joker_buffer or 0) < G.jokers.config.card_limit then
-                local edition = SMODS.poll_edition({
-                    key = "hnds_miner_edition", guaranteed = true,
-                    options = { "e_foil", "e_holo", "e_polychrome", "e_negative" },
-                })
-                local reservation = edition == "e_negative" and 0 or 1
-                G.GAME.joker_buffer = (G.GAME.joker_buffer or 0) + reservation
-                G.E_MANAGER:add_event(Event({
-                    func = function()
-                        local key = SMODS.poll_object({
-                            type = "Joker", append = "hnds_miner", seed = "hnds_miner",
-                            filter = function(pool)
-                                local eligible = {}
-                                for _, entry in ipairs(pool) do
-                                    local candidate = type(entry) == "table" and entry.key or entry
-                                    local center = G.P_CENTERS[candidate]
-                                    if center and candidate ~= "j_cavendish"
-                                        and center.rarity ~= 4 and center.rarity ~= "Legendary" then
-                                        eligible[#eligible + 1] = entry
-                                    end
-                                end
-                                if #eligible == 0 then eligible[1] = { key = "j_joker", type = "Joker" } end
-                                return eligible
-                            end,
-                        })
-                        SMODS.add_card({ set = "Joker", key = key, area = G.jokers,
-                            edition = edition, key_append = "hnds_miner" })
-                        G.GAME.joker_buffer = math.max(0, (G.GAME.joker_buffer or 0) - reservation)
-                        return true
-                    end,
-                }))
-            end
-            target.hnds_mined = true
-            return { remove = true }
-        end
+        if context.joker_main then return {chips = card.ability.hnds_mined or 0} end
     end,
-    attributes = { "stone", "destroy_card", "create_joker" },
+    attributes = {'chips', 'scaling'},
 })

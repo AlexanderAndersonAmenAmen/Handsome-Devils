@@ -54,7 +54,7 @@ SMODS.Joker({
     key = "public_nuisance",
     atlas = "Jokers",
     pos = { x = 8, y = 1 },
-    rarity = 1,
+    rarity = 2,
     cost = 5,
     unlocked = false,
     discovered = false,
@@ -69,7 +69,7 @@ SMODS.Joker({
     demicoloncompat = true,
     eternal_compat = true,
     perishable_compat = true,
-    config = { extra = { dollars = 2, reward_this_hand = false } },
+    config = { extra = { dollars = 3, reward_this_hand = false } },
     loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.extra.dollars } }
     end,

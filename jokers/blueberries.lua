@@ -17,7 +17,7 @@ SMODS.Joker({
     eternal_compat = false,
     perishable_compat = true,
     pools = { Food = true },
-    config = { extra = { chips = 250, berries = 3, total = 3 } },
+    config = { extra = { chips = 150, berries = 3, total = 3 } },
     loc_vars = function(self, info_queue, card)
         local extra = card.ability.extra
         return { vars = { extra.chips, extra.berries, extra.total } }

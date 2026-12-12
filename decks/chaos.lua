@@ -140,7 +140,8 @@ local function chaos_ability_suit(card, chaos_active)
     local source = chaos_ability_source(card)
     local printed = source and source.base and source.base.suit
     if not printed then return false end
-    if chaos_active and HNDS.wild_order_matches and HNDS.wild_order_matches(card) then
+    if chaos_active and ((HNDS.wild_order_matches and HNDS.wild_order_matches(card))
+        or (HNDS.is_jevil and HNDS.is_jevil(card) and not HNDS.safe_has_no_suit(card))) then
         return all_chaos_suits
     end
     local center = chaos_active and source.config and source.config.center

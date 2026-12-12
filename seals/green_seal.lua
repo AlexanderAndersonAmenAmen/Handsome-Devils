@@ -9,12 +9,12 @@ function HNDS.queue_green_seal_draw(amount)
     G.GAME.hnds_green_seal_pending = (tonumber(G.GAME.hnds_green_seal_pending) or 0) + math.max(0, tonumber(amount) or 0)
 end
 
-function HNDS.queue_green_seal_cards(cards, face_only)
+function HNDS.queue_green_seal_cards(cards, face_only, action)
     if type(cards) ~= 'table' then return 0 end
     local count = 0
     for _, playing_card in ipairs(cards) do
         local valid_face = not face_only or (type(playing_card.is_face) == 'function' and playing_card:is_face())
-        if hnds_has_green_seal(playing_card) and not playing_card.debuff and valid_face then count = count + 1 end
+        if hnds_has_green_seal(playing_card) and not playing_card.debuff and valid_face then count = count + 1 + HNDS.seal_repeats(playing_card, action, cards) end
     end
     if count > 0 then HNDS.queue_green_seal_draw(count * 3) end
     return count

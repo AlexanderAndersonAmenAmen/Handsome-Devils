@@ -1,8 +1,8 @@
-local function held_enhanced()
+local function held_twos()
     local count = 0
     for _, held in ipairs((G and G.hand and G.hand.cards) or {}) do
         if not (held.removed or held.REMOVED or held.getting_sliced or held.destroyed or held.shattered)
-            and next(SMODS.get_enhancements(held))
+            and not held.debuff and held:get_id() == 2
         then
             count = count + 1
         end
@@ -38,7 +38,7 @@ SMODS.Joker({
     atlas = 'Jokers',
     pos = { x = 0, y = 2 },
     rarity = 2,
-    cost = 7,
+    cost = 6,
     unlocked = false,
     discovered = false,
     blueprint_compat = false,
@@ -48,7 +48,7 @@ SMODS.Joker({
 
     add_to_deck = function(self, card, from_debuff)
         card.ability.extra.hand_size_bonus = 0
-        update_hand_size(card, card.debuff and 0 or held_enhanced())
+        update_hand_size(card, card.debuff and 0 or held_twos())
     end,
 
     update = function(self, card, dt)
@@ -56,12 +56,12 @@ SMODS.Joker({
         if card.area ~= G.jokers and not card.added_to_deck then return end
         local active = G.jokers and card.area == G.jokers
             and not card.debuff and not card.REMOVED and not card.removed
-        update_hand_size(card, active and held_enhanced() or 0)
+        update_hand_size(card, active and held_twos() or 0)
     end,
 
     remove_from_deck = function(self, card, from_debuff)
         update_hand_size(card, 0)
     end,
 
-    attributes = { 'hand_size', 'passive', 'enhancement' },
+    attributes = { 'hand_size', 'passive' },
 })

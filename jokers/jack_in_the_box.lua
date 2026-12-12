@@ -456,6 +456,12 @@ local function run_rare_ability(card, extra, context)
     return run_borrowed_card_dispatch(card, extra, center, context)
 end
 
+-- Share the hidden card lifecycle and effect rebinding with Demented Joker.
+HNDS.borrowed_joker = {
+    clear = clear_proxy, name = rare_name, dispatch = run_borrowed_card_dispatch,
+    rare = run_rare_ability, supported_rare = supported_rare,
+}
+
 local function schedule_transition(center, card, activate)
     if not card or card.hnds_jack_box_transitioning then return end
     card.hnds_jack_box_transitioning = true

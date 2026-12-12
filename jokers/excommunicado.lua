@@ -30,11 +30,21 @@ SMODS.Joker({
 		local blind = game and game.blind
 		if not (context.beat_boss or (context.beat_boss == nil and type(blind) == 'table' and blind.boss)) then return end
 
-		local exclusions = {}
-        for key in pairs(G.P_TAGS or {}) do
-            if not HNDS.tag_opens_booster(key) then exclusions[key] = true end
+        -- Boss rewards ignore skip-tag Ante limits but still respect bans and Conjuring.
+        local pool, seen = {}, {}
+        for _, raw in ipairs(HNDS.get_registered_tag_pool()) do
+            local key = HNDS.conjuring_tag_key(raw)
+            if HNDS.tag_opens_booster(key) and not seen[key] then
+                seen[key] = true
+                pool[#pool + 1] = key
+                if key ~= 'tag_hnds_chaos_tag' and key ~= 'tag_hnds_cursed_tag' then
+                    pool[#pool + 1] = key
+                end
+            end
         end
-        local tag = HNDS.poll_allowed_tag('hnds_excommunicado', exclusions)
+        if #pool == 0 then return end
+        local selected = pseudorandom_element(pool, pseudoseed('hnds_excommunicado'))
+        local tag = Tag(selected)
 		if not (tag and tag.key and G.P_TAGS and G.P_TAGS[tag.key]) then return end
 
 		add_tag(tag)
